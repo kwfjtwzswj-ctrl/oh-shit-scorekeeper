@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en" data-app><head><meta charset="utf-8">
+<title>Oh Shit scorekeeper</title>
+<meta name="claude:search" content="A scorekeeper for the trick-taking card game Oh Shit, also called Oh Hell or Up and Down the River. Choose how many players, choose how trumps are set (random, in order or entered each round), then enter each player's call and actual tricks round by round by tapping playing cards. During the hand it shows every call, the cards, trumps and how far over or under called the round is. A scoresheet keeps running totals, with undo and corrections. Past and part-played games are listed and can be reopened. Card-back red and white, made for a phone.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Oh Shit"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#b90f2b"><meta name="robots" content="noindex">
+<style>
+:root{--hand:Caveat,'Segoe Print','Bradley Hand','Noteworthy',cursive;color-scheme:light dark;
+--red:light-dark(#b90f2b,#560a18);--deep:light-dark(#940a20,#3a0610);--bg:light-dark(#fff,#161112);--ink:light-dark(#1b1315,#f6eeee);
+--soft:light-dark(#6a5a5d,#b9a8ab);--line:light-dark(#e6dcdd,#3a2d30);--hit:light-dark(#1b1315,#f6eeee);--now:light-dark(#fdeaed,#33161c);--mark:light-dark(#b90f2b,#ff8295)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 22px/1.25 var(--hand);overflow-x:clip}
+h1,h2,.num{font-family:var(--hand);font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(42px,10vw,60px);text-wrap:balance;overflow-wrap:anywhere;outline:0}h2{font-size:34px}p{margin:0}
+button,input,select{font:inherit;color:inherit;min-height:44px;touch-action:manipulation}
+button{cursor:pointer;border:0;border-radius:8px;padding:8px 16px;font-weight:700;background:none}
+:focus-visible{outline:3px solid #ffd3da;outline-offset:2px}.sheet :focus-visible,dialog :focus-visible{outline-color:var(--mark)}
+.felt{color:#fff;padding:14px max(16px,4vw) 28px;background:var(--red) repeating-linear-gradient(45deg,#ffffff0b 0 2px,#0000 2px 12px);background-blend-mode:normal}
+.tricks{background-color:light-dark(#231a1c,#3a2f32)}.tricks .top button{background:#ffffff24}.tricks .sub{color:#f0e6e8}
+.felt>*,.sheet>*{max-width:1000px;margin-inline:auto}
+.top{display:flex;align-items:center;gap:4px;margin-bottom:14px}.top b{flex:1;font-size:20px}
+.top button{padding:8px 12px;background:var(--deep);margin-left:4px}.top button:disabled{opacity:.45}
+.sub{margin-top:8px;font-size:22px;color:#ffe3e7}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:10px;margin-top:20px;max-width:620px}
+.card{position:relative;aspect-ratio:5/7;padding:0;background:#fff;color:#1b1315;border-radius:9px;box-shadow:0 3px 0 #0005;font:700 46px/1 var(--hand)}
+.card.r{color:#c4122f}.card i{position:absolute;left:6px;top:5px;font:16px/1 serif}.card i+i{left:auto;top:auto;right:6px;bottom:5px;rotate:180deg}
+.card:active{translate:0 3px;box-shadow:none}
+.card:disabled{background:#ffffff1c;color:#ffffff80;box-shadow:none;cursor:default}.card:disabled i{display:none}
+.card.no::after{content:"";position:absolute;left:12%;right:12%;top:50%;height:3px;background:#fff;rotate:-35deg}
+/* read aloud, not shown */.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[hidden]{display:none!important}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.facts span{background:#fff;color:#1b1315;border-radius:8px;padding:5px 11px;font-weight:700}.facts .s{color:#c4122f}
+.hand{display:flex;gap:14px;margin-top:18px;max-width:620px}.hand div{flex:1;background:#fff;color:#1b1315;border-radius:10px;box-shadow:0 3px 0 #0005;padding:12px 8px 10px;text-align:center;font-weight:700}.hand .num{display:block;font-size:69px;line-height:1;height:54px}.hand .s{color:#c4122f}
+svg{fill:currentColor;display:inline-block;overflow:visible}.facts svg{width:17px;height:17px;margin-right:7px;vertical-align:-3px}.hand svg{width:46px;height:46px}.card.w svg{width:36px;height:36px}
+.card.w{font-size:58px}.card.w small{display:block;font:700 20px/1.1 var(--hand);margin-top:6px}
+.sheet .s{color:var(--mark)}.sheet th i{font-style:normal;font-size:21px;margin-left:4px;display:inline-block;text-decoration:none}
+.or{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.or b{flex:1}.or .k{width:28px;font-size:29px;text-align:center}.or .s{color:var(--mark)}.or button{width:44px;padding:0;font-size:26px;border:1.5px solid var(--line)}.or button:disabled{opacity:.3}
+.main{background:#fff;color:#1b1315;margin-top:20px;padding:12px 24px;font-size:24px;box-shadow:0 3px 0 #0005;width:100%;max-width:420px;display:block}
+.felt ul{list-style:none;padding:0;margin-block:18px 0;max-width:620px}
+.felt li{display:flex;gap:12px;align-items:baseline;padding:8px 0;border-top:1px solid #ffffff40}.felt li span:first-child{flex:1;overflow-wrap:anywhere;font-weight:600}
+.felt li .num{font-size:34px;min-width:2.2ch;text-align:right}
+.set{padding:26px max(16px,4vw) 40px}.set>*{max-width:620px;margin-inline:auto}
+.row{display:flex;align-items:center;gap:12px;margin-top:10px}.row label:first-child,.row>span{flex:1}
+input[type=text],select{width:100%;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 12px;font-size:21px}
+.f{margin-top:18px}.f>label{display:block;font-weight:700;margin-bottom:6px}
+input[type=checkbox]{width:26px;height:26px;min-height:0;accent-color:var(--mark)}
+.step{display:flex;align-items:center;flex:none}.step button{width:44px;padding:0;font-size:29px;border:1.5px solid var(--line)}.step output{width:40px;text-align:center;font:700 32px/1 var(--hand)}
+.go{background:#b90f2b;color:#fff;width:100%;padding:12px;margin-top:24px;font-size:24px}.go:disabled{opacity:.45}
+.line{border:1.5px solid var(--line);width:100%;margin-top:10px}
+.note{color:var(--soft);font-size:18px;margin-top:8px}
+.sheet{padding:24px max(16px,4vw) 48px}.scroll{overflow-x:auto;margin-top:12px}
+table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed}
+th,td{text-align:center;padding:0;min-width:72px}
+th:first-child{min-width:46px;width:46px;text-align:left;font-size:22px}
+thead th{padding:4px 0 6px;vertical-align:bottom;border-bottom:2px solid var(--ink)}thead .nm{display:block;max-width:100%;padding:0 2px;margin:auto;font-size:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+thead .num{display:block;font-size:40px;line-height:.9}
+tbody th button{padding:4px 0;width:100%;text-align:left;text-decoration:underline;text-underline-offset:3px}
+td{padding:5px 4px}.next th{height:32px;color:var(--soft);font-weight:500}
+/* one square per person per round: call | actual over scored | running total */
+.sq{position:relative;container-type:inline-size;aspect-ratio:1;width:100%;max-width:112px;margin:auto;border:2px solid var(--ink);border-radius:14px 9px 15px 8px/9px 14px 8px 15px;display:grid;grid-template:1fr 1fr/1fr 1fr;place-items:center}
+.sq::before{content:"";position:absolute;inset:0;background:var(--soft);opacity:.55;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M49 12c-1 14 1.500 25 .8 38s1.200 24 .4 38M12 49.500c13-1 24 1.300 38 .7s25-1.200 38 .3'/%3E%3C/svg%3E") center/100% 100%;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M49 12c-1 14 1.500 25 .8 38s1.200 24 .4 38M12 49.500c13-1 24 1.300 38 .7s25-1.200 38 .3'/%3E%3C/svg%3E") center/100% 100%}
+.sq span{position:relative;font-weight:700;font-size:33cqw;line-height:1;white-space:nowrap}.sq .got{color:var(--soft)}.sq .got{font-size:25cqw}.sq .run{font-size:31cqw}.sq .run.w{font-size:26cqw}.sq .run i{font-style:normal;font-size:27cqw;margin-right:.05em}.sq .run.w i{font-size:20cqw}
+.sq .run.w{letter-spacing:-.03em}.sq .miss,.sq .ask{color:var(--mark)}.on .sq{background:var(--now)}
+.tick{position:relative;width:36cqw;height:36cqw;fill:none;stroke:light-dark(#12833a,#62d58c);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.key .note .tick{width:20px;height:20px;vertical-align:-3px}
+h3{font-size:26px;line-height:1.1;margin:20px 0 0}.gm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}.gm div{flex:1 0 100%}.gm b,.gm span{display:block;overflow-wrap:anywhere}.gm .note{margin:0}.gm button{border:1.5px solid var(--line)}.gm .open{background:#b90f2b;color:#fff;border-color:#b90f2b}
+.bk{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.bk button{flex:1 1 150px;border:1.5px solid var(--line)}
+.key{display:flex;gap:14px;align-items:center;margin-top:20px}.key .sq{width:112px;flex:none}.key .sq span{font-size:18px;font-weight:500;color:var(--ink);line-height:.9;text-align:center;white-space:normal}.key .note{margin:0}
+dialog{border:0;border-radius:14px;padding:20px;width:min(440px,calc(100vw - 24px));max-height:88dvh;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}
+.er{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.er b{grid-column:1/-1;overflow-wrap:anywhere}
+.bar{background:#1b1315;color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.bar span{flex:1 1 200px}.bar button{background:#fff;color:#1b1315}
+@media(prefers-reduced-motion:no-preference){.card{transition:translate .08s}}
+
+@font-face{font-family:Caveat;font-weight:500;src:url(caveat-500.woff2) format("woff2")}
+@font-face{font-family:Caveat;font-weight:700;src:url(caveat-700.woff2) format("woff2")}
+/* full screen: keep clear of the notch and the home bar */
+html{background:var(--bg)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:var(--red);z-index:9}
+body:has(.tricks)::before{background:light-dark(#231a1c,#3a2f32)}
+.felt{padding-top:calc(14px + env(safe-area-inset-top))}
+.felt,.set,.sheet{padding-left:max(16px,4vw,env(safe-area-inset-left));padding-right:max(16px,4vw,env(safe-area-inset-right))}
+.set,.sheet{padding-bottom:calc(48px + env(safe-area-inset-bottom))}
+button{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+</style></head><body>
+<div id="bar"></div><main id="app"></main><dialog id="dlg" aria-label="Game options"></dialog>
+<script>
+{
+/* ---------- House rules: add or change scoring here ---------- */
+const SCORING={
+ std:{name:'Exact: 10 + tricks. Miss: 0',f:(bid,took)=>bid===took?10+took:0},
+ tricks:{name:'Exact: 10 + tricks. Miss: 1 per trick',f:(bid,took)=>bid===took?10+took:took},
+ minus:{name:'Exact: 10 + tricks. Miss: lose 1 per trick off',f:(bid,took)=>bid===took?10+took:-Math.abs(bid-took)}
+};
+const PATTERN={
+ du:{name:'Down to 1, then back up',f:m=>[...down(m),...down(m).reverse().slice(1)]},
+ ud:{name:'Up from 1, then back down',f:m=>[...down(m).reverse(),...down(m).slice(1)]},
+ d:{name:'Down to 1 only',f:m=>down(m)},
+ u:{name:'Up from 1 only',f:m=>down(m).reverse()}
+};
+/* Trumps. The order here is the starting order; players can change it. */
+const V='\uFE0E',SUIT={S:{name:'Spades',c:'♠'+V},H:{name:'Hearts',c:'♥'+V,red:1},D:{name:'Diamonds',c:'♦'+V,red:1},C:{name:'Clubs',c:'♣'+V},N:{name:'No trumps',c:'NT'}};
+const TRUMP={ask:{name:'We turn a card and enter it'},random:{name:'App picks at random each round'},seq:{name:'App goes through the suits in order'},off:{name:'Don’t track trumps'}};
+const down=m=>Array.from({length:m},(_,i)=>m-i);
+const maxCards=n=>Math.floor(52/n), usual=n=>n<6?10:({6:8,7:7,8:6}[n]||5);
+const KEY='ohshit-v1',$=s=>document.querySelector(s),app=$('#app'),dlg=$('#dlg');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pl=(n,w)=>n+' '+w+(n===1?'':'s'), sum=a=>a.reduce((x,y)=>x+(y??0),0);
+
+/* setup: n null until chosen. game: rounds[i]={h,suit,bid[],took[]}; stage trump|bid|play|took|done|over */
+let S={at:0,setup:{n:null,names:[],dealer:0,max:10,pat:'du',score:'std',hook:true,trump:'ask',nt:false},game:null,edit:null};
+const nm=(i,g=S.game)=>((g?g.names:S.setup.names)[i]||'').trim()||'Player '+(i+1);
+const cur=()=>S.game.rounds[S.game.r];
+const order=(r=S.game.r)=>{const g=S.game,n=g.n,d=(g.dealer+r)%n;return Array.from({length:n},(_,i)=>(d+1+i)%n)};
+const full=r=>r.took.every(x=>x!==null);
+const pts=(r,i)=>full(r)?SCORING[S.game.score].f(r.bid[i],r.took[i]):0;
+const total=(i,upto=1e9)=>S.game.rounds.reduce((t,r,k)=>k<=upto?t+pts(r,i):t,0);
+const who=()=>{const g=S.game,a=cur()[g.stage];return a?order().find(i=>a[i]===null):undefined};
+
+const ORDER=['S','H','D','C','N'],deck=g=>(g.order||ORDER).filter(k=>g.nt||k!=='N'); // g: setup or game
+const suitOf=k=>{const g=S.game,d=deck(g);return g.rounds[k].suit||(g.trump==='seq'&&k>=g.r?d[k%d.length]:null)};
+function deal(){const g=S.game,d=deck(g);if(g.trump==='random')cur().suit??=d[Math.floor(Math.random()*d.length)];if(g.trump==='seq')cur().suit??=suitOf(g.r)}
+function begin(){const g=S.game;deal();g.stage=g.trump==='ask'&&!cur().suit?'trump':'bid'}
+const fresh=()=>S.game.stage==='trump'||S.game.stage==='bid'&&cur().bid.every(x=>x===null);
+const canUndo=()=>S.game.r>0||!fresh()||S.game.trump==='ask'&&S.game.stage==='bid';
+function setMode(v){const g=S.game;g.trump=S.setup.trump=v;if(g.stage!=='over'&&g.stage!=='done'&&!cur().suit)fresh()?begin():deal()}
+
+function allowed(i){ // [{v,ok,hook}]
+ const g=S.game,r=cur(),a=r[g.stage],left=a.filter(x=>x===null).length,rest=r.h-sum(a);
+ return Array.from({length:r.h+1},(_,v)=>{
+  if(g.stage==='bid'){const hk=g.hook&&left===1&&v===rest;return{v,ok:!hk,hook:hk}}
+  return{v,ok:left===1?v===rest:v<=rest}});
+}
+function enter(v){
+ const g=S.game,i=who();if(i===undefined||!allowed(i)[v]?.ok)return;
+ cur()[g.stage][i]=v;
+ if(who()===undefined)g.stage=g.stage==='bid'?'play':'done';
+}
+function undo(){
+ const g=S.game,back=k=>{const o=order().filter(i=>cur()[k][i]!==null);cur()[k][o[o.length-1]]=null;g.stage=k};
+ if(g.stage==='over')g.stage=g.prev;
+ else if(g.stage==='done')back('took');
+ else if(g.stage==='took')cur().took.some(x=>x!==null)?back('took'):g.stage='play';
+ else if(g.stage==='play')back('bid');
+ else if(!fresh())back('bid');
+ else if(g.stage==='bid'&&g.trump==='ask'){cur().suit=null;g.stage='trump'}
+ else if(g.r>0){g.r--;g.stage='done'}
+}
+function start(){
+ const s=S.setup;
+ S.game={id:'h-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),last:Date.now(),n:s.n,names:Array.from({length:s.n},(_,i)=>nm(i,null)),dealer:s.dealer,score:s.score,hook:s.hook,trump:s.trump,nt:s.nt,order:[...(s.order||ORDER)],r:0,stage:'bid',prev:null,
+  rounds:PATTERN[s.pat].f(s.max).map(h=>({h,suit:null,bid:Array(s.n).fill(null),took:Array(s.n).fill(null)}))};
+ begin();
+}
+
+/* ---------- views ---------- */
+const suits=['♠'+V,'♥'+V,'♣'+V,'♦'+V];
+const called=(r=cur())=>sum(r.bid)-r.h;
+const sym=k=>`<span class="${SUIT[k].red?'s':''}">${SUIT[k].c}</span>`;
+const card=(a,v,ok=true,x='')=>`<button class="card ${v%2?'r':''} ${x}" data-a="${a}" data-v="${v}" ${ok?'':'disabled'} aria-label="${v}${x?' not allowed':''}"><i aria-hidden="true">${suits[v%4]}</i>${v}<i aria-hidden="true">${suits[v%4]}</i></button>`;
+const opts=(o,sel)=>Object.entries(o).map(([k,v])=>`<option value="${k}" ${String(k)===String(sel)?'selected':''}>${esc(v.name)}</option>`).join('');
+
+const viewOrder=g=>{const d=deck(g);return d.map((k,i)=>`<div class="or"><span class="k ${SUIT[k].red?'s':''}" aria-hidden="true">${k==='N'?'–':SUIT[k].c}</span><b>${SUIT[k].name}</b><button data-a="ord" data-k="${k}" data-v="-1" ${i?'':'disabled'} aria-label="Move ${SUIT[k].name} earlier">↑</button><button data-a="ord" data-k="${k}" data-v="1" ${i<d.length-1?'':'disabled'} aria-label="Move ${SUIT[k].name} later">↓</button></div>`).join('')};
+const orderBox=(id,g)=>`<div class="f" id="${id}" role="group" aria-label="Trump order" ${g.trump==='seq'?'':'hidden'}><label>Trump order</label><div>${viewOrder(g)}</div><p class="note">Starts again from the top after the last one.</p></div>`;
+const redraw=()=>{if(dlg.open)$('#ordg>div').innerHTML=viewOrder(S.game);else if($('#ords'))$('#ords>div').innerHTML=viewOrder(S.setup)};
+
+const SHAPE={
+ H:'<path d="M12 21.5C5 16 2 12.4 2 8.4A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 10 2.4c0 4-3 7.6-10 13.1Z"/>',
+ D:'<path d="M12 1.5 20 12l-8 10.5L4 12Z"/>',
+ S:'<path d="M12 1.5c4 5.2 9.2 8.2 9.2 12.6a4.5 4.5 0 0 1-8 2.8c.2 2.3.9 4 2.3 5.6h-7c1.4-1.6 2.1-3.3 2.3-5.6a4.5 4.5 0 0 1-8-2.8C2.800 9.700 8 6.700 12 1.500Z"/>',
+ C:'<circle cx="12" cy="6.500" r="4.700"/><circle cx="6.700" cy="13.800" r="4.700"/><circle cx="17.300" cy="13.800" r="4.700"/><path d="M10 9h4l1 5h-1.800c.2 3.600.9 6.400 2.300 8.500h-7c1.400-2.100 2.100-4.900 2.300-8.500H9Z"/>'};
+const ico=(k,move)=>`<svg viewBox="0 0 24 24" aria-hidden="true" ${move?`data-move="${k}"`:''}>${SHAPE[k]}</svg>`;
+/* How the round's trump moves. startTime 0 keeps the motion in step when the screen redraws. */
+const loop=(e,k,o)=>{e.animate(k,{iterations:Infinity,...o}).startTime=0};
+const PAUSE=1000; // rest between turns, ms
+const turn=(e,ms,fn)=>loop(e,[{transform:fn(0),easing:'ease-in-out'},{transform:fn(360),offset:ms/(ms+PAUSE)},{transform:fn(360)}],{duration:ms+PAUSE});
+const MOVE={
+ H:e=>loop(e,[{color:'#c4122f',easing:'ease-in-out'},{color:'#ffa3b2',easing:'ease-in-out'},{color:'#c4122f'}],{duration:1800}),
+ D:e=>turn(e,1600,a=>`perspective(200px) rotateY(${a}deg)`),
+ S:e=>turn(e,900,a=>`perspective(200px) rotateX(${a}deg)`),
+ C:e=>turn(e,2000,a=>`rotate(${a}deg)`)
+};
+const animate=()=>{if(!matchMedia('(prefers-reduced-motion:reduce)').matches)app.querySelectorAll('[data-move]').forEach(e=>MOVE[e.dataset.move](e))};
+
+function viewSetup(){
+ const s=S.setup;
+ if(!s.n)return `<section class="felt" ${saved().length||APP?'':'style="min-height:100dvh"'}><div class="top"><b>Oh Shit scorekeeper</b></div><h1 tabindex="-1">How many players?</h1><div class="cards">${[2,3,4,5,6,7,8,9,10].map(n=>card('n',n)).join('')}</div></section>${saved().length||APP?`<section class="set"><h2>Your games</h2><div id="gl">${viewGames()}</div></section>`:''}`;
+ const idx=Array.from({length:s.n},(_,i)=>i);
+ return `<section class="felt"><div class="top"><b>Oh Shit scorekeeper</b><button data-a="n0">Back</button></div><h1 tabindex="-1">Who’s playing?</h1><p class="sub">Go clockwise around the table.</p></section>
+ <section class="set">${idx.map(i=>`<div class="row"><input type="text" id="name${i}" data-name="${i}" maxlength="16" autocomplete="off" aria-label="Player ${i+1} name" placeholder="Player ${i+1}" value="${esc(s.names[i]||'')}"></div>`).join('')}
+ <div class="f"><label for="dealer">First dealer</label><select id="dealer" data-s="dealer">${idx.map(i=>`<option value="${i}" ${i===s.dealer?'selected':''}>${esc(nm(i,null))}</option>`).join('')}</select></div>
+ <div class="f"><label for="pat">Cards per round</label><select id="pat" data-s="pat">${opts(PATTERN,s.pat)}</select></div>
+ <div class="row"><span>Biggest hand</span><div class="step"><button data-a="max" data-v="-1" aria-label="Fewer cards">−</button><output id="maxo">${s.max}</output><button data-a="max" data-v="1" aria-label="More cards">+</button></div></div>
+ <p class="note" id="rc">${pl(PATTERN[s.pat].f(s.max).length,'round')}</p>
+ <div class="f"><label for="trump">Trumps</label><select id="trump" data-s="trump">${opts(TRUMP,s.trump)}</select></div>
+ <div class="row" id="ntr" ${['random','seq'].includes(s.trump)?'':'hidden'}><label for="nt">Include no-trump rounds</label><input type="checkbox" id="nt" data-s="nt" ${s.nt?'checked':''}></div>
+ ${orderBox('ords',s)}
+ <div class="f"><label for="score">Scoring</label><select id="score" data-s="score">${opts(SCORING,s.score)}</select></div>
+ <div class="row"><label for="hook">Dealer can’t make the calls add up to the number of tricks</label><input type="checkbox" id="hook" data-s="hook" ${s.hook?'checked':''}></div>
+ <button class="go" data-a="start">Build the scoresheet</button></section>`;
+}
+function viewPrompt(){
+ const g=S.game,r=cur(),i=who(),d=(g.dealer+g.r)%g.n;let b='';
+ const head=`<div class="top"><b>Round ${g.r+1} of ${g.rounds.length}${{bid:': calls',took:': tricks taken'}[g.stage]||''}</b><button data-a="undo" ${canUndo()?'':'disabled'}>Undo</button><button data-a="menu">Game</button></div>`;
+ const list=(f)=>`<ul>${f.map(([a,m,z])=>`<li><span>${esc(a)}</span><span>${m}</span><span class="num">${z}</span></li>`).join('')}</ul>`;
+ const df=called(),ou=df?`${Math.abs(df)} ${df>0?'over':'under'}`:'Even';
+ const facts=x=>`<div class="facts"><span>${pl(r.h,'card')}</span>${r.suit?`<span class="${SUIT[r.suit].red?'s':''}">${r.suit==='N'?'':ico(r.suit,1)}${SUIT[r.suit].name}</span>`:''}<span>${x}</span></div>`;
+ if(g.stage==='trump'){
+  const cut=r.h*g.n===52;
+  b=`<h1 tabindex="-1">${cut?'Cut for trumps':'What’s trumps?'}</h1><p class="sub">${pl(r.h,'card')} each, ${esc(nm(d))} deals.${cut?' The whole pack goes out, so cut before the deal and tap the suit you cut.':''}</p><div class="cards">${Object.entries(SUIT).map(([k,x])=>`<button class="card w ${x.red?'r':''}" data-a="suit" data-k="${k}"><span aria-hidden="true">${k==='N'?'–':ico(k)}</span><small>${k==='N'?'None':x.name}</small></button>`).join('')}</div>`;
+ }else if(g.stage==='bid'||g.stage==='took'){
+  const bid=g.stage==='bid',al=allowed(i),hk=al.find(x=>x.hook),s=sum(r[g.stage]),only=!bid&&al.filter(x=>x.ok).length===1;
+  b=`<h1 tabindex="-1">${bid?`${esc(nm(i))}’s call?`:`How many tricks did ${esc(nm(i))} take?`}</h1><p class="sub">${
+   hk?`Dealer can’t say ${hk.v}: that would make it add up to ${r.h}.`:
+   bid?(i===d?'Dealer, so last to call.':`${esc(nm(d))} deals.`):
+   `${esc(nm(i))} called ${r.bid[i]}. ${only?(r.h===s?`All ${pl(r.h,'trick')} are already taken, so it has to be 0.`:`The others took ${s}, so it has to be ${r.h-s}.`):`${pl(r.h-s,'trick')} still to account for.`}`}</p>${facts(bid?`${s} called so far`:ou)}${!bid&&r.took.some(x=>x!==null)?`<p class="sub">Taken so far: ${order().filter(k=>r.took[k]!==null).map(k=>`${esc(nm(k))}: ${r.took[k]}`).join(', ')}. Tap Undo to change one.</p>`:''}
+  <div class="cards">${al.map(x=>card('v',x.v,x.ok,x.hook?'no':'')).join('')}</div>`;
+ }else if(g.stage==='play'){
+  b=`<h1 tabindex="-1">${df?`${df>0?'Over':'Under'}called by ${Math.abs(df)}`:'Called exactly even'}</h1><div class="hand"><div><span class="num">${r.h}</span>${r.h===1?'card':'cards'}</div>${r.suit?`<div><span class="num ${SUIT[r.suit].red?'s':''}">${r.suit==='N'?'–':ico(r.suit,1)}</span>${r.suit==='N'?'No trumps':SUIT[r.suit].name+' trumps'}</div>`:''}</div>${list(order().map(k=>[nm(k),k===d?'dealer':'',r.bid[k]]))}<button class="main" data-a="took">Enter actual tricks</button>`;
+ }else{
+  const rank=Array.from({length:g.n},(_,k)=>k).sort((x,y)=>total(y)-total(x)),top=total(rank[0]),w=rank.filter(k=>total(k)===top),names=w.map(k=>esc(nm(k))).join(' and ');
+  if(g.stage==='done'){const last=g.r===g.rounds.length-1;
+   b=`<h1 class="vh" tabindex="-1">Round ${g.r+1} scores</h1>${list(rank.map(k=>[nm(k),(pts(r,k)>=0?'+':'−')+Math.abs(pts(r,k)),total(k)]))}<button class="main" data-a="${last?'over':'next'}">${last?'See the final result':`${esc(nm((d+1)%g.n))}’s deal... ${pl(g.rounds[g.r+1].h,'card')}`}</button>`;
+  }else b=`<h1 tabindex="-1">${names} ${w.length>1?'tie':'wins'} on ${top}</h1>${list(rank.map(k=>[nm(k),pl(g.rounds.filter(q=>full(q)&&q.bid[k]===q.took[k]).length,'exact round'),total(k)]))}<button class="main" data-a="again">Play again, same players</button>`;
+ }
+ return `<section class="felt ${g.stage==='took'?'tricks':''}">${head}${b}</section>`;
+}
+const TICK='<svg class="tick" viewBox="0 0 24 24" role="img" aria-label="exact"><path d="M3.5 13.500c2 1.600 3.600 3.700 5 6.300C11.500 13 15.500 7.500 21.500 3"/></svg>';
+function square(r,i,k,now){
+ const b=r.bid[i],t=r.took[i],f=full(r),m=f&&b!==t?'miss':'',p=pts(r,i),n=total(i,k),v=(x,c)=>x!==null?`<span class="${m}">${x}</span>`:`<span class="ask">${c?'?':''}</span>`;
+ return `<div class="sq">${v(b,now&&S.game.stage==='bid')}${f&&!m?TICK:v(t,now&&S.game.stage==='took')}<span class="got">${f?(p<0?'−':'+')+Math.abs(p):''}</span><span class="run ${String(n).length>2?'w':''}">${f?`<i>=</i>${String(n).replace('-','−')}`:''}</span></div>`;
+}
+function viewSheet(){
+ const g=S.game,P=Array.from({length:g.n},(_,i)=>i),w=who(),ic=k=>{const x=suitOf(k);return x?`<i title="${SUIT[x].name}" class="${SUIT[x].red?'s':''}">${SUIT[x].c}</i>`:''};
+ return `<section class="sheet"><h2>Scoresheet</h2><div class="scroll" id="scr" tabindex="0" role="region" aria-label="Scoresheet"><table style="min-width:${50+72*g.n}px"><thead><tr><th scope="col">Cards</th>${P.map(i=>`<th scope="col"><span class="nm">${esc(nm(i))}</span><span class="num">${total(i)}</span></th>`).join('')}</tr></thead><tbody>${
+ g.rounds.map((r,k)=>{const on=k===g.r&&g.stage!=='over',f=full(r);return `<tr class="${on?'on':k>g.r?'next':''}"><th scope="row">${f?`<button data-a="edit" data-v="${k}" aria-label="Fix round ${k+1}">${r.h}${ic(k)}</button>`:r.h+ic(k)}</th>${P.map(i=>`<td class="${on&&w===i?'cur':''}">${k>g.r||(k===g.r&&!f&&g.stage==='over')?'':square(r,i,k,on&&w===i)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>
+ <div class="key"><div class="sq"><span>call</span><span>actual</span><span>scored</span><span>running score</span></div><p class="note">${TICK} means the call was exact. Red means it was missed. Tap a finished round’s card count to fix it.</p></div><p class="note" id="sv"></p></section>`;
+}
+function viewEdit(){
+ const e=S.edit,g=S.game,h=g.rounds[e.r].h,t=sum(e.took),st=(k,i)=>`<div class="step"><button data-a="es" data-k="${k}" data-i="${i}" data-v="-1" aria-label="${esc(nm(i))} ${k==='bid'?'called':'actual'} down">−</button><output>${e[k][i]}</output><button data-a="es" data-k="${k}" data-i="${i}" data-v="1" aria-label="${esc(nm(i))} ${k==='bid'?'called':'actual'} up">+</button></div>`;
+ return `<h2>Fix round ${e.r+1}</h2>${e.bid.map((_,i)=>`<div class="er"><b>${esc(nm(i))}</b><span>Called</span>${st('bid',i)}<span>Actual</span>${st('took',i)}</div>`).join('')}<p class="note" role="status">${t===h?`Actual tricks add up to ${h}.`:`Actual tricks add up to ${t}, but there were ${h}.`}</p><button class="go" data-a="esave" ${t===h?'':'disabled'}>Save changes</button><button class="line" data-a="close">Cancel</button>`;
+}
+function viewMenu(){
+ const g=S.game;
+ return `<h2>Game</h2><p class="note">Rename players</p>${g.names.map((x,i)=>`<div class="row"><input type="text" id="re${i}" data-re="${i}" maxlength="16" autocomplete="off" aria-label="Player ${i+1} name" value="${esc(x)}"></div>`).join('')}<div class="f"><label for="mode">Trumps</label><select id="mode" data-mode="1">${opts(TRUMP,g.trump||'off')}</select></div>${orderBox('ordg',g)}${cur().suit&&g.stage!=='over'?`<div class="f"><label for="fixs">Trumps this round</label><select id="fixs" data-fix="1">${opts(SUIT,cur().suit)}</select></div>`:''}<button class="go" data-a="close">Done</button>${g.stage!=='over'&&g.rounds.some(full)?'<button class="line" data-a="over">Finish early and see the result</button>':''}<button class="line" data-a="games">Your games</button><button class="line" data-a="new">Start a new game</button><p class="note">This game is kept under Your games.</p>`;
+}
+function openDlg(h){dlg.innerHTML=h;if(!dlg.open)dlg.showModal()}
+function render(focus){
+ const sx=$('#scr')?.scrollLeft||0;
+ app.innerHTML=S.game?viewPrompt()+viewSheet():viewSetup();
+ const sc=$('#scr'),c=$('td.cur');
+ if(sc){sc.scrollLeft=sx;if(c){const a=c.offsetLeft,b=a+c.offsetWidth;if(a<sc.scrollLeft)sc.scrollLeft=a-8;else if(b>sc.scrollLeft+sc.clientWidth)sc.scrollLeft=b-sc.clientWidth+8}}
+ status();animate();
+ if(focus)$('h1')?.focus({preventScroll:true});
+}
+
+/* ---------- saving: this device at once, the account shortly after ---------- */
+const old=o=>{o.setup={trump:'ask',nt:false,...o.setup};if(o.game){o.game.trump??='off';o.game.id??='h-first';o.game.last??=o.at}return o}; // games saved before trumps existed
+const APP='app' in document.documentElement.dataset; // true only in the installable build made by build_app.py
+/* ---------- games kept for later: lib[id]={at,game} or {at,del} once deleted ---------- */
+let lib={},books=null,libReady=false,libBusy=false;const unsent=new Set();
+const begun=g=>!!g&&g.rounds.some(r=>r.bid.some(x=>x!==null));
+const as=(g,f)=>{const k=S.game;S.game=g;try{return f()}finally{S.game=k}};
+function put(id,v){lib[id]={at:Date.now(),...v};unsent.add(id);storeLib();pushLib()}
+const keep=g=>{if(begun(g))put(g.id,{game:JSON.parse(JSON.stringify(g))})};
+function storeLib(){try{localStorage.setItem(KEY+'-games',JSON.stringify(lib))}catch{}}
+async function pushLib(){
+ if(!books||!libReady||libBusy)return;libBusy=true;
+ for(const id of [...unsent]){const v=lib[id];try{await books.doc(id).set({at:v.at,json:JSON.stringify(v)});if(lib[id]===v)unsent.delete(id)}catch{break}}
+ libBusy=false;
+}
+function mergeLib(docs){
+ const there={};
+ for(const d of docs){if(!d.id.startsWith('h-'))continue;const x=d.data();there[d.id]=x.at;if(!lib[d.id]||x.at>lib[d.id].at)try{lib[d.id]=JSON.parse(x.json)}catch{}}
+ for(const id in lib)if(!(there[id]>=lib[id].at))unsent.add(id);
+ libReady=true;storeLib();pushLib();showLib();
+}
+function showLib(){if($('#gl'))$('#gl').innerHTML=viewGames();else if(!S.game&&!S.setup.n)render()}
+const saved=()=>Object.entries(lib).filter(([id,v])=>v.game&&id!==S.game?.id).map(([,v])=>v.game).sort((a,b)=>b.last-a.last);
+const gist=g=>as(g,()=>{
+ const t=g.names.map((_,i)=>total(i)),top=Math.max(...t),w=t.flatMap((x,i)=>x===top?[nm(i)]:[]).join(' and '),tie=t.filter(x=>x===top).length>1;
+ return g.stage==='over'?`${w} ${tie?'tied':'won'} on ${top}`:`Round ${g.r+1} of ${g.rounds.length}${g.rounds.some(full)?`, ${w} ${tie?'level':g.n>1?'leading':''} on ${top}`:''}`});
+const when=t=>new Date(t).toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+function viewGames(){
+ const all=saved(),part=(h,a)=>a.length?`<h3>${h}</h3>${a.map(g=>{const n=esc(g.names.map((_,i)=>nm(i,g)).join(', '));return `<div class="gm"><div><b>${n}</b><span>${esc(gist(g))}</span><span class="note">${esc(when(g.last))}</span></div><button class="open" data-a="open" data-id="${esc(g.id)}" aria-label="${g.stage==='over'?'View':'Carry on'}: ${n}">${g.stage==='over'?'View':'Carry on'}</button><button data-a="del" data-id="${esc(g.id)}" aria-label="Delete: ${n}">Delete</button></div>`}).join('')}`:'';
+ return (all.length?part('Part-played',all.filter(g=>g.stage!=='over'))+part('Finished',all.filter(g=>g.stage==='over')):`<p class="note">${S.game?'No other games yet. When you start a new game, this one is kept here.':'No games yet. Every game you play is kept here.'}</p>`)+(APP?`<div class="bk"><button data-a="backup">Back up games</button><button data-a="bring">Bring games in</button></div><p class="note" id="bkn" role="status">${bkNote}</p>`:'');
+}
+/* ---------- backup file: how games move between phones, or from the claude.ai page ---------- */
+let bkNote='';
+const okGame=g=>{
+ const int=x=>Number.isInteger(x)&&x>=0&&x<=52,cell=x=>x===null||int(x);
+ return !!g&&/^h-[a-z0-9]+$/.test(g.id)&&int(g.n)&&g.n>1&&g.n<11&&int(g.dealer)&&int(g.r)&&typeof g.last==='number'&&g.score in SCORING&&g.trump in TRUMP
+  &&['trump','bid','play','took','done','over'].includes(g.stage)&&Array.isArray(g.names)&&g.names.length===g.n&&g.names.every(x=>typeof x==='string')
+  &&(!g.order||g.order.length===5&&ORDER.every(k=>g.order.includes(k)))
+  &&Array.isArray(g.rounds)&&g.r<g.rounds.length&&g.rounds.every(r=>int(r.h)&&(!r.suit||r.suit in SUIT)&&[r.bid,r.took].every(a=>Array.isArray(a)&&a.length===g.n&&a.every(cell)));
+};
+async function backup(){
+ const games=Object.values(lib).filter(v=>v.game&&v.game.id!==S.game?.id).map(v=>v.game);if(begun(S.game))games.push(S.game);
+ const d=new Date(),day=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-');
+ const file=new File([JSON.stringify({app:'ohshit',v:1,games})],`oh-shit-games-${day}.json`,{type:'application/json'});
+ try{
+  if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file]});
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}
+  bkNote=pl(games.length,'game')+' in the backup.';
+ }catch(e){if(e.name==='AbortError')return;bkNote='The backup didn’t save. Please try again.'}
+ showLib();
+}
+function bring(text){
+ let list;try{const d=JSON.parse(text);if(d.app!=='ohshit'||!Array.isArray(d.games))throw 0;list=d.games}catch{bkNote='That isn’t a scorekeeper backup file.';return showLib()}
+ let added=0,had=0,bad=0;
+ for(const g of list){
+  if(!okGame(g)){bad++;continue}
+  const mine=S.game?.id===g.id?S.game:lib[g.id]?.game;
+  if(mine&&mine.last>=g.last){had++;continue}
+  if(S.game?.id===g.id)S.game=g;else put(g.id,{game:g});added++;
+ }
+ if(!S.setup.names.some(Boolean)&&list.some(okGame))S.setup.names=[...list.filter(okGame).sort((a,b)=>b.last-a.last)[0].names];
+ save();bkNote=`${pl(added,'game')} brought in.${had?` ${had} already here.`:''}${bad?` ${bad} couldn’t be read.`:''}`;
+ if(S.game&&!dlg.open)render();showLib();
+}
+function pick(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{if(i.files[0])bring(await i.files[0].text())};i.click()}
+
+let localOK,cloud=null,ready=false,busy=false,dirty=false,touched=false,offer=null,bootAt=0;
+const status=()=>{const e=$('#sv');if(e)e.textContent=cloud&&ready?'Saved to your account after every tap. Close it any time and carry on later.':localOK?(APP?'Saved on this phone after every tap.':'Saved on this device as you go.'):'Not being saved here. Keep this page open.'};
+function save(){touched=true;S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));localOK=true}catch{localOK=false}dirty=true;push()}
+async function push(){
+ if(!cloud||!ready||busy||!dirty||offer)return;busy=true;dirty=false;
+ try{await cloud.set({at:S.at,json:JSON.stringify(S)})}catch{ready=false;status()}
+ busy=false;if(dirty)push();
+}
+function bar(){$('#bar').innerHTML=offer?`<div class="bar"><span>You have an earlier game saved.</span><button data-a="resume">Resume it</button><button data-a="drop">Keep it for later</button></div>`:''}
+async function connect(){
+ try{
+  const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;
+  const id=await user.id();if(!id)return;
+  cloud=db.collection('data/users/'+id).doc('game');
+  let seen=false;
+  cloud.onSnapshot(s=>{
+   if(s.metadata?.fromCache)return;
+   const d=s.exists?s.data():null,take=o=>{if(S.game&&S.game.id!==o.game?.id)keep(S.game);S=o;S.edit=null;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}if(dlg.open)dlg.close();render()};
+   try{
+    if(seen){if(!offer&&d&&d.at>S.at)take(old(JSON.parse(d.json)));return} // moved on from another device
+    seen=ready=true;
+    if(d&&d.at>bootAt){const o=old(JSON.parse(d.json));if(!touched)take(o);else if(o.game&&o.game.stage!=='over'){offer=o;bar()}}
+    else if(S.at)dirty=true;
+   }catch{}
+   status();push();
+  },()=>{cloud=null;status()});
+  books=db.collection('data/users/'+id);
+  try{books.onSnapshot(q=>{if(!q.metadata?.fromCache)mergeLib(q.docs)},()=>{books=null})}catch{books=null}
+ }catch{cloud=null}
+}
+
+/* ---------- events ---------- */
+let lastTap=0;
+const act={
+ n(v){const s=S.setup;s.n=v;s.max=usual(v);if(s.dealer>=v)s.dealer=0},
+ n0(){S.setup.n=null},
+ max(v){const s=S.setup;s.max=Math.min(maxCards(s.n),Math.max(1,s.max+v));$('#maxo').textContent=s.max;$('#rc').textContent=pl(PATTERN[s.pat].f(s.max).length,'round');return 1},
+ ord(v,b){const g=dlg.open?S.game:S.setup,o=[...(g.order||ORDER)],d=deck(g),i=d.indexOf(b.dataset.k),x=o.indexOf(d[i]),y=o.indexOf(d[i+v]);if(y<0)return 1;
+  [o[x],o[y]]=[o[y],o[x]];g.order=o;if(g===S.game)S.setup.order=[...o];redraw();
+  const q=k=>(dlg.open?dlg:app).querySelector(`[data-a=ord][data-k="${b.dataset.k}"][data-v="${k}"]`);(q(v).disabled?q(-v):q(v)).focus();return 1},
+ start,v:enter,undo,
+ took(){S.game.stage='took'},
+ suit(_,b){cur().suit=b.dataset.k;S.game.stage='bid'},
+ next(){S.game.r++;begin()},
+ over(){dlg.close();const g=S.game;g.prev=g.stage;g.stage='over'},
+ again(){const g=S.game;keep(g);S.setup.names=[...g.names];S.setup.dealer=(g.dealer+g.r+1)%g.n;start()},
+ edit(v){const r=S.game.rounds[v];S.edit={r:v,bid:[...r.bid],took:[...r.took]};openDlg(viewEdit());return 1},
+ es(v,b){const e=S.edit,a=e[b.dataset.k],i=+b.dataset.i;a[i]=Math.min(S.game.rounds[e.r].h,Math.max(0,a[i]+v));const q=`[data-k="${b.dataset.k}"][data-i="${i}"][data-v="${v}"]`,y=dlg.scrollTop;openDlg(viewEdit());dlg.querySelector(q).focus();dlg.scrollTop=y;return 1},
+ esave(){const e=S.edit;Object.assign(S.game.rounds[e.r],{bid:e.bid,took:e.took});S.edit=null;dlg.close()},
+ menu(){openDlg(viewMenu());return 1},
+ close(){S.edit=null;dlg.close()},
+ backup(){backup();return 1},
+ bring(){pick();return 1},
+ games(){bkNote='';openDlg(`<h2>Your games</h2><div id="gl">${viewGames()}</div><button class="go" data-a="close">Back to this game</button>`);return 1},
+ open(_,b){const v=lib[b.dataset.id];if(!v?.game)return;keep(S.game);S.game=JSON.parse(JSON.stringify(v.game));S.edit=null;dlg.close()},
+ del(_,b){const g=lib[b.dataset.id]?.game;if(!g)return 1;openDlg(`<h2>Delete this game?</h2><p>${esc(g.names.map((_,i)=>nm(i,g)).join(', '))}<br>${esc(gist(g))}</p><p class="note">Its scoresheet can’t be brought back.</p><button class="go" data-a="del2" data-id="${esc(g.id)}">Delete it</button><button class="line" data-a="close">Keep it</button>`);return 1},
+ del2(_,b){put(b.dataset.id,{del:true});dlg.close()},
+ new(){keep(S.game);S.setup.names=[...S.game.names];S.setup.n=null;S.game=null;dlg.close()},
+ resume(){keep(S.game);S=offer;S.edit=null;offer=null;bar()},
+ drop(){keep(offer.game);offer=null;bar()}
+};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const a=b.dataset.a;
+ if(!['max','es','ord'].includes(a)){const t=Date.now();if(t-lastTap<300)return;lastTap=t} // stops a double tap filling in the next player
+ const stay=act[a](+b.dataset.v,b);
+ if(S.game&&['v','suit','undo','took','next','over','esave'].includes(a))S.game.last=Date.now();
+ save();
+ if(!stay){render(true);if(['start','took','suit','next','over','again','n','new','open'].includes(a))scrollTo(0,0)}
+});
+document.addEventListener('input',e=>{
+ const d=e.target.dataset;
+ if(d.name!==undefined){S.setup.names[d.name]=e.target.value;$('#dealer').options[d.name].textContent=nm(+d.name,null)}
+ else if(d.re!==undefined)S.game.names[d.re]=e.target.value;
+ else if(d.mode){setMode(e.target.value);$('#ordg').hidden=e.target.value!=='seq'}
+ else if(d.fix)cur().suit=e.target.value;
+ else if(d.s){S.setup[d.s]=e.target.type==='checkbox'?e.target.checked:d.s==='dealer'?+e.target.value:e.target.value;if(d.s==='trump'){$('#ntr').hidden=!['random','seq'].includes(e.target.value);$('#ords').hidden=e.target.value!=='seq'}if(d.s==='nt')redraw();if(d.s==='pat')$('#rc').textContent=pl(PATTERN[S.setup.pat].f(S.setup.max).length,'round')}
+ else return;save();
+});
+dlg.addEventListener('close',()=>{S.edit=null;render()});
+
+function boot(d){
+ try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S=old(l);lib=JSON.parse(localStorage.getItem(KEY+'-games')||'{}');localStorage.setItem(KEY+'-t','1');localOK=true}catch{}
+ if(d&&d.S&&d.S.at>=S.at)S=old(d.S);
+ bootAt=S.at;render();
+ if(S.edit&&S.game)openDlg(viewEdit());
+ if(window.claude?.use)connect();
+}
+const hot=window.claude?.hot;hot?.snapshot(()=>({S}));
+hot?.ready?hot.ready(boot):boot(hot?.data??{});
+}
+</script><script>
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+navigator.storage?.persist?.();
+</script></body></html>
