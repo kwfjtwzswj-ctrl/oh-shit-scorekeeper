@@ -84,6 +84,9 @@ td{padding:5px 4px}.next th{height:32px;color:var(--soft);font-weight:500}
 .tick{position:relative;width:36cqw;height:36cqw;fill:none;stroke:light-dark(#12833a,#62d58c);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.key .note .tick{width:20px;height:20px;vertical-align:-3px}
 h3{font-size:26px;line-height:1.1;margin:20px 0 0}.gm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}.gm div{flex:1 0 100%}.gm b,.gm span{display:block;overflow-wrap:anywhere}.gm .note{margin:0}.gm button{border:1.5px solid var(--line)}.gm .open{background:#b90f2b;color:#fff;border-color:#b90f2b}
 .bk{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.bk button{flex:1 1 150px;border:1.5px solid var(--line)}
+/* tablet or phone on its side: trumps beside the calls, so the whole hand fits */
+@media(orientation:landscape) and (min-width:640px){.felt:has(.trump.big){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:40px;align-content:start;align-items:start}.felt:has(.trump.big)>:not(.vh){grid-column:1/-1;width:100%}.felt:has(.trump.big)>.trump.big{grid-column:1;width:210px;margin-inline:0}.felt:has(.trump.big)>ul.calls{grid-column:2;width:100%;max-width:none;margin-inline:0}}
+#qr{max-width:240px;margin:12px auto}#qr svg{display:block;width:100%;height:auto;border-radius:10px}.phl{list-style:none;margin:16px 0 0;padding:0}.phl li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-weight:700}.phl span{font-weight:500;color:var(--soft)}
 .key{display:flex;gap:14px;align-items:center;margin-top:20px}.key .sq{width:112px;flex:none}.key .sq span{font-size:18px;font-weight:500;color:var(--ink);line-height:.9;text-align:center;white-space:normal}.key .note{margin:0}
 dialog{border:0;border-radius:14px;padding:20px;width:min(440px,calc(100vw - 24px));max-height:88dvh;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}
 .er{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.er b{grid-column:1/-1;overflow-wrap:anywhere}
@@ -119,7 +122,9 @@ const PATTERN={
  u:{name:'Up from 1 only',f:m=>down(m).reverse()}
 };
 /* Trumps. The order here is the starting order; players can change it. */
+// <shared suits>
 const V='\uFE0E',SUIT={S:{name:'Spades',c:'♠'+V},H:{name:'Hearts',c:'♥'+V,red:1},D:{name:'Diamonds',c:'♦'+V,red:1},C:{name:'Clubs',c:'♣'+V},N:{name:'No trumps',c:'NT'}};
+// </shared>
 const TRUMP={ask:{name:'We turn a card and enter it'},random:{name:'App picks at random each round'},seq:{name:'App goes through the suits in order'},off:{name:'Don’t track trumps'}};
 const down=m=>Array.from({length:m},(_,i)=>m-i);
 const maxCards=n=>Math.floor(52/n), usual=n=>n<6?10:({6:8,7:7,8:6}[n]||5);
@@ -184,6 +189,7 @@ const viewOrder=g=>{const d=deck(g);return d.map((k,i)=>`<div class="or"><span c
 const orderBox=(id,g)=>`<div class="f" id="${id}" role="group" aria-label="Trump order" ${g.trump==='seq'?'':'hidden'}><label>Trump order</label><div>${viewOrder(g)}</div><p class="note">Starts again from the top after the last one.</p></div>`;
 const redraw=()=>{if(dlg.open)$('#ordg>div').innerHTML=viewOrder(S.game);else if($('#ords'))$('#ords>div').innerHTML=viewOrder(S.setup)};
 
+// <shared shapes>
 const SHAPE={
  H:'<path d="M12 21.5C5 16 2 12.4 2 8.4A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 10 2.4c0 4-3 7.6-10 13.1Z"/>',
  D:'<path d="M12 1.5 20 12l-8 10.5L4 12Z"/>',
@@ -200,6 +206,7 @@ const MOVE={
  S:e=>turn(e,900,a=>`perspective(200px) rotateX(${a}deg)`),
  C:e=>turn(e,2000,a=>`rotate(${a}deg)`)
 };
+// </shared>
 const animate=()=>{if(!matchMedia('(prefers-reduced-motion:reduce)').matches)app.querySelectorAll('[data-move]').forEach(e=>MOVE[e.dataset.move](e))};
 
 function viewSetup(){
@@ -269,9 +276,10 @@ function viewEdit(){
 }
 function viewMenu(){
  const g=S.game;
- return `<h2>Game</h2><p class="note">Rename players</p>${g.names.map((x,i)=>`<div class="row"><input type="text" id="re${i}" data-re="${i}" maxlength="16" autocomplete="off" aria-label="Player ${i+1} name" value="${esc(x)}"></div>`).join('')}<div class="f"><label for="mode">Trumps</label><select id="mode" data-mode="1">${opts(TRUMP,g.trump||'off')}</select></div>${orderBox('ordg',g)}${cur().suit&&g.stage!=='over'?`<div class="f"><label for="fixs">Trumps this round</label><select id="fixs" data-fix="1">${opts(SUIT,cur().suit)}</select></div>`:''}<button class="go" data-a="close">Done</button>${g.stage!=='over'&&g.rounds.some(full)?'<button class="line" data-a="over">Finish early and see the result</button>':''}<button class="line" data-a="games">Your games</button><button class="line" data-a="new">Start a new game</button><p class="note">This game is kept under Your games.</p>`;
+ return `<h2>Game</h2>${APP?'<button class="go" style="margin-top:12px" data-a="phones">Players’ phones</button>':''}<p class="note">Rename players</p>${g.names.map((x,i)=>`<div class="row"><input type="text" id="re${i}" data-re="${i}" maxlength="16" autocomplete="off" aria-label="Player ${i+1} name" value="${esc(x)}"></div>`).join('')}<div class="f"><label for="mode">Trumps</label><select id="mode" data-mode="1">${opts(TRUMP,g.trump||'off')}</select></div>${orderBox('ordg',g)}${cur().suit&&g.stage!=='over'?`<div class="f"><label for="fixs">Trumps this round</label><select id="fixs" data-fix="1">${opts(SUIT,cur().suit)}</select></div>`:''}<button class="go" data-a="close">Done</button>${g.stage!=='over'&&g.rounds.some(full)?'<button class="line" data-a="over">Finish early and see the result</button>':''}<button class="line" data-a="games">Your games</button><button class="line" data-a="new">Start a new game</button><p class="note">This game is kept under Your games.</p>`;
 }
 function openDlg(h){dlg.innerHTML=h;if(!dlg.open)dlg.showModal()}
+// <shared feel>
 /* ---------- feel: a tick on each tap ---------- */
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1;
 function haptics(){
@@ -279,6 +287,7 @@ function haptics(){
  if(!$('#hx')){const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.id='hx';i.tabIndex=-1;i.setAttribute('aria-hidden','true');document.body.append(i)}
  for(const b of app.querySelectorAll('.k:enabled,.card:enabled,.main')){const w=document.createElement('span'),l=document.createElement('label');w.className='hx';l.htmlFor='hx';l.setAttribute('aria-hidden','true');b.replaceWith(w);w.append(b,l)}
 }
+// </shared>
 let lastView='';
 function render(focus){
  const sx=$('#scr')?.scrollLeft||0;
@@ -361,7 +370,7 @@ function pick(){const i=document.createElement('input');i.type='file';i.accept='
 
 let localOK,cloud=null,ready=false,busy=false,dirty=false,touched=false,offer=null,bootAt=0;
 const status=()=>{const e=$('#sv');if(e)e.textContent=cloud&&ready?'Saved to your account after every tap. Close it any time and carry on later.':localOK?(APP?'Saved on this phone after every tap.':'Saved on this device as you go.'):'Not being saved here. Keep this page open.'};
-function save(){touched=true;S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));localOK=true}catch{localOK=false}dirty=true;push()}
+function save(){touched=true;S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));localOK=true}catch{localOK=false}dirty=true;push();tellAll()}
 async function push(){
  if(!cloud||!ready||busy||!dirty||offer)return;busy=true;dirty=false;
  try{await cloud.set({at:S.at,json:JSON.stringify(S)})}catch{ready=false;status()}
@@ -390,6 +399,55 @@ async function connect(){
  }catch{cloud=null}
 }
 
+/* ---------- players' phones (app build only) ----------
+   This phone keeps the game. Other phones open join.html, link to it directly over WebRTC,
+   get a copy of what is on the table and may send one thing: their own call, on their turn. */
+const PKEY=KEY+'-phones';let peer=null,peerWant=false,peerNote='',lock=null;const phones=new Map(); // conn -> {seat,seen}
+const need=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`)?.done)return ok();const x=document.createElement('script');x.src=src;x.onload=()=>{x.done=true;ok()};x.onerror=()=>{x.remove();no()};document.head.append(x)});
+function code(){let c=null;try{c=localStorage.getItem(PKEY+'-code')}catch{}
+ if(!/^[a-z2-9]{10}$/.test(c||'')){c=[...crypto.getRandomValues(new Uint8Array(10))].map(x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('');try{localStorage.setItem(PKEY+'-code',c)}catch{}}
+ code=()=>c;return c}
+const joinUrl=()=>new URL('join.html#'+code(),location.href).href;
+function table(){
+ const g=S.game;if(!g)return null;const r=cur(),i=who();
+ return{names:g.names.map((_,k)=>nm(k)),order:order(),dealer:(g.dealer+g.r)%g.n,r:g.r,of:g.rounds.length,h:r.h,suit:r.suit||null,stage:g.stage,bid:r.bid,took:r.took,turn:g.stage==='bid'?i:null,ok:g.stage==='bid'?allowed(i).map(x=>x.ok):[],total:g.names.map((_,k)=>total(k)),got:g.names.map((_,k)=>pts(r,k))};
+}
+const tell=c=>{if(c.open)c.send({t:'table',g:table()})};
+const tellAll=()=>{for(const c of phones.keys())tell(c)};
+function heard(c,m){
+ const me=phones.get(c);if(!me||!m||typeof m!=='object')return;me.seen=Date.now();
+ const g=S.game,seat=Number.isInteger(m.seat)&&g&&m.seat>=0&&m.seat<g.n?m.seat:null;
+ if(m.t==='hi'){if(me.seat!==seat){me.seat=seat;showPhones()}return}
+ if(m.t==='call'&&g&&g.stage==='bid'&&m.r===g.r&&seat!==null&&seat===who()&&Number.isInteger(m.v)){enter(m.v);g.last=Date.now();save();render()}
+ else tell(c);
+}
+async function phonesOn(){
+ peerWant=true;try{localStorage.setItem(PKEY,'1')}catch{}
+ stayAwake();
+ if(peer&&!peer.destroyed){if(peer.disconnected)peer.reconnect();return}
+ peerNote='Getting ready…';showPhones();
+ try{await need('peerjs.min.js')}catch{peerNote='That needs signal. Trying again…';showPhones();setTimeout(()=>peerWant&&phonesOn(),5000);return}
+ if(!peerWant||peer&&!peer.destroyed)return;
+ const p=peer=new Peer('ohshit-'+code());
+ p.on('open',()=>{peerNote='';showPhones()});
+ p.on('connection',c=>{c.on('open',()=>{phones.set(c,{seat:null,seen:Date.now()});tell(c);showPhones()});c.on('data',m=>heard(c,m));const gone=()=>{if(phones.delete(c))showPhones()};c.on('close',gone);c.on('error',gone)});
+ p.on('disconnected',()=>{if(peerWant&&!p.destroyed)setTimeout(()=>{if(p.disconnected&&!p.destroyed&&peerWant)p.reconnect()},2000)});
+ p.on('error',e=>{if(e.type==='peer-unavailable')return;peerNote='Can’t link up just now. Trying again…';showPhones();if(p.destroyed||e.type==='unavailable-id'){p.destroy();if(peer===p)peer=null;setTimeout(()=>peerWant&&phonesOn(),4000)}});
+}
+function phonesOff(){peerWant=false;peerNote='';try{localStorage.removeItem(PKEY)}catch{}peer?.destroy();peer=null;phones.clear();lock?.release?.().catch(()=>{});lock=null}
+async function stayAwake(){if(peerWant&&document.visibilityState==='visible')try{lock=await navigator.wakeLock?.request('screen')}catch{}}
+const here=()=>{const seats=new Set([...phones.values()].map(x=>x.seat));return S.game?S.game.names.map((_,i)=>`<li>${esc(nm(i))}<span>${seats.has(i)?'joined':'not yet'}</span></li>`).join(''):''};
+function showPhones(){const e=$('#phl');if(e){e.innerHTML=here();$('#phn').textContent=peerNote||'Ready. Scan this with each player’s camera.'}}
+async function viewPhones(){
+ openDlg(`<h2>Players’ phones</h2><p class="note" id="phn" role="status"></p><div id="qr"></div><button class="go" data-a="share">Send the link instead</button><ul class="phl" id="phl"></ul><p class="note">Each player picks their name, then taps their own call on their turn. You can still enter anyone’s call here. Keep this phone open while you play.</p><button class="line" data-a="close">Back to the game</button><button class="line" data-a="unlink">Turn this off</button>`);
+ showPhones();phonesOn();
+ try{await need('qrcode.js');const q=qrcode(0,'M');q.addData(joinUrl());q.make();if($('#qr')){$('#qr').innerHTML=q.createSvgTag({scalable:true,margin:2});$('#qr svg').setAttribute('aria-label','QR code to join')}}catch{}
+}
+if(APP){
+ setInterval(()=>{for(const[c,x]of phones){if(Date.now()-x.seen>16000){phones.delete(c);c.close();showPhones()}else if(c.open)c.send({t:'ping'})}},4000);
+ document.addEventListener('visibilitychange',()=>{if(peerWant&&document.visibilityState==='visible')phonesOn()});
+}
+
 /* ---------- events ---------- */
 let lastTap=0;
 const act={
@@ -409,6 +467,9 @@ const act={
  es(v,b){const e=S.edit,a=e[b.dataset.k],i=+b.dataset.i;a[i]=Math.min(S.game.rounds[e.r].h,Math.max(0,a[i]+v));const q=`[data-k="${b.dataset.k}"][data-i="${i}"][data-v="${v}"]`,y=dlg.scrollTop;openDlg(viewEdit());dlg.querySelector(q).focus();dlg.scrollTop=y;return 1},
  esave(){const e=S.edit;Object.assign(S.game.rounds[e.r],{bid:e.bid,took:e.took});S.edit=null;dlg.close()},
  menu(){openDlg(viewMenu());return 1},
+ phones(){viewPhones();return 1},
+ unlink(){phonesOff();dlg.close()},
+ share(){const url=joinUrl();if(navigator.share)navigator.share({title:'Oh Shit',url}).catch(()=>{});else navigator.clipboard?.writeText(url).then(()=>{$('#phn').textContent='Link copied.'},()=>{});return 1},
  sheet(){openDlg(viewSheet()+'<button class="go" data-a="close">Back to the game</button>');status();return 1},
  close(){S.edit=null;dlg.close()},
  backup(){backup();return 1},
@@ -452,11 +513,12 @@ function boot(d){
  bootAt=S.at;render();
  if(S.edit&&S.game)openDlg(viewEdit());
  if(window.claude?.use)connect();
+ try{if(APP&&localStorage.getItem(PKEY))phonesOn()}catch{}
 }
 const hot=window.claude?.hot;hot?.snapshot(()=>({S}));
 hot?.ready?hot.ready(boot):boot(hot?.data??{});
 }
 </script><script>
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+if('serviceWorker' in navigator){const had=navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)location.reload()});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}
 navigator.storage?.persist?.();
 </script></body></html>

@@ -2,7 +2,10 @@
 
     python3 build_app.py      ->  app/   (upload the whole folder to any https host)
 
-Needs app-parts/: caveat-500.woff2, caveat-700.woff2, icon-1024.png, OFL.txt
+join.html is the page other players open to enter their own calls. It borrows its styles and
+a few functions from index.html (the // <shared ...> blocks).
+
+Needs app-parts/: the two Caveat fonts, icon-1024.png, peerjs.min.js, qrcode.js and the licences
 """
 import hashlib, json, pathlib, re, shutil
 from PIL import Image
@@ -41,12 +44,18 @@ body:has(.tricks)::before{background:light-dark(#231a1c,#3a2f32)}
 button{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 </style>""")
 swap("</body>", """<script>
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+if('serviceWorker' in navigator){const had=navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)location.reload()});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}
 navigator.storage?.persist?.();
 </script></body>""")
 (out / "index.html").write_text(html, encoding="utf-8")
 
-for name in ("caveat-500.woff2", "caveat-700.woff2", "OFL.txt"):
+join = (here / "join.html").read_text(encoding="utf-8")
+shared = re.findall(r"// <shared [a-z]+>\n(.*?)// </shared>", html, re.S)
+assert len(shared) == 3 and join.count("/*STYLE*/") == join.count("/*SHARED*/") == 1
+join = join.replace("/*STYLE*/", re.search(r"<style>(.*?)</style>", html, re.S)[1]).replace("/*SHARED*/", "".join(shared))
+(out / "join.html").write_text(join, encoding="utf-8")
+
+for name in ("caveat-500.woff2", "caveat-700.woff2", "OFL.txt", "peerjs.min.js", "peerjs-LICENSE.txt", "qrcode.js"):
     shutil.copyfile(parts / name, out / name)
 icon = Image.open(parts / "icon-1024.png").convert("RGB")
 for size in (180, 192, 512):
@@ -59,12 +68,12 @@ for size in (180, 192, 512):
               for s in (192, 512) for p in ("any", "maskable")],
 }, indent=1))
 
-files = ["index.html", "manifest.webmanifest", "caveat-500.woff2", "caveat-700.woff2", "icon-180.png", "icon-192.png", "icon-512.png"]
+files = ["index.html", "join.html", "peerjs.min.js", "qrcode.js", "manifest.webmanifest", "caveat-500.woff2", "caveat-700.woff2", "icon-180.png", "icon-192.png", "icon-512.png"]
 version = hashlib.sha256(b"".join((out / f).read_bytes() for f in files)).hexdigest()[:10]
 (out / "sw.js").write_text("""// Keeps the whole app on the phone so it opens with no signal. Made by build_app.py.
 const CACHE='ohshit-%s',FILES=%s;
 addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))))});
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('ohshit-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>clients.claim())));
-addEventListener('fetch',e=>{if(e.request.method==='GET')e.respondWith(caches.open(CACHE).then(c=>c.match(e.request.mode==='navigate'?'./':e.request,{ignoreSearch:true})).then(r=>r||fetch(e.request)))});
+addEventListener('fetch',e=>{if(e.request.method==='GET')e.respondWith(caches.open(CACHE).then(c=>c.match(e.request.mode==='navigate'&&!/join[.]html$/.test(new URL(e.request.url).pathname)?'./':e.request,{ignoreSearch:true})).then(r=>r||fetch(e.request)))});
 """ % (version, json.dumps(["./"] + files[1:])))
 print("built", version, sum(p.stat().st_size for p in out.iterdir()) // 1024, "KB")
