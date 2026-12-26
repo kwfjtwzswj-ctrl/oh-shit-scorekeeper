@@ -96,6 +96,10 @@ h3{font-size:1.3125rem;line-height:1.1;margin:1.25rem 0 0}.gm{display:flex;flex-
 .show .echo{fill:none;stroke:currentColor;stroke-width:.35;opacity:0}.show .rays{inset:-60cqmax;width:220cqmax;height:220cqmax;opacity:.07}
 @media(prefers-reduced-motion:no-preference){.echo{animation:echo 6s linear infinite;animation-delay:calc(var(--i)*-1.5s)}.rays{animation:rays 48s linear infinite}}
 .hand .main{margin:min(1.25rem,2dvh) auto 0}@keyframes echo{from{transform:scale(.9);opacity:.55}to{transform:scale(3.4);opacity:0}}@keyframes rays{to{transform:rotate(1turn)}}
+/* one quiet line at the foot of the play screen */
+.np{display:flex;align-items:center;gap:.6rem;margin-top:min(.6rem,1.2dvh)!important;max-width:42rem;min-height:1.5rem;color:#ffe3e7;font-size:min(1rem,4cqw);line-height:1.5rem;text-decoration:none;visibility:hidden}.np.on{visibility:visible}
+.np b{flex:none;font-size:.8em;opacity:.8}.np .run1{flex:1;overflow:hidden;white-space:nowrap}.np .run1 span{display:inline-block;padding-right:3rem}
+@media(prefers-reduced-motion:reduce){.np .run1{text-overflow:ellipsis}}
 .vol{width:100%;padding:0;accent-color:var(--mark)}.lk+.row{margin-top:1.25rem}
 @media(orientation:landscape) and (min-width:640px){.cards.suits{grid-template-columns:repeat(5,1fr);max-width:38.75rem}.cards.suits small{font-size:min(1.1875rem,2.5cqw)}.keys{grid-template-columns:repeat(6,1fr)}.k{font-size:min(2rem,4cqw)}.ppl{grid-template-columns:repeat(var(--c3),1fr);--nf:clamp(.875rem,calc(43cqw/var(--c3)/5.2),1.3125rem)}.ppl b{font-size:2.25rem}.hero .num{font-size:min(3.75rem,8cqw);white-space:nowrap}.hero{gap:1rem}.felt:has(.keys){display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr;column-gap:2rem}.felt:has(.keys)>*{width:100%}.felt:has(.keys)>:is(.top,.steps,.off){grid-column:1/-1}.felt:has(.keys)>.hero{grid-area:3/1}.felt:has(.keys)>.ppl{grid-area:4/1;align-self:start}.felt:has(.keys)>.ask1{grid-area:3/2;align-self:end}.felt:has(.keys)>.keys{grid-area:4/2;align-self:start;margin-top:1rem}}
 #qr{max-width:15rem;margin:.75rem auto}#qr svg{display:block;width:100%;height:auto;border-radius:.625rem}.phl{list-style:none;margin:1rem 0 0;padding:0}.phl li{display:flex;justify-content:space-between;padding:.375rem 0;border-bottom:1px solid var(--line);font-weight:700}.phl span{font-weight:500;color:var(--soft)}
@@ -251,7 +255,7 @@ function viewPrompt(){
   const al=allowed(i),hk=al.find(x=>x.hook);
   b=`<div class="hero">${trumpTile()}<div><span class="num">${sum(r.bid)} <small>of ${r.h}</small></span><p>tricks called</p></div></div>${people('bid',i)}<div class="ask1"><h1 tabindex="-1">${esc(nm(i))}’s call?</h1>${hk?`<p class="sub">Dealer can’t say ${hk.v}</p>`:i===d?'<p class="sub">Dealer</p>':''}</div>${keys(al)}`;
  }else if(g.stage==='play'){
-  b=`<h1 class="ou" tabindex="-1">${overUnder(r.bid,r.h)}</h1>${made(order().map(k=>[esc(nm(k)),r.bid[k]]))}${r.suit?bigTrump(r.suit):''}<button class="main" data-a="took">Hand played</button>`;
+  b=`<h1 class="ou" tabindex="-1">${overUnder(r.bid,r.h)}</h1>${made(order().map(k=>[esc(nm(k)),r.bid[k]]))}${r.suit?bigTrump(r.suit):''}<button class="main" data-a="took">Hand played</button>${sp?.refresh?'<a class="np" id="np" target="_blank" rel="noopener"></a>':''}`;
  }else if(g.stage==='took'){
   const al=allowed(i),s=sum(r.took),only=al.filter(x=>x.ok).length===1;
   b=`<div class="hero"><div><span class="num">${s} <small>of ${r.h}</small></span><p>tricks taken</p></div></div>${people('took',i)}<div class="ask1"><h1 tabindex="-1">${esc(nm(i))} took?</h1>${only?`<p class="sub">Only ${r.h-s} left</p>`:''}</div>${keys(al)}`;
@@ -287,7 +291,7 @@ function viewEdit(){
 }
 function viewMenu(){
  const g=S.game;
- return `<h2>Game</h2>${APP?'<button class="go" style="margin-top:.75rem" data-a="phones">Players’ phones</button>':''}<p class="note">Rename players</p>${g.names.map((x,i)=>`<div class="row"><input type="text" id="re${i}" data-re="${i}" maxlength="16" autocomplete="off" aria-label="Player ${i+1} name" value="${esc(x)}"></div>`).join('')}<div class="f"><label for="mode">Trumps</label><select id="mode" data-mode="1">${opts(TRUMP,g.trump||'off')}</select></div>${orderBox('ordg',g)}${cur().suit&&g.stage!=='over'?`<div class="f"><label for="fixs">Trumps this round</label><select id="fixs" data-fix="1">${opts(SUIT,cur().suit)}</select></div>`:''}<button class="line" style="margin-top:1.5rem" data-a="look">Text and sound</button><button class="go" style="margin-top:.6rem" data-a="close">Done</button>${g.stage!=='over'&&g.rounds.some(full)?'<button class="line" data-a="over">Finish early and see the result</button>':''}<button class="line" data-a="games">Your games</button><button class="line" data-a="new">Start a new game</button><p class="note">This game is kept under Your games.</p>`;
+ return `<h2>Game</h2>${APP?'<button class="go" style="margin-top:.75rem" data-a="phones">Players’ phones</button>':''}<p class="note">Rename players</p>${g.names.map((x,i)=>`<div class="row"><input type="text" id="re${i}" data-re="${i}" maxlength="16" autocomplete="off" aria-label="Player ${i+1} name" value="${esc(x)}"></div>`).join('')}<div class="f"><label for="mode">Trumps</label><select id="mode" data-mode="1">${opts(TRUMP,g.trump||'off')}</select></div>${orderBox('ordg',g)}${cur().suit&&g.stage!=='over'?`<div class="f"><label for="fixs">Trumps this round</label><select id="fixs" data-fix="1">${opts(SUIT,cur().suit)}</select></div>`:''}<button class="line" style="margin-top:1.5rem" data-a="look">Text and sound</button>${APP?'<button class="line" data-a="spotify">Spotify ticker</button>':''}<button class="go" style="margin-top:.6rem" data-a="close">Done</button>${g.stage!=='over'&&g.rounds.some(full)?'<button class="line" data-a="over">Finish early and see the result</button>':''}<button class="line" data-a="games">Your games</button><button class="line" data-a="new">Start a new game</button><p class="note">This game is kept under Your games.</p>`;
 }
 function openDlg(h){dlg.innerHTML=h;if(!dlg.open)dlg.showModal()}
 // <shared look>
@@ -335,7 +339,7 @@ function haptics(){
  for(const b of app.querySelectorAll('.k:enabled,.card:enabled,.main')){const w=document.createElement('span'),l=document.createElement('label');w.className='hx';l.htmlFor='hx';l.setAttribute('aria-hidden','true');b.replaceWith(w);w.append(b,l)}
 }
 // </shared>
-let lastView='';
+let lastView='',sp=null; // sp: this device's Spotify sign-in
 function render(focus){
  const sx=$('#scr')?.scrollLeft||0;
  app.innerHTML=S.game?viewPrompt()+(['done','over'].includes(S.game.stage)?viewStandings():''):viewSetup();
@@ -346,6 +350,7 @@ function render(focus){
  const sc=$('#scr'),c=$('td.cur');
  if(sc){sc.scrollLeft=sx;if(c){const a=c.offsetLeft,b=a+c.offsetWidth;if(a<sc.scrollLeft)sc.scrollLeft=a-8;else if(b>sc.scrollLeft+sc.clientWidth)sc.scrollLeft=b-sc.clientWidth+8}}
  status();animate();
+ if(sp?.refresh&&S.game?.stage==='play'){showTrack();if(moved)spPoll()}
  if(focus)$('h1')?.focus({preventScroll:true});
 }
 
@@ -445,6 +450,65 @@ async function connect(){
   try{books.onSnapshot(q=>{if(!q.metadata?.fromCache)mergeLib(q.docs)},()=>{books=null})}catch{books=null}
  }catch{cloud=null}
 }
+
+/* ---------- Spotify ticker (app build only) ----------
+   Uses the owner's own Spotify developer app; its client ID and the sign-in stay on this device. Reads the current song, nothing else. */
+const SPKEY=KEY+'-spotify',HOME=location.origin+location.pathname.replace(/index[.]html$/,'');
+let track=null,spTimer=null,spWait=0,spNote='',spBusy=null;
+const keepSp=()=>{try{sp?localStorage.setItem(SPKEY,JSON.stringify(sp)):localStorage.removeItem(SPKEY)}catch{}};
+const url64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/[+]/g,'-').replace(/[/]/g,'_').replace(/=+$/,'');
+async function spSignIn(id){
+ const verifier=url64(crypto.getRandomValues(new Uint8Array(64))),state=url64(crypto.getRandomValues(new Uint8Array(16)));
+ sp={id,verifier,state};keepSp();
+ location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:id,response_type:'code',redirect_uri:HOME,state,scope:'user-read-currently-playing',code_challenge_method:'S256',code_challenge:url64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)))});
+}
+/* resolves true with a fresh token in sp, false if Spotify refused; throws if there is no signal */
+async function spToken(body){
+ const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',body:new URLSearchParams({client_id:sp.id,...body})});
+ if(r.status===429||r.status>=500)throw 0;
+ const t=await r.json().catch(()=>({}));
+ if(!r.ok||!t.access_token){spNote=t.error==='invalid_client'?'Spotify didn’t recognise that Client ID.':'Spotify needs you to sign in again.';if(t.error!=='invalid_client')sp={id:sp.id};keepSp();return false}
+ sp={id:sp.id,access:t.access_token,refresh:t.refresh_token||sp.refresh,until:Date.now()+(t.expires_in-60)*1000};spNote='';keepSp();return true;
+}
+async function spBack(){ // coming back from Spotify's sign-in page
+ const q=new URLSearchParams(location.search);if(!q.get('state')||!(q.get('code')||q.get('error')))return;
+ history.replaceState(null,'',HOME);
+ if(!sp?.state||q.get('state')!==sp.state)spNote='That sign-in didn’t match. Please try again.';
+ else if(q.get('error')){spNote='Spotify sign-in was cancelled.';sp={id:sp.id};keepSp()}
+ else try{await spToken({grant_type:'authorization_code',code:q.get('code'),redirect_uri:HOME,code_verifier:sp.verifier})}catch{spNote='No answer from Spotify. Check the signal and try again.'}
+ render();viewSpotify();spPoll();
+}
+async function spPoll(){
+ clearTimeout(spTimer);if(!sp?.refresh||S.game?.stage!=='play'||document.visibilityState!=='visible')return;
+ let next=10000;
+ try{
+  if(Date.now()<spWait)throw 0;
+  if(Date.now()>sp.until&&!await(spBusy??=spToken({grant_type:'refresh_token',refresh_token:sp.refresh}).finally(()=>{spBusy=null})))return render();
+  const r=await fetch('https://api.spotify.com/v1/me/player/currently-playing',{headers:{Authorization:'Bearer '+sp.access}});
+  if(r.status===429)spWait=Date.now()+1000*(+r.headers.get('Retry-After')||60);
+  else if(r.status===401)sp.until=0;
+  else if(r.status===403){track=null;spNote='Spotify said no. Check the account has Premium and is allowed under User Management in the Spotify dashboard.'}
+  else if(r.status===204)track=null;
+  else if(r.ok){
+   const j=await r.json(),i=j.item;spNote='';
+   track=j.is_playing&&i?{t:[i.name,(i.artists||[]).map(a=>a.name).join(', ')||i.show?.name].filter(Boolean).join(' · '),url:String(i.external_urls?.spotify||'')}:null;
+   if(track&&i.duration_ms)next=Math.min(next,Math.max(2000,i.duration_ms-j.progress_ms+1000));
+  }
+ }catch{} // no signal: keep the last song and ask again
+ showTrack();clearTimeout(spTimer);spTimer=setTimeout(spPoll,next);
+}
+function showTrack(){
+ const e=$('#np');if(!e)return;e.classList.toggle('on',!!track);if(!track||e.dataset.t===track.t)return;
+ e.dataset.t=track.t;if(/^https:[/][/]open[.]spotify[.]com[/]/.test(track.url))e.href=track.url;else e.removeAttribute('href');
+ e.innerHTML=`<b>Spotify</b><span class="run1"><span>${esc(track.t)}</span></span>`;
+ const o=e.querySelector('.run1'),a=o.firstChild,w=a.offsetWidth;
+ if(w-48>o.clientWidth&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const b=a.cloneNode(true);b.setAttribute('aria-hidden','true');o.append(b);for(const x of[a,b])x.animate([{transform:'none'},{transform:'none',offset:.15},{transform:`translateX(-${w}px)`}],{duration:w*28+2000,iterations:Infinity})}
+}
+function viewSpotify(){
+ openDlg(`<h2>Spotify ticker</h2>${spNote?`<p class="note" role="status"><b>${spNote}</b></p>`:''}${sp?.refresh?'<p class="note">Signed in. While a hand is being played, the current song shows at the foot of the screen.</p><button class="go" data-a="close">Done</button><button class="line" data-a="spoff">Sign out</button>'
+ :`<p class="note">In your Spotify developer dashboard, create an app with this Redirect URI, then paste its Client ID here. You only do this once.</p><p class="note" style="overflow-wrap:anywhere;-webkit-user-select:text;user-select:text">${esc(HOME)}</p><div class="f"><label for="spid">Client ID</label><input type="text" id="spid" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(sp?.id||'')}"></div><button class="go" data-a="spin">Sign in to Spotify</button><button class="line" data-a="close">Not now</button>`}`);
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')spPoll()});
 
 /* ---------- players' phones (app build only) ----------
    This phone keeps the game. Other phones open join.html, link to it directly over WebRTC,
@@ -565,6 +629,9 @@ const act={
  es(v,b){const e=S.edit,a=e[b.dataset.k],i=+b.dataset.i;a[i]=Math.min(S.game.rounds[e.r].h,Math.max(0,a[i]+v));const q=`[data-k="${b.dataset.k}"][data-i="${i}"][data-v="${v}"]`,y=dlg.scrollTop;openDlg(viewEdit());dlg.querySelector(q).focus();dlg.scrollTop=y;return 1},
  esave(){const e=S.edit;Object.assign(S.game.rounds[e.r],{bid:e.bid,took:e.took});S.edit=null;dlg.close()},
  menu(){openDlg(viewMenu());return 1},
+ spotify(){viewSpotify();return 1},
+ spin(){const id=$('#spid').value.trim();if(/^[0-9a-f]{32}$/i.test(id))spSignIn(id);else{spNote='A Client ID is 32 letters and numbers. Please check it.';const v=sp;sp={id:id.slice(0,64)};viewSpotify();sp=v}return 1},
+ spoff(){sp={id:sp.id};track=null;spNote='';keepSp();viewSpotify();return 1},
  phones(){viewPhones();return 1},
  look(){openDlg(viewLook()+'<button class="go" data-a="close">Done</button>');return 1},
  unlink(){phonesOff();dlg.close()},
@@ -610,7 +677,8 @@ dlg.addEventListener('close',()=>{S.edit=null;render()});
 function boot(d){
  try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S=old(l);lib=JSON.parse(localStorage.getItem(KEY+'-games')||'{}');localStorage.setItem(KEY+'-t','1');localOK=true}catch{}
  if(d&&d.S&&d.S.at>=S.at)S=old(d.S);
- bootAt=S.at;render();
+ if(APP)try{sp=JSON.parse(localStorage.getItem(SPKEY))}catch{}
+ bootAt=S.at;render();if(APP)spBack();
  if(S.edit&&S.game)openDlg(viewEdit());
  if(window.claude?.use)connect();
  try{if(APP&&localStorage.getItem(PKEY))phonesOn()}catch{}
