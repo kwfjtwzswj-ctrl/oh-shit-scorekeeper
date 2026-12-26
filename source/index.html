@@ -5,86 +5,90 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--hand:Caveat,'Segoe Print','Bradley Hand','Noteworthy',cursive;color-scheme:light dark;
+:root{--hand:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--zz:1;color-scheme:light dark;
 --red:light-dark(#b90f2b,#560a18);--deep:light-dark(#940a20,#3a0610);--bg:light-dark(#fff,#161112);--ink:light-dark(#1b1315,#f6eeee);
 --soft:light-dark(#6a5a5d,#b9a8ab);--line:light-dark(#e6dcdd,#3a2d30);--hit:light-dark(#1b1315,#f6eeee);--now:light-dark(#fdeaed,#33161c);--mark:light-dark(#b90f2b,#ff8295)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 22px/1.25 var(--hand);overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.25 var(--hand);overflow-x:clip;font-variant-numeric:tabular-nums}
+/* sizes below suit a print font; handwriting has small letters, so it is drawn larger to match */[data-font=hand]{font-size-adjust:.38}
+#app{container-type:inline-size}
 h1,h2,.num{font-family:var(--hand);font-weight:700;line-height:1.05;margin:0}
-h1{font-size:clamp(42px,10vw,60px);text-wrap:balance;overflow-wrap:anywhere;outline:0}h2{font-size:34px}p{margin:0}
+h1{font-size:clamp(32px,9cqw,48px);text-wrap:balance;overflow-wrap:anywhere;outline:0}h2{font-size:28px}p{margin:0}
 button,input,select{font:inherit;color:inherit;min-height:44px;touch-action:manipulation}
 button{cursor:pointer;border:0;border-radius:8px;padding:8px 16px;font-weight:700;background:none}
 :focus-visible{outline:3px solid #ffd3da;outline-offset:2px}.sheet :focus-visible,dialog :focus-visible{outline-color:var(--mark)}
 .felt{color:#fff;padding:14px max(16px,4vw) 28px;background:var(--red) repeating-linear-gradient(45deg,#ffffff0b 0 2px,#0000 2px 12px);background-blend-mode:normal}
 .tricks{background-color:light-dark(#231a1c,#3a2f32)}.tricks .top button{background:#ffffff24}.tricks .sub{color:#f0e6e8}
 .felt>*,.sheet>*{max-width:1000px;margin-inline:auto}
-.top{display:flex;align-items:center;gap:4px;margin-bottom:14px}.top b{flex:1;font-size:20px}
-.top button{padding:8px 12px;background:var(--deep);margin-left:4px}.top button:disabled{opacity:.45}
-.sub{margin-top:8px;font-size:22px;color:#ffe3e7}
+.lk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.lk button{border:1.5px solid var(--line);min-height:54px}.lk [aria-pressed=true]{background:#b90f2b;border-color:#b90f2b;color:#fff}
+.top{display:flex;align-items:center;gap:4px;margin-bottom:14px}.top b{flex:1;font-size:min(16px,4.1cqw)}
+.top button{padding:8px min(12px,2.6cqw);font-size:min(18px,4.3cqw);background:var(--deep);margin-left:4px}.top button:disabled{opacity:.45}
+.sub{margin-top:8px;font-size:18px;color:#ffe3e7}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:10px;margin-top:20px;max-width:620px}
-.card{position:relative;aspect-ratio:5/7;padding:0;background:#fff;color:#1b1315;border-radius:9px;box-shadow:0 3px 0 #0005;font:700 46px/1 var(--hand)}
+.card{position:relative;aspect-ratio:5/7;padding:0;background:#fff;color:#1b1315;border-radius:9px;box-shadow:0 3px 0 #0005;font:700 38px/1 var(--hand)}
 .card.r{color:#c4122f}.card i{position:absolute;left:6px;top:5px;font:16px/1 serif}.card i+i{left:auto;top:auto;right:6px;bottom:5px;rotate:180deg}
 .card:active{translate:0 3px;box-shadow:none}
 .card:disabled{background:#ffffff1c;color:#ffffff80;box-shadow:none;cursor:default}.card:disabled i{display:none}
 .card.no::after{content:"";position:absolute;left:12%;right:12%;top:50%;height:3px;background:#fff;rotate:-35deg}
 /* read aloud, not shown */.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 [hidden]{display:none!important}
-.steps{display:flex;gap:5px;list-style:none;margin:0 auto;padding:0}.felt .steps li{display:block;flex:1 1 auto;padding-bottom:0;padding-top:5px;border-top:4px solid #ffffff38;font-size:20px;line-height:1.1;text-align:center;color:#ffffffa8}
-.felt .steps .was{border-color:#ffffffb0}.felt .steps .now{border-color:#fff;color:#fff;font-weight:700;font-size:23px}
-.hero{display:flex;align-items:center;gap:20px;margin-top:16px;max-width:620px}.hero .num{font-size:76px;line-height:.8}.hero .num small{font-size:40px;font-weight:500;color:#ffe3e7}.hero p{font-size:24px;margin-top:10px}
-.trump{flex:none;display:grid;place-items:center;width:118px;height:128px;background:#fff;color:#1b1315;border-radius:14px;box-shadow:0 3px 0 #0005;font-weight:700}.trump.s{color:#c4122f}.trump svg{width:88px;height:88px}.trump b{font-size:30px;line-height:1;text-align:center}
-.trump.big{width:210px;height:224px;margin:22px auto 6px}.trump.big svg{width:164px;height:164px}.trump.big b{font-size:48px}
-.ppl{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:6px;list-style:none;margin-block:16px 0;padding:0;max-width:620px}
-.felt .ppl li{display:block;border:0;position:relative;text-align:center;border-radius:10px;padding:5px 3px 6px;background:#00000038;line-height:1}.felt .ppl span{display:block;font-weight:500;font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ppl b{display:block;font-size:36px;line-height:1}.ppl small{font-size:18px;color:#ffffffc0}
+.steps{display:flex;gap:5px;list-style:none;margin:0 auto;padding:0}.felt .steps li{display:block;flex:1 1 auto;padding-bottom:0;padding-top:5px;border-top:4px solid #ffffff38;font-size:min(16px,4.4cqw);line-height:1.1;text-align:center;color:#ffffffa8}
+.felt .steps .was{border-color:#ffffffb0}.felt .steps .now{border-color:#fff;color:#fff;font-weight:700}
+.hero{display:flex;align-items:center;gap:20px;margin-top:16px;max-width:620px}.hero .num{font-size:min(64px,16cqw);line-height:.9}.hero .num small{font-size:.5em;font-weight:500;color:#ffe3e7}.hero p{font-size:20px;margin-top:6px}
+.trump{flex:none;display:grid;place-items:center;width:min(118px,30cqw);aspect-ratio:12/13;background:#fff;color:#1b1315;border-radius:14px;box-shadow:0 3px 0 #0005;font-weight:700}.trump.s{color:#c4122f}.trump svg{width:75%;height:auto}.trump b{font-size:25px;line-height:1;text-align:center}
+.trump.big{width:min(210px,44cqw);margin:16px auto 0}.trump.big svg{width:78%}.trump.big b{font-size:39px}
+.ppl{display:grid;grid-template-columns:repeat(var(--c),1fr);--w:88cqw;--nf:clamp(10px,calc(var(--w)/var(--c)/4.7),16px);gap:min(6px,1.4cqw);list-style:none;margin-block:16px 0;padding:0;max-width:620px}
+.felt .ppl li{display:block;border:0;position:relative;text-align:center;border-radius:10px;padding:5px 3px 6px;background:#00000038;line-height:1}.felt .ppl span{display:block;font-weight:500;font-size:var(--nf);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ppl b{display:block;font-size:30px;line-height:1}.ppl small{font-size:clamp(10px,calc(var(--nf)*.92),15px);color:#ffffffc0}
 .felt .ppl .turn{background:#fff;color:#1b1315}.ppl .turn small{color:#6a5a5d}.ppl .wait b{opacity:.45}
-.ask1{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin-top:16px;max-width:620px}.ask1 h1{font-size:44px}.ask1 .sub{margin:0;font-size:21px}
+.ask1{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin-top:16px;max-width:620px}.ask1 h1{font-size:36px}.ask1 .sub{margin:0;font-size:17px}
 .keys{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px;max-width:620px}
-.k{background:#fff;color:#1b1315;height:60px;padding:0;border-radius:10px;box-shadow:0 3px 0 #0005;font-size:36px;line-height:1}.k:disabled{background:#ffffff1c;color:#ffffff70;box-shadow:none}.k.no{text-decoration:line-through}
-.felt .calls li{font-size:32px;padding:6px 0}.felt:last-child{min-height:100dvh}.cards.suits{grid-template-columns:repeat(3,1fr);max-width:440px}.felt .calls li .num{font-size:48px;line-height:.9}
-.rank{list-style:none;margin:0 auto;padding:0}.rank li{display:flex;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:28px;line-height:1.1}.rank .p{width:1.2em;color:var(--soft);font-size:24px}.rank .n{flex:1;overflow-wrap:anywhere;font-weight:700}.rank .g{color:var(--soft);font-size:24px}.rank .num{font-size:42px;line-height:.9;min-width:2.2ch;text-align:right}
+.k{background:#fff;color:#1b1315;height:60px;padding:0;border-radius:10px;box-shadow:0 3px 0 #0005;font-size:30px;line-height:1}.k:disabled{background:#ffffff1c;color:#ffffff70;box-shadow:none}.k.no{text-decoration:line-through}
+.felt .calls li{font-size:26px;padding:5px 0}.felt .calls{margin-top:12px}.felt:last-child{min-height:calc(100dvh/var(--zz))}.cards.suits{grid-template-columns:repeat(3,1fr);max-width:440px}.felt .calls li .num{font-size:39px;line-height:.9}
+.rank{list-style:none;margin:0 auto;padding:0}.rank li{display:flex;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:23px;line-height:1.1}.rank .p{width:1.2em;color:var(--soft);font-size:20px}.rank .n{flex:1;font-size:min(23px,6.2cqw);overflow-wrap:anywhere;font-weight:700}.rank .g{color:var(--soft);font-size:20px}.rank .num{font-size:34px;line-height:.9;min-width:2.2ch;text-align:right}
 .sheet .main{background:#b90f2b;color:#fff;margin:20px auto 34px;max-width:none}
 /* iPhone haptics: iOS only ticks when a finger lands on a real switch's label, so one sits over each key */
 .hx{position:relative;display:grid}.hx label{position:absolute;inset:0;cursor:pointer;touch-action:manipulation}.hx:active>.k,.hx:active>.card,.hx:active>.main{translate:0 3px;box-shadow:none}.k:active,.main:active{translate:0 3px;box-shadow:none}
 #hx{position:fixed;top:0;left:0;opacity:0;pointer-events:none;z-index:-1}
 svg{fill:currentColor;display:inline-block;overflow:visible}.card.w svg{width:56px;height:56px}
-.card.w{font-size:58px}.card.w small{display:block;font:700 25px/1.1 var(--hand);margin-top:8px}
-.sheet .s{color:var(--mark)}.sheet th i{font-style:normal;font-size:21px;margin-left:4px;display:inline-block;text-decoration:none}
-.or{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.or b{flex:1}.or .k{width:28px;font-size:29px;text-align:center}.or .s{color:var(--mark)}.or button{width:44px;padding:0;font-size:26px;border:1.5px solid var(--line)}.or button:disabled{opacity:.3}
-.main{background:#fff;color:#1b1315;margin-top:20px;padding:12px 24px;font-size:24px;box-shadow:0 3px 0 #0005;width:100%;max-width:420px;display:block}
+.card.w{font-size:48px}.card.w small{display:block;font:700 min(19px,4.6cqw)/1.1 var(--hand);margin-top:8px}
+.sheet .s{color:var(--mark)}.sheet th i{font-style:normal;font-size:17px;margin-left:4px;display:inline-block;text-decoration:none}
+.or{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.or b{flex:1}.or .k{width:28px;font-size:24px;text-align:center}.or .s{color:var(--mark)}.or button{width:44px;padding:0;font-size:21px;border:1.5px solid var(--line)}.or button:disabled{opacity:.3}
+.main{background:#fff;color:#1b1315;margin-top:20px;padding:12px 24px;font-size:20px;box-shadow:0 3px 0 #0005;width:100%;max-width:420px;display:block}
 .felt ul{list-style:none;padding:0;margin-block:18px 0;max-width:620px}
 .felt li{display:flex;gap:12px;align-items:baseline;padding:8px 0;border-top:1px solid #ffffff40}.felt li span:first-child{flex:1;overflow-wrap:anywhere;font-weight:600}
-.felt li .num{font-size:34px;min-width:2.2ch;text-align:right}
+.felt li .num{font-size:28px;min-width:2.2ch;text-align:right}
 .set{padding:26px max(16px,4vw) 40px}.set>*{max-width:620px;margin-inline:auto}
 .row{display:flex;align-items:center;gap:12px;margin-top:10px}.row label:first-child,.row>span{flex:1}
-input[type=text],select{width:100%;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 12px;font-size:21px}
+input[type=text],select{width:100%;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 12px;font-size:17px}
 .f{margin-top:18px}.f>label{display:block;font-weight:700;margin-bottom:6px}
 input[type=checkbox]{width:26px;height:26px;min-height:0;accent-color:var(--mark)}
-.step{display:flex;align-items:center;flex:none}.step button{width:44px;padding:0;font-size:29px;border:1.5px solid var(--line)}.step output{width:40px;text-align:center;font:700 32px/1 var(--hand)}
-.go{background:#b90f2b;color:#fff;width:100%;padding:12px;margin-top:24px;font-size:24px}.go:disabled{opacity:.45}
+.step{display:flex;align-items:center;flex:none}.step button{width:44px;padding:0;font-size:24px;border:1.5px solid var(--line)}.step output{width:40px;text-align:center;font:700 26px/1 var(--hand)}
+.go{background:#b90f2b;color:#fff;width:100%;padding:12px;margin-top:24px;font-size:20px}.go:disabled{opacity:.45}
 .line{border:1.5px solid var(--line);width:100%;margin-top:10px}
-.note{color:var(--soft);font-size:18px;margin-top:8px}
+.note{color:var(--soft);font-size:15px;margin-top:8px}
 .sheet{padding:24px max(16px,4vw) 48px}.scroll{overflow-x:auto;margin-top:12px}
 table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed}
-th,td{text-align:center;padding:0;min-width:72px}
-th:first-child{min-width:46px;width:46px;text-align:left;font-size:22px}
-thead th{padding:4px 0 6px;vertical-align:bottom;border-bottom:2px solid var(--ink)}thead .nm{display:block;max-width:100%;padding:0 2px;margin:auto;font-size:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-thead .num{display:block;font-size:40px;line-height:.9}
+th,td{text-align:center;padding:0;min-width:52px}
+th:first-child{min-width:46px;width:46px;text-align:left;font-size:18px}
+thead th{padding:4px 0 6px;vertical-align:bottom;border-bottom:2px solid var(--ink)}thead .nm{display:block;max-width:100%;padding:0 2px;margin:auto;font-size:min(18px,4.2cqw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+thead .num{display:block;font-size:min(33px,7.6cqw);line-height:.9}
 tbody th button{padding:4px 0;width:100%;text-align:left;text-decoration:underline;text-underline-offset:3px}
-td{padding:5px 4px}.next th{height:32px;color:var(--soft);font-weight:500}
+td{padding:5px 3px}.next th{height:32px;color:var(--soft);font-weight:500}
 /* one square per person per round: call | actual over scored | running total */
 .sq{position:relative;container-type:inline-size;aspect-ratio:1;width:100%;max-width:112px;margin:auto;border:2px solid var(--ink);border-radius:14px 9px 15px 8px/9px 14px 8px 15px;display:grid;grid-template:1fr 1fr/1fr 1fr;place-items:center}
 .sq::before{content:"";position:absolute;inset:0;background:var(--soft);opacity:.55;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M49 12c-1 14 1.500 25 .8 38s1.200 24 .4 38M12 49.500c13-1 24 1.300 38 .7s25-1.200 38 .3'/%3E%3C/svg%3E") center/100% 100%;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M49 12c-1 14 1.500 25 .8 38s1.200 24 .4 38M12 49.500c13-1 24 1.300 38 .7s25-1.200 38 .3'/%3E%3C/svg%3E") center/100% 100%}
-.sq span{position:relative;font-weight:700;font-size:33cqw;line-height:1;white-space:nowrap}.sq .got{color:var(--soft)}.sq .got{font-size:25cqw}.sq .run{font-size:31cqw}.sq .run.w{font-size:26cqw}.sq .run i{font-style:normal;font-size:27cqw;margin-right:.05em}.sq .run.w i{font-size:20cqw}
+.sq span{position:relative;font-weight:700;font-size:27.1cqw;line-height:1;white-space:nowrap}.sq .got{color:var(--soft)}.sq .got{font-size:20.5cqw}.sq .run{font-size:25.4cqw}.sq .run.w{font-size:21.3cqw}.sq .run i{font-style:normal;font-size:22.1cqw;margin-right:.05em}.sq .run.w i{font-size:16.4cqw}
 .sq .run.w{letter-spacing:-.03em}.sq .miss,.sq .ask{color:var(--mark)}.on .sq{background:var(--now)}
 .tick{position:relative;width:36cqw;height:36cqw;fill:none;stroke:light-dark(#12833a,#62d58c);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.key .note .tick{width:20px;height:20px;vertical-align:-3px}
-h3{font-size:26px;line-height:1.1;margin:20px 0 0}.gm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}.gm div{flex:1 0 100%}.gm b,.gm span{display:block;overflow-wrap:anywhere}.gm .note{margin:0}.gm button{border:1.5px solid var(--line)}.gm .open{background:#b90f2b;color:#fff;border-color:#b90f2b}
+h3{font-size:21px;line-height:1.1;margin:20px 0 0}.gm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}.gm div{flex:1 0 100%}.gm b,.gm span{display:block;overflow-wrap:anywhere}.gm .note{margin:0}.gm button{border:1.5px solid var(--line)}.gm .open{background:#b90f2b;color:#fff;border-color:#b90f2b}
 .bk{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.bk button{flex:1 1 150px;border:1.5px solid var(--line)}
 /* tablet or phone on its side: trumps beside the calls, so the whole hand fits */
 @media(orientation:landscape) and (min-width:640px){.felt:has(.trump.big){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:40px;align-content:start;align-items:start}.felt:has(.trump.big)>:not(.vh){grid-column:1/-1;width:100%}.felt:has(.trump.big)>.trump.big{grid-column:1;width:210px;margin-inline:0}.felt:has(.trump.big)>ul.calls{grid-column:2;width:100%;max-width:none;margin-inline:0}}
+@media(orientation:landscape) and (min-width:640px){.cards.suits{grid-template-columns:repeat(5,1fr);max-width:620px}.cards.suits small{font-size:min(19px,2.5cqw)}.keys{grid-template-columns:repeat(6,1fr)}.k{font-size:min(32px,4cqw)}.ppl{grid-template-columns:repeat(var(--c3),1fr);--nf:clamp(14px,calc(43cqw/var(--c3)/5.2),21px)}.ppl b{font-size:36px}.hero .num{font-size:min(60px,8cqw);white-space:nowrap}.hero{gap:16px}.felt:has(.keys){display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr;column-gap:32px}.felt:has(.keys)>*{width:100%}.felt:has(.keys)>:is(.top,.steps,.off){grid-column:1/-1}.felt:has(.keys)>.hero{grid-area:3/1}.felt:has(.keys)>.ppl{grid-area:4/1;align-self:start}.felt:has(.keys)>.ask1{grid-area:3/2;align-self:end}.felt:has(.keys)>.keys{grid-area:4/2;align-self:start;margin-top:16px}}
 #qr{max-width:240px;margin:12px auto}#qr svg{display:block;width:100%;height:auto;border-radius:10px}.phl{list-style:none;margin:16px 0 0;padding:0}.phl li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-weight:700}.phl span{font-weight:500;color:var(--soft)}
-.key{display:flex;gap:14px;align-items:center;margin-top:20px}.key .sq{width:112px;flex:none}.key .sq span{font-size:18px;font-weight:500;color:var(--ink);line-height:.9;text-align:center;white-space:normal}.key .note{margin:0}
-dialog{border:0;border-radius:14px;padding:20px;width:min(440px,calc(100vw - 24px));max-height:88dvh;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}
+.key{display:flex;gap:14px;align-items:center;margin-top:20px}.key .sq{width:112px;flex:none}.key .sq span{font-size:15px;font-weight:500;color:var(--ink);line-height:.9;text-align:center;white-space:normal}.key .note{margin:0}
+dialog{border:0;border-radius:14px;padding:20px;width:min(440px,calc(100vw/var(--zz) - 24px));max-height:calc(88dvh/var(--zz));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}
 .er{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.er b{grid-column:1/-1;overflow-wrap:anywhere}
 .bar{background:#1b1315;color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.bar span{flex:1 1 200px}.bar button{background:#fff;color:#1b1315}
 @media(prefers-reduced-motion:no-preference){.card,.k,.main{transition:translate .08s}
@@ -196,7 +200,7 @@ const animate=()=>{if(!matchMedia('(prefers-reduced-motion:reduce)').matches)app
 
 function viewSetup(){
  const s=S.setup;
- if(!s.n)return `<section class="felt" ${saved().length||APP?'':'style="min-height:100dvh"'}><div class="top"><b>Oh Shit scorekeeper</b></div><h1 tabindex="-1">How many players?</h1><div class="cards">${[2,3,4,5,6,7,8,9,10].map(n=>card('n',n)).join('')}</div></section>${saved().length||APP?`<section class="set"><h2>Your games</h2><div id="gl">${viewGames()}</div></section>`:''}`;
+ if(!s.n)return `<section class="felt" ${saved().length||APP?'':'style="min-height:100dvh"'}><div class="top"><b>Oh Shit scorekeeper</b><button data-a="look">Text</button></div><h1 tabindex="-1">How many players?</h1><div class="cards">${[2,3,4,5,6,7,8,9,10].map(n=>card('n',n)).join('')}</div></section>${saved().length||APP?`<section class="set"><h2>Your games</h2><div id="gl">${viewGames()}</div></section>`:''}`;
  const idx=Array.from({length:s.n},(_,i)=>i);
  return `<section class="felt"><div class="top"><b>Oh Shit scorekeeper</b><button data-a="n0">Back</button></div><h1 tabindex="-1">Who’s playing?</h1><p class="sub">Go clockwise around the table.</p></section>
  <section class="set">${idx.map(i=>`<div class="row"><input type="text" id="name${i}" data-name="${i}" maxlength="16" autocomplete="off" aria-label="Player ${i+1} name" placeholder="Player ${i+1}" value="${esc(s.names[i]||'')}"></div>`).join('')}
@@ -217,7 +221,7 @@ function trumpTile(big){const k=cur().suit;return k?`<div class="trump ${big?'bi
 /* everyone round the table, in calling order, all shown the same way; only whose turn it is stands out */
 function people(kind,now){
  const r=cur(),o=order(),a=r[kind],last=o.filter(i=>a[i]!==null).pop();
- return `<ul class="ppl">${o.map(i=>`<li class="${i===now?'turn':a[i]===null?'wait':''} ${i===last?'new':''}"><span>${esc(nm(i))}</span><b>${a[i]===null?(i===now?'?':'–'):a[i]}</b>${kind==='took'?`<small>called ${r.bid[i]}</small>`:''}</li>`).join('')}</ul>`;
+ return `<ul class="ppl" style="--c:${S.game.n<6?S.game.n:Math.ceil(S.game.n/2)};--c3:${S.game.n>6?4:Math.min(3,S.game.n)}">${o.map(i=>`<li class="${i===now?'turn':a[i]===null?'wait':''} ${i===last?'new':''}"><span>${esc(nm(i))}</span><b>${a[i]===null?(i===now?'?':'–'):a[i]}</b>${kind==='took'?`<small>called ${r.bid[i]}</small>`:''}</li>`).join('')}</ul>`;
 }
 function viewPrompt(){
  const g=S.game,r=cur(),i=who(),d=(g.dealer+g.r)%g.n,at=STEPS.findIndex(x=>x[0]===g.stage);let b='';
@@ -251,7 +255,7 @@ function square(r,i,k,now){
 function viewSheet(){
  const g=S.game,P=Array.from({length:g.n},(_,i)=>i),w=who(),ic=k=>{const x=suitOf(k);return x?`<i title="${SUIT[x].name}" class="${SUIT[x].red?'s':''}">${SUIT[x].c}</i>`:''};
  const rows=g.rounds.map((r,k)=>k).filter(k=>full(g.rounds[k])||k===g.r&&g.stage!=='over'&&begun({rounds:[g.rounds[k]]})).reverse(),left=g.rounds.length-1-g.r;
- return `<div><h2>Scoreboard</h2><div class="scroll" id="scr" tabindex="0" role="region" aria-label="Scoresheet"><table style="min-width:${50+72*g.n}px"><thead><tr><th scope="col">Cards</th>${P.map(i=>`<th scope="col"><span class="nm">${esc(nm(i))}</span><span class="num">${total(i)}</span></th>`).join('')}</tr></thead><tbody>${
+ return `<div><h2>Scoreboard</h2><div class="scroll" id="scr" tabindex="0" role="region" aria-label="Scoresheet"><table style="min-width:${46+52*g.n}px"><thead><tr><th scope="col">Cards</th>${P.map(i=>`<th scope="col"><span class="nm">${esc(nm(i))}</span><span class="num">${total(i)}</span></th>`).join('')}</tr></thead><tbody>${
  rows.map(k=>{const r=g.rounds[k],on=k===g.r&&g.stage!=='over',f=full(r);return `<tr class="${on?'on':''}"><th scope="row">${f?`<button data-a="edit" data-v="${k}" aria-label="Fix round ${k+1}">${r.h}${ic(k)}</button>`:r.h+ic(k)}</th>${P.map(i=>`<td class="${on&&w===i?'cur':''}">${square(r,i,k,on&&w===i)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>
  <p class="note">${rows.length?'Latest round first.':'Nothing scored yet.'}${left&&g.stage!=='over'?` ${pl(left,'round')} to go after this one.`:''}</p><div class="key"><div class="sq"><span>call</span><span>actual</span><span>scored</span><span>running score</span></div><p class="note">${TICK} means the call was exact. Red means it was missed. Tap a finished round’s card count to fix it.</p></div><p class="note" id="sv"></p></div>`;
 }
@@ -261,9 +265,23 @@ function viewEdit(){
 }
 function viewMenu(){
  const g=S.game;
- return `<h2>Game</h2>${APP?'<button class="go" style="margin-top:12px" data-a="phones">Players’ phones</button>':''}<p class="note">Rename players</p>${g.names.map((x,i)=>`<div class="row"><input type="text" id="re${i}" data-re="${i}" maxlength="16" autocomplete="off" aria-label="Player ${i+1} name" value="${esc(x)}"></div>`).join('')}<div class="f"><label for="mode">Trumps</label><select id="mode" data-mode="1">${opts(TRUMP,g.trump||'off')}</select></div>${orderBox('ordg',g)}${cur().suit&&g.stage!=='over'?`<div class="f"><label for="fixs">Trumps this round</label><select id="fixs" data-fix="1">${opts(SUIT,cur().suit)}</select></div>`:''}<button class="go" data-a="close">Done</button>${g.stage!=='over'&&g.rounds.some(full)?'<button class="line" data-a="over">Finish early and see the result</button>':''}<button class="line" data-a="games">Your games</button><button class="line" data-a="new">Start a new game</button><p class="note">This game is kept under Your games.</p>`;
+ return `<h2>Game</h2>${APP?'<button class="go" style="margin-top:12px" data-a="phones">Players’ phones</button>':''}<p class="note">Rename players</p>${g.names.map((x,i)=>`<div class="row"><input type="text" id="re${i}" data-re="${i}" maxlength="16" autocomplete="off" aria-label="Player ${i+1} name" value="${esc(x)}"></div>`).join('')}<div class="f"><label for="mode">Trumps</label><select id="mode" data-mode="1">${opts(TRUMP,g.trump||'off')}</select></div>${orderBox('ordg',g)}${cur().suit&&g.stage!=='over'?`<div class="f"><label for="fixs">Trumps this round</label><select id="fixs" data-fix="1">${opts(SUIT,cur().suit)}</select></div>`:''}<button class="line" style="margin-top:24px" data-a="look">Font and text size</button><button class="go" style="margin-top:10px" data-a="close">Done</button>${g.stage!=='over'&&g.rounds.some(full)?'<button class="line" data-a="over">Finish early and see the result</button>':''}<button class="line" data-a="games">Your games</button><button class="line" data-a="new">Start a new game</button><p class="note">This game is kept under Your games.</p>`;
 }
 function openDlg(h){dlg.innerHTML=h;if(!dlg.open)dlg.showModal()}
+// <shared look>
+/* ---------- font and text size: each device keeps its own ---------- */
+const FONT={clear:['Clear',"system-ui,-apple-system,'Segoe UI',Roboto,sans-serif"],round:['Rounded',"ui-rounded,'SF Pro Rounded','Arial Rounded MT Bold',Nunito,system-ui,sans-serif"],serif:['Classic',"ui-serif,Georgia,'Times New Roman',serif"],hand:['Handwritten',"Caveat,'Bradley Hand',Noteworthy,cursive"]};
+const SIZE={m:['Medium',1],l:['Large',1.15],x:['Extra large',1.3],h:['Huge',1.45]};
+let look={f:'clear',z:'l'};
+try{const x=JSON.parse(localStorage.getItem('ohshit-look'));if(x&&x.f in FONT&&x.z in SIZE)look={f:x.f,z:x.z}}catch{}
+function dress(){ // a tablet sits further away than a phone, so everything there is a quarter bigger again
+ const z=SIZE[look.z][1]*(Math.min(innerWidth,innerHeight)>=600?1.25:1),h=document.documentElement;
+ h.style.setProperty('--hand',FONT[look.f][1]);h.style.setProperty('--zz',z);h.dataset.font=look.f;document.body.style.zoom=z;
+}
+const viewLook=()=>`<h2>Text</h2><p class="note">Font</p><div class="lk">${Object.entries(FONT).map(([k,x])=>`<button data-look="f" data-to="${k}" aria-pressed="${look.f===k}" style="font-family:${x[1].replace(/"/g,'')}">${x[0]}</button>`).join('')}</div><p class="note">Size</p><div class="lk">${Object.entries(SIZE).map(([k,x])=>`<button data-look="z" data-to="${k}" aria-pressed="${look.z===k}">${x[0]}</button>`).join('')}</div>`;
+function setLook(b){look[b.dataset.look]=b.dataset.to;try{localStorage.setItem('ohshit-look',JSON.stringify(look))}catch{}dress()}
+dress();addEventListener('resize',dress);
+// </shared>
 // <shared feel>
 /* ---------- feel: a tick on each tap ---------- */
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1;
@@ -453,6 +471,7 @@ const act={
  esave(){const e=S.edit;Object.assign(S.game.rounds[e.r],{bid:e.bid,took:e.took});S.edit=null;dlg.close()},
  menu(){openDlg(viewMenu());return 1},
  phones(){viewPhones();return 1},
+ look(){openDlg(viewLook()+'<button class="go" data-a="close">Done</button>');return 1},
  unlink(){phonesOff();dlg.close()},
  share(){const url=joinUrl();if(navigator.share)navigator.share({title:'Oh Shit',url}).catch(()=>{});else navigator.clipboard?.writeText(url).then(()=>{$('#phn').textContent='Link copied.'},()=>{});return 1},
  sheet(){openDlg(viewSheet()+'<button class="go" data-a="close">Back to the game</button>');status();return 1},
@@ -468,6 +487,7 @@ const act={
  drop(){keep(offer.game);offer=null;bar()}
 };
 document.addEventListener('click',e=>{
+ const lk=e.target.closest('[data-look]');if(lk){setLook(lk);act.look();dlg.querySelector(`[data-to="${lk.dataset.to}"]`).focus();return}
  const over=e.target.closest('.hx label'),b=over?over.previousElementSibling:e.target.closest('[data-a]');if(!b)return;
  // the label must still be on the page when the click ends, or iOS drops its tick
  if(over)setTimeout(()=>tap(b));else{navigator.vibrate?.(8);tap(b)}
