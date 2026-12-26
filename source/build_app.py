@@ -41,6 +41,9 @@ body:has(.tricks)::before{background:light-dark(#231a1c,#3a2f32)}
 .felt{padding-top:calc(.875rem + env(safe-area-inset-top))}
 .felt,.set,.sheet{padding-left:max(1rem,4vw,env(safe-area-inset-left));padding-right:max(1rem,4vw,env(safe-area-inset-right))}
 .set,.sheet{padding-bottom:calc(3rem + env(safe-area-inset-bottom))}
+/* with the ticker on, it is the one that keeps clear of the clock */
+.air body::before{content:none}.air .felt{padding-top:.875rem}.np{box-sizing:content-box;padding-top:env(safe-area-inset-top);padding-left:max(1rem,4vw,env(safe-area-inset-left));padding-right:max(1rem,4vw,env(safe-area-inset-right))}
+.air .felt:last-child,.air .felt.hand{min-height:calc(100dvh - var(--np) - env(safe-area-inset-top))}
 button{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 </style>""")
 swap("</body>", """<script>

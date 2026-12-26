@@ -46,7 +46,7 @@ button{cursor:pointer;border:0;border-radius:.5rem;padding:.5rem 1rem;font-weigh
 .ask1{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px .875rem;margin-top:1rem;max-width:38.75rem}.ask1 h1{font-size:2.25rem}.ask1 .sub{margin:0;font-size:1.0625rem}
 .keys{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;margin-top:.625rem;max-width:38.75rem}
 .k{background:#fff;color:#1b1315;height:3.75rem;padding:0;border-radius:.625rem;box-shadow:0 3px 0 #0005;font-size:1.875rem;line-height:1}.k:disabled{background:#ffffff1c;color:#ffffff70;box-shadow:none}.k.no{text-decoration:line-through}
-.felt .calls li{font-size:1.625rem;padding:.3125rem 0}.felt .calls{margin-top:.75rem}.felt:last-child{min-height:100dvh}.cards.suits{grid-template-columns:repeat(3,1fr);max-width:27.5rem}.felt .calls li .num{font-size:2.4375rem;line-height:.9}
+.felt .calls li{font-size:1.625rem;padding:.3125rem 0}.felt .calls{margin-top:.75rem}.felt:last-child{min-height:calc(100dvh - var(--np))}.cards.suits{grid-template-columns:repeat(3,1fr);max-width:27.5rem}.felt .calls li .num{font-size:2.4375rem;line-height:.9}
 .rank{list-style:none;margin:0 auto;padding:0}.rank li{display:flex;align-items:baseline;gap:.75rem;padding:.4375rem 0;border-bottom:1px solid var(--line);font-size:1.4375rem;line-height:1.1}.rank .p{width:1.2em;color:var(--soft);font-size:1.25rem}.rank .n{flex:1;font-size:min(1.4375rem,6.2cqw);overflow-wrap:anywhere;font-weight:700}.rank .g{color:var(--soft);font-size:1.25rem}.rank .num{font-size:2.125rem;line-height:.9;min-width:2.2ch;text-align:right}
 .sheet .main{background:#b90f2b;color:#fff;margin:1.25rem auto 2.125rem;max-width:none}
 /* iPhone haptics: iOS only ticks when a finger lands on a real switch's label, so one sits over each key */
@@ -96,10 +96,11 @@ h3{font-size:1.3125rem;line-height:1.1;margin:1.25rem 0 0}.gm{display:flex;flex-
 .show .echo{fill:none;stroke:currentColor;stroke-width:.35;opacity:0}.show .rays{inset:-60cqmax;width:220cqmax;height:220cqmax;opacity:.07}
 @media(prefers-reduced-motion:no-preference){.echo{animation:echo 6s linear infinite;animation-delay:calc(var(--i)*-1.5s)}.rays{animation:rays 48s linear infinite}}
 .hand .main{margin:min(1.25rem,2dvh) auto 0}@keyframes echo{from{transform:scale(.9);opacity:.55}to{transform:scale(3.4);opacity:0}}@keyframes rays{to{transform:rotate(1turn)}}
-/* the ticker: one line at the foot of the play screen, always on the move */
-.np{display:flex;align-items:center;justify-content:center;gap:.6rem;margin-top:min(.6rem,1.2dvh)!important;max-width:62.5rem;min-height:1.6rem;color:#ffe3e7;font-size:min(1.125rem,4.4cqw);line-height:1.6rem;text-decoration:none;visibility:hidden}.np.on{visibility:visible}
+/* the ticker: one line across the top of every screen, always on the move. It sits outside #app, so changing screen doesn't restart it */
+:root{--np:0rem}:root.air{--np:2.1rem}
+.np{position:sticky;top:0;z-index:8;display:flex;align-items:center;justify-content:center;gap:.6rem;height:var(--np);padding-inline:max(1rem,4vw);background:#1b1315;color:#ffe3e7;font-size:min(1.125rem,4.4cqw);line-height:1.6rem;text-decoration:none}
 .np b{flex:none;font-size:.8em;opacity:.8}.np .run1{flex:1;display:flex;overflow:hidden;white-space:nowrap;-webkit-mask:linear-gradient(90deg,#0000,#000 1.5rem calc(100% - 1.5rem),#0000);mask:linear-gradient(90deg,#0000,#000 1.5rem calc(100% - 1.5rem),#0000)}.np .run1 span{flex:none}.np i{font-style:normal;opacity:.75;margin:0 .4em 0 2.5rem}.np .run1 span::after{content:"";display:inline-block;width:2.5rem}
-.np.still .run1{flex:0 1 auto;display:block;white-space:normal;text-align:center;-webkit-mask:none;mask:none}.np.still i{margin-left:1rem}.np.still .run1 span::after{content:none}
+.np.still .run1{flex:0 1 auto;display:block;overflow:hidden;text-overflow:ellipsis;text-align:center;-webkit-mask:none;mask:none}.np.still i{margin-left:1rem}.np.still .run1 span::after{content:none}
 .chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem}.chips button{border:1.5px solid var(--line);border-radius:2rem;padding:.4rem 1rem}.pr{display:flex;align-items:center;gap:.5rem;padding:.5rem 0;border-bottom:1px solid var(--line)}.pr div{flex:1}.pr b,.pr span{display:block;overflow-wrap:anywhere}.pr .note{margin:0}.pr button{border:1.5px solid var(--line)}.ask2{border:1.5px solid var(--line);border-radius:.75rem;padding:.75rem;margin-top:1rem}
 .vol{width:100%;padding:0;accent-color:var(--mark)}.lk+.row{margin-top:1.25rem}
 @media(orientation:landscape) and (min-width:640px){.cards.suits{grid-template-columns:repeat(5,1fr);max-width:38.75rem}.cards.suits small{font-size:min(1.1875rem,2.5cqw)}.keys{grid-template-columns:repeat(6,1fr)}.k{font-size:min(2rem,4cqw)}.ppl{grid-template-columns:repeat(var(--c3),1fr);--nf:clamp(.875rem,calc(43cqw/var(--c3)/5.2),1.3125rem)}.ppl b{font-size:2.25rem}.hero .num{font-size:min(3.75rem,8cqw);white-space:nowrap}.hero{gap:1rem}.felt:has(.keys){display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr;column-gap:2rem}.felt:has(.keys)>*{width:100%}.felt:has(.keys)>:is(.top,.steps,.off){grid-column:1/-1}.felt:has(.keys)>.hero{grid-area:3/1}.felt:has(.keys)>.ppl{grid-area:4/1;align-self:start}.felt:has(.keys)>.ask1{grid-area:3/2;align-self:end}.felt:has(.keys)>.keys{grid-area:4/2;align-self:start;margin-top:1rem}}
@@ -112,7 +113,7 @@ dialog{border:0;border-radius:.875rem;padding:1.25rem;width:min(27.5rem,calc(100
 .enter>:not(.top,.steps),.enter+.sheet>*{animation:in .26s ease-out both}.enter+.sheet .rank li{animation:in .26s ease-out both;animation-delay:calc(var(--i)*45ms)}.steps .now{animation:lit .3s ease-out}.ppl .new b{animation:pop .22s ease-out}}
 @keyframes in{from{opacity:0;transform:translateY(.5rem)}}@keyframes pop{from{opacity:0;transform:scale(.7)}}@keyframes lit{from{border-color:#ffffff38}}
 </style></head><body>
-<div id="bar"></div><main id="app"></main><dialog id="dlg" aria-label="Game options"></dialog>
+<div id="bar"></div><a class="np" id="np" target="_blank" rel="noopener" hidden></a><main id="app"></main><dialog id="dlg" aria-label="Game options"></dialog>
 <script>
 {
 /* ---------- House rules: add or change scoring here ---------- */
@@ -258,7 +259,7 @@ function viewPrompt(){
   const al=allowed(i),hk=al.find(x=>x.hook);
   b=`<div class="hero">${trumpTile()}<div><span class="num">${sum(r.bid)} <small>of ${r.h}</small></span><p>tricks called</p></div></div>${people('bid',i)}<div class="ask1"><h1 tabindex="-1">${esc(nm(i))}’s call?</h1>${hk?`<p class="sub">Dealer can’t say ${hk.v}</p>`:i===d?'<p class="sub">Dealer</p>':''}</div>${keys(al)}`;
  }else if(g.stage==='play'){
-  b=`<h1 class="ou" tabindex="-1">${overUnder(r.bid,r.h)}</h1>${made(order().map(k=>[esc(nm(k)),r.bid[k]]))}${r.suit?bigTrump(r.suit):''}<button class="main" data-a="took">Hand played</button>${sp?.refresh?'<a class="np" id="np" target="_blank" rel="noopener"></a>':''}`;
+  b=`<h1 class="ou" tabindex="-1">${overUnder(r.bid,r.h)}</h1>${made(order().map(k=>[esc(nm(k)),r.bid[k]]))}${r.suit?bigTrump(r.suit):''}<button class="main" data-a="took">Hand played</button>`;
  }else if(g.stage==='took'){
   const al=allowed(i),s=sum(r.took),only=al.filter(x=>x.ok).length===1;
   b=`<div class="hero"><div><span class="num">${s} <small>of ${r.h}</small></span><p>tricks taken</p></div></div>${people('took',i)}<div class="ask1"><h1 tabindex="-1">${esc(nm(i))} took?</h1>${only?`<p class="sub">Only ${r.h-s} left</p>`:''}</div>${keys(al)}`;
@@ -330,7 +331,7 @@ function dress(){ // a tablet sits further away than a phone, so everything ther
 const viewLook=()=>`<h2>Text and sound</h2><p class="note">Font</p><div class="lk">${Object.entries(FONT).map(([k,x])=>`<button data-look="f" data-to="${k}" aria-pressed="${look.f===k}" style="font-family:${x[1].replace(/"/g,'')}">${x[0]}</button>`).join('')}</div><p class="note">Size</p><div class="lk">${Object.entries(SIZE).map(([k,x])=>`<button data-look="z" data-to="${k}" aria-pressed="${look.z===k}">${x[0]}</button>`).join('')}</div>
 <div class="row"><label for="snd">Tap sounds</label><input type="checkbox" id="snd" ${look.on?'checked':''}></div>${look.on?`<div class="lk">${Object.entries(SOUND).map(([k,x])=>`<button data-look="s" data-to="${k}" aria-pressed="${look.s===k}">${x[0]}</button>`).join('')}</div><div class="f"><label for="vol">Volume</label><input type="range" class="vol" id="vol" min="0" max="100" step="5" value="${look.v}"></div>`:''}`;
 function keepLook(){try{localStorage.setItem('ohshit-look',JSON.stringify(look))}catch{}}
-function setLook(b){look[b.dataset.look]=b.dataset.to;keepLook();dress();if(b.dataset.look==='s')play()}
+function setLook(b){look[b.dataset.look]=b.dataset.to;keepLook();dress();dispatchEvent(new Event('relook'));if(b.dataset.look==='s')play()}
 dress();addEventListener('resize',dress);
 // </shared>
 // <shared feel>
@@ -353,7 +354,6 @@ function render(focus){
  const sc=$('#scr'),c=$('td.cur');
  if(sc){sc.scrollLeft=sx;if(c){const a=c.offsetLeft,b=a+c.offsetWidth;if(a<sc.scrollLeft)sc.scrollLeft=a-8;else if(b>sc.scrollLeft+sc.clientWidth)sc.scrollLeft=b-sc.clientWidth+8}}
  status();animate();
- if(sp?.refresh&&S.game?.stage==='play'){showTrack();if(moved)spPoll()}
  if(focus)$('h1')?.focus({preventScroll:true});
 }
 
@@ -513,7 +513,7 @@ async function spBack(){ // coming back from Spotify's sign-in page
 const title=i=>[i.name,(i.artists||[]).map(a=>a.name).join(', ')||i.show?.name].filter(Boolean).join(' · ');
 const canQueue=()=>/user-read-playback-state/.test(sp?.scope||''); // sign-ins from before the ticker showed the next song lack this
 async function spPoll(){
- clearTimeout(spTimer);if(!sp?.refresh||S.game?.stage!=='play'||document.visibilityState!=='visible')return;
+ clearTimeout(spTimer);if(!sp?.refresh||document.visibilityState!=='visible')return;
  let next=10000;
  try{
   if(Date.now()<spWait)throw 0;
@@ -538,7 +538,7 @@ async function spPoll(){
  showTrack();clearTimeout(spTimer);spTimer=setTimeout(spPoll,next);
 }
 function showTrack(){
- const e=$('#np');if(!e)return;e.classList.toggle('on',!!track);if(!track)return;
+ const e=$('#np'),on=!!track&&!!sp?.refresh;e.hidden=!on;document.documentElement.classList.toggle('air',on);if(!on)return;
  const key=track.t+'|'+upNext;if(e.dataset.t===key)return;e.dataset.t=key;
  if(/^https:[/][/]open[.]spotify[.]com[/]/.test(track.url))e.href=track.url;else e.removeAttribute('href');
  e.innerHTML=`<b>Spotify</b><span class="run1"><span>${esc(track.t)}${upNext?`<i>Next:</i>${esc(upNext)}`:''}</span></span>`;
@@ -549,7 +549,7 @@ function showTrack(){
  for(const x of o.children)loop(x,[{transform:'none'},{transform:`translateX(-${w}px)`}],{duration:w*20});
 }
 function viewSpotify(){
- openDlg(`<h2>Spotify ticker</h2>${spNote?`<p class="note" role="status"><b>${spNote}</b></p>`:''}${sp?.refresh?`<p class="note">Signed in. While a hand is being played, the current song and the next one run along the foot of the screen.</p>${canQueue()?'':'<p class="note"><b>To show the next song too, Spotify needs you to sign in once more.</b></p><button class="go" data-a="spmore">Sign in again</button>'}<button class="go" data-a="close">Done</button><button class="line" data-a="spoff">Sign out</button>`
+ openDlg(`<h2>Spotify ticker</h2>${spNote?`<p class="note" role="status"><b>${spNote}</b></p>`:''}${sp?.refresh?`<p class="note">Signed in. While music is playing, the current song and the next one run along the top of the screen.</p>${canQueue()?'':'<p class="note"><b>To show the next song too, Spotify needs you to sign in once more.</b></p><button class="go" data-a="spmore">Sign in again</button>'}<button class="go" data-a="close">Done</button><button class="line" data-a="spoff">Sign out</button>`
  :`<p class="note">In your Spotify developer dashboard, create an app with this Redirect URI, then paste its Client ID here. You only do this once.</p><p class="note" style="overflow-wrap:anywhere;-webkit-user-select:text;user-select:text">${esc(HOME)}</p><div class="f"><label for="spid">Client ID</label><input type="text" id="spid" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(sp?.id||'')}"></div><button class="go" data-a="spin">Sign in to Spotify</button><button class="line" data-a="close">Not now</button>`}`);
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')spPoll()});
@@ -676,7 +676,7 @@ const act={
  spotify(){viewSpotify();return 1},
  spin(){const id=$('#spid').value.trim();if(/^[0-9a-f]{32}$/i.test(id))spSignIn(id);else{spNote='A Client ID is 32 letters and numbers. Please check it.';const v=sp;sp={id:id.slice(0,64)};viewSpotify();sp=v}return 1},
  spmore(){spSignIn(sp.id);return 1},
- spoff(){sp={id:sp.id};track=null;upNext='';spNote='';keepSp();viewSpotify();return 1},
+ spoff(){sp={id:sp.id};track=null;upNext='';spNote='';keepSp();showTrack();viewSpotify();return 1},
  seat(_,b){const s=S.setup,i=Array.from({length:s.n},(_,i)=>i).find(i=>!pkey(s.names[i]));if(i!==undefined)s.names[i]=b.dataset.x},
  unseat(){S.setup.names=[]},
  players(){viewPlayers();return 1},
@@ -736,7 +736,7 @@ function boot(d){
  try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S=old(l);lib=JSON.parse(localStorage.getItem(KEY+'-games')||'{}');localStorage.setItem(KEY+'-t','1');localOK=true}catch{}
  if(d&&d.S&&d.S.at>=S.at)S=old(d.S);
  if(APP)try{sp=JSON.parse(localStorage.getItem(SPKEY))}catch{}
- bootAt=S.at;render();if(APP)spBack();
+ bootAt=S.at;render();if(APP){spBack();spPoll();const again=()=>{$('#np').dataset.t='';showTrack()};addEventListener('resize',again);addEventListener('relook',again);matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change',again);document.fonts?.ready.then(again)}
  if(S.edit&&S.game)openDlg(viewEdit());
  if(window.claude?.use)connect();
  try{if(APP&&localStorage.getItem(PKEY))phonesOn()}catch{}
