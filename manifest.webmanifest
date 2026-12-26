@@ -1,11 +1,11 @@
 {
  "id": "./",
- "name": "Oh Shit scorekeeper",
- "short_name": "Oh Shit",
+ "name": "Keep Score",
+ "short_name": "Keep Score",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#b90f2b",
+ "background_color": "#070304",
  "theme_color": "#b90f2b",
  "icons": [
   {

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Oh Shit scorekeeper</title>
-<meta name="claude:search" content="A scorekeeper for the trick-taking card game Oh Shit, also called Oh Hell or Up and Down the River. Choose how many players, choose how trumps are set (random, in order or entered each round), then enter each player's call and actual tricks round by round by tapping playing cards. Each round moves through clear stages: deal, predict, play, score and standings. During the hand it shows only trumps and every call. A scoresheet keeps running totals, with undo and corrections. Past and part-played games are listed and can be reopened. Card-back red and white, made for a phone.">
+<title>Keep Score</title>
+<meta name="claude:search" content="Keep Score, a scorekeeper that opens on a neon sign and a menu of games. Its first game is the trick-taking card game Oh Shit, also called Oh Hell or Up and Down the River. Choose how many players, choose how trumps are set (random, in order or entered each round), then enter each player's call and actual tricks round by round by tapping playing cards. Each round moves through clear stages: deal, predict, play, score and standings. During the hand it shows only trumps and every call. A scoresheet keeps running totals, with undo and corrections. Past and part-played games are listed and can be reopened. Card-back red and white, made for a phone.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -115,9 +115,16 @@ dialog{border:0;border-radius:.875rem;padding:1.25rem;width:min(27.5rem,calc(100
 .bar{background:#1b1315;color:#fff;padding:.625rem 1rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.bar span{flex:1 1 12.5rem}.bar button{background:#fff;color:#1b1315}
 @media(prefers-reduced-motion:no-preference){.card,.k,.main{transition:translate .08s}
 .enter>:not(.top,.steps),.enter+.sheet>*{animation:in .26s ease-out both}.enter+.sheet .rank li{animation:in .26s ease-out both;animation-delay:calc(var(--i)*45ms)}.steps .now{animation:lit .3s ease-out}.ppl .new b{animation:pop .22s ease-out}}
+/* Keep Score: the neon openings play on #film, over everything; #ks is the menu of games, under the ticker */
+@font-face{font-family:"Bowlby One";src:url(bowlby-one.woff2) format("woff2")}@font-face{font-family:"Tilt Neon";src:url(tilt-neon.woff2) format("woff2")}
+#film{position:fixed;inset:0;width:100%;height:100%;z-index:20;background:#070304;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;outline:0}#film.see{background:none}
+#ks{position:fixed;inset:0;z-index:7;overflow:auto;background:#070304;color:#f6eeee;display:flex;flex-direction:column;padding-top:var(--np)}.menu #app{display:none}
+#ks header{padding:1.25rem max(1rem,4vw) 0}#ks canvas{display:block}#ks h2{font-size:clamp(1.75rem,6vw,2.5rem);margin-top:clamp(1rem,3.5vh,2rem)}
+.games{flex:1;min-height:9rem;padding:1rem max(1rem,4vw) 1.5rem;display:grid}.game{position:relative;padding:0;border-radius:1.125rem;overflow:hidden;box-shadow:0 0 0 2px #ff4f73,0 0 22px #ff1f4b80}.game:active{translate:0 3px}.game canvas{position:absolute;inset:0;width:100%;height:100%}
 @keyframes in{from{opacity:0;transform:translateY(.5rem)}}@keyframes pop{from{opacity:0;transform:scale(.7)}}@keyframes lit{from{border-color:#ffffff38}}
 </style></head><body>
-<div id="bar"></div><a class="np" id="np" target="_blank" rel="noopener" hidden></a><main id="app"></main><dialog id="dlg" aria-label="Game options"></dialog>
+<canvas id="film" role="button" tabindex="0" aria-label="Tap to start"></canvas><div id="bar"></div><a class="np" id="np" target="_blank" rel="noopener" hidden></a><main id="app"></main><section id="ks" aria-label="Keep Score" hidden><header><canvas id="logo" role="img" aria-label="Keep Score"></canvas><h2 tabindex="-1">Choose a game</h2></header><div class="games"><button class="game" id="ohshit" aria-label="Oh Shit"><canvas id="poster"></canvas></button></div></section><dialog id="dlg" aria-label="Game options"></dialog>
+<script src="openings.js"></script>
 <script>
 {
 /* ---------- House rules: add or change scoring here ---------- */
@@ -229,9 +236,9 @@ const animate=()=>{if(!matchMedia('(prefers-reduced-motion:reduce)').matches)app
 
 function viewSetup(){
  const s=S.setup;
- if(!s.n)return `<section class="felt" ${saved().length||APP?'':'style="min-height:100dvh"'}><div class="top"><b>Oh Shit scorekeeper</b><button data-a="look">Settings</button></div><h1 tabindex="-1">How many players?</h1><div class="cards">${[2,3,4,5,6,7,8,9,10].map(n=>card('n',n)).join('')}</div></section>${saved().length||APP?`<section class="set">${players().size?'<div class="lk" style="margin-top:0;margin-bottom:1.5rem"><button data-a="stats">Stats</button><button data-a="players">Players</button></div>':''}<h2>Your games</h2><div id="gl">${viewGames()}</div></section>`:''}`;
+ if(!s.n)return `<section class="felt" ${saved().length||APP?'':'style="min-height:100dvh"'}><div class="top"><b>Oh Shit</b><button data-a="home">Games</button><button data-a="look">Settings</button></div><h1 tabindex="-1">How many players?</h1><div class="cards">${[2,3,4,5,6,7,8,9,10].map(n=>card('n',n)).join('')}</div></section>${saved().length||APP?`<section class="set">${players().size?'<div class="lk" style="margin-top:0;margin-bottom:1.5rem"><button data-a="stats">Stats</button><button data-a="players">Players</button></div>':''}<h2>Your games</h2><div id="gl">${viewGames()}</div></section>`:''}`;
  const idx=Array.from({length:s.n},(_,i)=>i);
- return `<section class="felt"><div class="top"><b>Oh Shit scorekeeper</b><button data-a="n0">Back</button></div><h1 tabindex="-1">Who’s playing?</h1><p class="sub">Go clockwise around the table.</p></section>
+ return `<section class="felt"><div class="top"><b>Oh Shit</b><button data-a="n0">Back</button></div><h1 tabindex="-1">Who’s playing?</h1><p class="sub">Go clockwise around the table.</p></section>
  <section class="set"><div id="chips">${chips()}</div>${idx.map(i=>`<div class="row"><input type="text" id="name${i}" data-name="${i}" maxlength="16" autocomplete="off" aria-label="Player ${i+1} name" placeholder="Player ${i+1}" value="${esc(s.names[i]||'')}"></div>`).join('')}
  <div class="f"><label for="dealer">First dealer</label><select id="dealer" data-s="dealer">${idx.map(i=>`<option value="${i}" ${i===s.dealer?'selected':''}>${esc(nm(i,null))}</option>`).join('')}</select></div>
  <div class="f"><label for="pat">Cards per round</label><select id="pat" data-s="pat">${opts(PATTERN,s.pat)}</select></div>
@@ -771,6 +778,7 @@ let lastTap=0;
 const act={
  n(v){const s=S.setup;s.n=v;s.max=usual(v);if(s.dealer>=v)s.dealer=0},
  n0(){S.setup.n=null},
+ home(){seeMenu();return 1},
  max(v){const s=S.setup;s.max=Math.min(maxCards(s.n),Math.max(1,s.max+v));$('#maxo').textContent=s.max;$('#rc').textContent=pl(PATTERN[s.pat].f(s.max).length,'round');return 1},
  ord(v,b){const g=dlg.open?S.game:S.setup,o=[...(g.order||ORDER)],d=deck(g),i=d.indexOf(b.dataset.k),x=o.indexOf(d[i]),y=o.indexOf(d[i+v]);if(y<0)return 1;
   [o[x],o[y]]=[o[y],o[x]];g.order=o;if(g===S.game)S.setup.order=[...o];redraw();
@@ -852,13 +860,58 @@ document.addEventListener('input',e=>{
 });
 dlg.addEventListener('close',()=>{S.edit=null;render()});
 
+/* ---------- Keep Score: the neon sign, an opening, the menu of games, then the game's own opening ---------- */
+const film=$('#film'),ks=$('#ks'),calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;let logo='tally';
+const heardAt=()=>({sound:look.on&&look.v>0,volume:Math.min(.85,look.v/120)}); // follows the tap sounds setting
+function oneOf(k,two){ // at random, but never the same one three times running
+ let h='';try{h=localStorage.getItem('ohshit-open-'+k)||''}catch{}
+ let i=Math.random()<.5?0:1;if(h===`${i}${i}`)i=1-i;
+ try{localStorage.setItem('ohshit-open-'+k,(h+i).slice(-2))}catch{}return two[i];
+}
+const logoSize=()=>(logo==='tally'?46:34)*(Math.min(innerWidth,innerHeight)>=600?1.35:1),EDGE=24; // EDGE: room round the name for its glow
+function paintMenu(){
+ if(ks.hidden)return;const r=Math.min(2,devicePixelRatio||1),h=logoSize(),w=Openings.logo[logo].wide(h),c=$('#logo'),x=c.getContext('2d');
+ c.width=(w+EDGE*2)*r;c.height=(h+EDGE*2)*r;c.style.cssText+=`;width:${w+EDGE*2}px;height:${h+EDGE*2}px;margin:-${EDGE}px`;x.scale(r,r);Openings.logo[logo].draw(x,EDGE,h/2+EDGE,h,9);
+ const g=$('#poster');if(g.clientWidth&&g.clientHeight)Openings.poster(g,g.clientWidth,g.clientHeight,r);
+}
+function seeMenu(){film.classList.add('see');document.documentElement.classList.add('menu');ks.hidden=false;paintMenu()}
+function seeGame(){film.classList.add('see');document.documentElement.classList.remove('menu');ks.hidden=true;dispatchEvent(new Event('relook'));scrollTo(0,0)}
+const nameAt=()=>{const b=$('#logo').getBoundingClientRect(),h=logoSize();return{x:b.left+EDGE,y:b.top+EDGE+h/2,h}};
+const inked=()=>Promise.race([Promise.all(['20px "Tilt Neon"','20px "Bowlby One"','700 20px Caveat'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,1500))]).catch(()=>{});
+async function openApp(){
+ try{
+  await inked();await Openings.wait(film,{calm:calm()});logo=oneOf('app',['tally','flap']);const l=$('#logo');
+  await Openings.play(logo,film,{cold:true,calm:calm(),...heardAt(),to:()=>{l.style.visibility='hidden';return nameAt()}},seeMenu);l.style.visibility='';
+ }catch{film.hidden=true;$('#logo').style.visibility='';seeMenu()} // whatever happens, never leave the app stuck behind the sign
+ $('#ks h2').focus({preventScroll:true});
+}
+async function openGame(from){
+ try{await Openings.play(oneOf('game',['tornado','house']),film,{from,calm:calm(),...heardAt()},seeGame)}catch{film.hidden=true;seeGame()}
+ $('h1')?.focus({preventScroll:true});
+}
+$('#ohshit').addEventListener('click',e=>{if(!film.hidden)return;const r=e.currentTarget.getBoundingClientRect();openGame(e.detail?[e.clientX,e.clientY]:[r.x+r.width/2,r.y+r.height/2])});
+film.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();film.click()}});
+addEventListener('resize',paintMenu);
+/* a refresh, such as the app updating itself, comes back to the same place */
+const PLACE='ohshit-place';addEventListener('pagehide',()=>{try{sessionStorage.setItem(PLACE,JSON.stringify({at:Date.now(),p:!ks.hidden?'menu':film.hidden?'game':'sign'}))}catch{}});
+const place=()=>{try{const x=JSON.parse(sessionStorage.getItem(PLACE));return performance.getEntriesByType('navigation')[0]?.type==='reload'&&Date.now()-x.at<15000?x.p:''}catch{return''}};
+/* straight back to the table when a hand is going on, or when Spotify's sign-in is returning */
+const midGame=()=>!!S.game&&S.game.stage!=='over'&&Date.now()-S.game.last<3*3600e3;
+function enterApp(back){
+ const p=place();if(typeof Openings==='undefined'||back||S.edit||p==='game'||midGame()){film.hidden=true;return}
+ if(p==='menu'){film.hidden=true;inked().then(paintMenu);return seeMenu()}
+ openApp();
+}
+
 function boot(d){
+ const back=/[?&]state=/.test(location.search);
  try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S=old(l);lib=JSON.parse(localStorage.getItem(KEY+'-games')||'{}');localStorage.setItem(KEY+'-t','1');localOK=true}catch{}
  if(d&&d.S&&d.S.at>=S.at)S=old(d.S);
  if(APP)try{sp=JSON.parse(localStorage.getItem(SPKEY))}catch{}
  if(navigator.standalone||matchMedia('(display-mode:standalone)').matches)document.documentElement.classList.add('home');
  bootAt=S.at;render();if(APP){try{bk=JSON.parse(localStorage.getItem(BK))}catch{}bkSoon(1000);spBack();spPoll();const again=()=>{$('#np').dataset.t='';showTrack()};addEventListener('resize',again);addEventListener('relook',again);matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change',again);document.fonts?.ready.then(again)}
  if(S.edit&&S.game)openDlg(viewEdit());
+ enterApp(back);
  if(window.claude?.use)connect();
  try{if(APP&&localStorage.getItem(PKEY))phonesOn()}catch{}
 }
