@@ -53,7 +53,7 @@ button{cursor:pointer;border:0;border-radius:.5rem;padding:.5rem 1rem;font-weigh
 #hx{position:fixed;top:0;left:0;opacity:0;pointer-events:none;z-index:-1}
 svg{fill:currentColor;display:inline-block;overflow:visible}.card.w svg{width:3.5rem;height:3.5rem}
 .card.w{font-size:3rem}.card.w small{display:block;font:700 min(1.1875rem,4.6cqw)/1.1 var(--hand);margin-top:.5rem}
-.sheet .s{color:var(--mark)}.sheet th i{font-style:normal;font-size:1.0625rem;margin-left:.25rem;display:inline-block;text-decoration:none}
+:is(.sheet,dialog) .s{color:var(--mark)}:is(.sheet,dialog) th i{font-style:normal;font-size:1.0625rem;margin-left:.25rem;display:inline-block;text-decoration:none}
 .or{display:flex;align-items:center;gap:.5rem;padding:.375rem 0;border-bottom:1px solid var(--line)}.or b{flex:1}.or .k{width:1.75rem;font-size:1.5rem;text-align:center}.or .s{color:var(--mark)}.or button{width:2.75rem;padding:0;font-size:1.3125rem;border:1.5px solid var(--line)}.or button:disabled{opacity:.3}
 .main{background:#fff;color:#1b1315;margin-top:1.25rem;padding:.75rem 1.5rem;font-size:1.25rem;box-shadow:0 3px 0 #0005;width:100%;max-width:26.25rem;display:block}
 .felt ul{list-style:none;padding:0;margin-block:1.125rem 0;max-width:38.75rem}
@@ -117,7 +117,7 @@ body:has(.tricks)::before{background:light-dark(#231a1c,#3a2f32)}
 .set,.sheet{padding-bottom:calc(3rem + env(safe-area-inset-bottom))}
 button{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 
-.felt{min-height:100dvh}.pick{display:grid;gap:.625rem;margin-top:1.125rem;max-width:26.25rem}.pick button{background:#fff;color:#1b1315;font-size:1.625rem;min-height:3.875rem;box-shadow:0 3px 0 #0005}
+.pick{display:grid;gap:.625rem;margin-top:1.125rem;max-width:26.25rem}.pick button{background:#fff;color:#1b1315;font-size:1.625rem;min-height:3.875rem;box-shadow:0 3px 0 #0005}
 .felt .ppl .me span{text-decoration:underline;text-underline-offset:3px}.off{background:#1b1315;padding:.5rem .875rem;border-radius:.5rem;margin-bottom:.75rem}
 </style></head><body><main id="app"></main><dialog id="dlg" aria-label="Text and sound"></dialog>
 <script src="peerjs.min.js"></script>
@@ -148,6 +148,12 @@ const MOVE={
  S:e=>turn(e,900,a=>`perspective(200px) rotateX(${a}deg)`),
  C:e=>turn(e,2000,a=>`rotate(${a}deg)`)
 };
+const TICK='<svg class="tick" viewBox="0 0 24 24" role="img" aria-label="exact"><path d="M3.5 13.500c2 1.600 3.600 3.700 5 6.300C11.500 13 15.500 7.500 21.500 3"/></svg>';
+/* one player's round: call b, actual t, scored p, running total n; ask says which of the first two is being entered */
+function box(b,t,p,n,ask){
+ const f=t!==null&&p!==null,m=f&&b!==t?'miss':'',v=(x,k)=>x!==null?`<span class="${m}">${x}</span>`:`<span class="ask">${ask===k?'?':''}</span>`,neg=x=>String(x).replace('-','−');
+ return `<div class="sq">${v(b,'bid')}${f&&!m?TICK:v(t,'took')}<span class="got">${f?(p<0?'':'+')+neg(p):''}</span><span class="run ${String(n).length>2?'w':''}">${f?`<i>=</i>${neg(n)}`:''}</span></div>`;
+}
 /* ---------- font, text size and tap sounds: each device keeps its own ---------- */
 const FONT={clear:['Clear',"system-ui,-apple-system,'Segoe UI',Roboto,sans-serif"],round:['Rounded',"ui-rounded,'SF Pro Rounded','Arial Rounded MT Bold',Nunito,system-ui,sans-serif"],serif:['Classic',"ui-serif,Georgia,'Times New Roman',serif"],hand:['Handwritten',"Caveat,'Bradley Hand',Noteworthy,cursive"]};
 /* tap sounds are made on the spot, so there is nothing to download */
@@ -228,7 +234,8 @@ function clean(x){
  if(!x||!Array.isArray(x.names)||x.names.length<2||x.names.length>10)return null;
  const n=x.names.length,row=a=>Array.isArray(a)&&a.length===n&&a.every(v=>v===null||int(v));
  if(!row(x.bid)||!row(x.took)||!row(x.total)||!row(x.got)||!Array.isArray(x.order)||x.order.length!==n||!x.order.every(i=>int(i)&&i>=0&&i<n)||!int(x.h,52)||!int(x.r)||!int(x.of)||!int(x.dealer)||!Array.isArray(x.ok))return null;
- return{...x,names:x.names.map(v=>String(v).slice(0,16)),suit:x.suit in SUIT?x.suit:null};
+ const sheet=(Array.isArray(x.sheet)?x.sheet:[]).slice(0,60).filter(q=>q&&int(q.h,52)&&row(q.bid)&&row(q.took)&&row(q.got)&&row(q.run)).map(q=>({...q,suit:q.suit in SUIT?q.suit:null}));
+ return{...x,sheet,names:x.names.map(v=>String(v).slice(0,16)),suit:x.suit in SUIT?x.suit:null};
 }
 const age=()=>Date.now()-since;
 const WHY=()=>age()<6000?'One moment…'
@@ -237,11 +244,15 @@ const WHY=()=>age()<6000?'One moment…'
  :'Can’t reach the scorekeeper’s screen. On that device, close and reopen the app, tap Game, then Players’ phones, and scan the code again. Keep that screen on.';
 const mine=()=>g&&seat&&g.names[seat.i]===seat.name?seat.i:null;
 const trump=big=>g.suit?`<div class="trump ${big?'big':''} ${SUIT[g.suit].red?'s':''}" role="img" aria-label="Trumps: ${SUIT[g.suit].name}">${g.suit==='N'?'<b>No trumps</b>':ico(g.suit,1)}</div>`:'';
+/* every round so far, latest first, drawn as on the scorekeeper's screen */
+function scores(me){
+ const w=g.names.length;return `<h2>Scoreboard</h2><div class="scroll" tabindex="0" role="region" aria-label="Scoreboard"><table style="min-width:${(46+52*w)/16}rem"><thead><tr><th scope="col">Cards</th>${g.names.map((n,i)=>`<th scope="col"><span class="nm">${i===me?`<u>${esc(n)}</u>`:esc(n)}</span><span class="num">${g.total[i]}</span></th>`).join('')}</tr></thead><tbody>${g.sheet.map(q=>`<tr class="${q.now?'on':''}"><th scope="row">${q.h}${q.suit?`<i title="${SUIT[q.suit].name}" class="${SUIT[q.suit].red?'s':''}">${SUIT[q.suit].c}</i>`:''}</th>${g.names.map((_,i)=>`<td>${box(q.bid[i],q.took[i],q.got[i],q.run[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note">${g.sheet.length?'Latest round first. Each square: call and actual on top, scored and running total below.':'Nothing scored yet.'}</p>`;
+}
 function view(me){
  if(!GOOD)return '<h1>This link isn’t complete</h1><p class="sub">Scan the code on the scorekeeper’s screen again.</p>';
  if(!g)return link==='on'?'<h1>You’re in</h1><p class="sub">The game shows here when the scorekeeper sets it up.</p>':`<h1>Joining the game</h1><p class="sub" role="status">${WHY()}</p>${age()>7000?'<button class="main" data-again>Try again</button>':''}`;
  if(me===null)return `<h1>Who are you?</h1><div class="pick">${g.names.map((n,i)=>`<button data-seat="${i}">${esc(n)}</button>`).join('')}</div>`;
- const N=i=>esc(g.names[i]),top=`<div class="top"><b>${N(me)}, round ${g.r+1} of ${g.of}</b><button data-text>Settings</button><button data-leave>Not ${N(me)}?</button></div>`;
+ const N=i=>esc(g.names[i]),top=`<div class="top"><b>${N(me)}, round ${g.r+1} of ${g.of}</b><button data-sheet>Scores</button><button data-text>Settings</button></div>`;
  if(g.stage==='trump')return `${top}<h1>${g.dealer===me?'You deal':N(g.dealer)+' deals'} ${g.h}</h1><p class="sub">Trumps come next.</p>`;
  if(g.stage==='bid'){
   const turn=g.turn===me,called=g.bid.reduce((a,b)=>a+(b??0),0),no=g.ok.indexOf(false),done=g.order.filter(i=>g.bid[i]!==null).pop();
@@ -255,8 +266,9 @@ function view(me){
  return `${top}<h1>${g.stage==='over'?'Final scores':'Standings'}</h1><ul class="calls">${rank.map(i=>`<li><span>${N(i)}</span><span>${g.stage==='over'?'':(g.got[i]<0?'−':'+')+Math.abs(g.got[i])}</span><span class="num">${g.total[i]}</span></li>`).join('')}</ul>`;
 }
 function render(){
- const me=mine(),key=[g?.r,g?.stage,me,g?.turn===me].join();
- app.innerHTML=`<section class="felt ${g&&me!==null&&['play','took'].includes(g.stage)?'hand':''} ${key!==last?'enter':''}">${g&&link!=='on'?'<p class="off" role="status">Reconnecting to the scorekeeper’s screen…</p>':''}${view(me)}</section>`;
+ const me=mine(),end=g&&me!==null&&['done','over'].includes(g.stage),key=[g?.r,g?.stage,me,g?.turn===me].join();
+ app.innerHTML=`<section class="felt ${g&&me!==null&&['play','took'].includes(g.stage)?'hand':''} ${key!==last?'enter':''}">${g&&link!=='on'?'<p class="off" role="status">Reconnecting to the scorekeeper’s screen…</p>':''}${view(me)}</section>${end?`<section class="sheet">${scores(me)}</section>`:''}`;
+ if(dlg.open&&dlg.dataset.is==='sheet'){const x=dlg.querySelector('.scroll').scrollLeft,y=dlg.scrollTop;showSheet();dlg.querySelector('.scroll').scrollLeft=x;dlg.scrollTop=y}
  if(key!==last){last=key;scrollTo(0,0);if(g&&g.turn===me&&me!==null)navigator.vibrate?.(60)}
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)app.querySelectorAll('[data-move]').forEach(e=>MOVE[e.dataset.move](e));
  haptics();
@@ -301,12 +313,13 @@ function drop(){const slow=conn?.slow;link='off';conn=null;tries=tries.filter(x=
 setInterval(()=>{beat++;if(link!=='on'){if(!g)render();if(age()>3000)other();return}if(!conn.slow||beat%2===0)hi();if(Date.now()-heard>(conn.slow?50000:13000)){drop();join()}},4000);
 setTimeout(other,3500);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(link!=='on'||Date.now()-heard>6000)){const l=line;line=null;setTimeout(()=>l?.close(),400);if(peer?.open){peer.disconnect();peer.reconnect()}drop();join()}});
-const showLook=()=>{$('#dlg').innerHTML=viewLook()+'<button class="go" data-shut>Done</button>';if(!$('#dlg').open)$('#dlg').showModal()};
-document.addEventListener('click',e=>{const lk=e.target.closest('[data-look]');if(lk){const y=dlg.scrollTop;setLook(lk);showLook();dlg.scrollTop=y;$(`[data-to="${lk.dataset.to}"]`).focus();return}if(e.target.closest('[data-again]'))return location.reload();if(e.target.closest('[data-text]'))return showLook();if(e.target.closest('[data-shut]'))return $('#dlg').close();const over=e.target.closest('.hx label'),b=over?over.previousElementSibling:e.target.closest('button');if(!b)return;play();if(over)setTimeout(()=>tap(b));else{navigator.vibrate?.(8);tap(b)}});
+const showSheet=()=>{if(!g)return dlg.close();dlg.dataset.is='sheet';dlg.innerHTML=scores(mine())+'<button class="go" data-shut>Back to the game</button>';if(!dlg.open)dlg.showModal()};
+const showLook=()=>{dlg.dataset.is='look';$('#dlg').innerHTML=viewLook()+(mine()===null?'':`<button class="line" style="margin-top:1.5rem" data-leave>I’m not ${esc(g.names[mine()])}</button>`)+'<button class="go" data-shut>Done</button>';if(!$('#dlg').open)$('#dlg').showModal()};
+document.addEventListener('click',e=>{const lk=e.target.closest('[data-look]');if(lk){const y=dlg.scrollTop;setLook(lk);showLook();dlg.scrollTop=y;$(`[data-to="${lk.dataset.to}"]`).focus();return}if(e.target.closest('[data-again]'))return location.reload();if(e.target.closest('[data-sheet]')){play();return showSheet()}if(e.target.closest('[data-text]'))return showLook();if(e.target.closest('[data-shut]'))return $('#dlg').close();const over=e.target.closest('.hx label'),b=over?over.previousElementSibling:e.target.closest('button');if(!b)return;play();if(over)setTimeout(()=>tap(b));else{navigator.vibrate?.(8);tap(b)}});
 function tap(b){
  if(!b.isConnected)return;const d=b.dataset;
  if(d.seat!==undefined)seat={i:+d.seat,name:g.names[+d.seat]};
- else if(d.leave!==undefined)seat=null;
+ else if(d.leave!==undefined){seat=null;dlg.close()}
  else if(d.call!==undefined){if(sent!==null||!conn?.open)return;sent=+d.call;conn.send({t:'call',r:g.r,seat:mine(),v:sent});setTimeout(()=>{if(sent!==null){sent=null;render()}},5000)}
  if(d.call===undefined){try{localStorage.setItem(SEAT,JSON.stringify(seat))}catch{}hi()}
  render();

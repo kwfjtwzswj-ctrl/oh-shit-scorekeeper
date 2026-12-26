@@ -58,7 +58,7 @@ button{cursor:pointer;border:0;border-radius:.5rem;padding:.5rem 1rem;font-weigh
 #hx{position:fixed;top:0;left:0;opacity:0;pointer-events:none;z-index:-1}
 svg{fill:currentColor;display:inline-block;overflow:visible}.card.w svg{width:3.5rem;height:3.5rem}
 .card.w{font-size:3rem}.card.w small{display:block;font:700 min(1.1875rem,4.6cqw)/1.1 var(--hand);margin-top:.5rem}
-.sheet .s{color:var(--mark)}.sheet th i{font-style:normal;font-size:1.0625rem;margin-left:.25rem;display:inline-block;text-decoration:none}
+:is(.sheet,dialog) .s{color:var(--mark)}:is(.sheet,dialog) th i{font-style:normal;font-size:1.0625rem;margin-left:.25rem;display:inline-block;text-decoration:none}
 .or{display:flex;align-items:center;gap:.5rem;padding:.375rem 0;border-bottom:1px solid var(--line)}.or b{flex:1}.or .k{width:1.75rem;font-size:1.5rem;text-align:center}.or .s{color:var(--mark)}.or button{width:2.75rem;padding:0;font-size:1.3125rem;border:1.5px solid var(--line)}.or button:disabled{opacity:.3}
 .main{background:#fff;color:#1b1315;margin-top:1.25rem;padding:.75rem 1.5rem;font-size:1.25rem;box-shadow:0 3px 0 #0005;width:100%;max-width:26.25rem;display:block}
 .felt ul{list-style:none;padding:0;margin-block:1.125rem 0;max-width:38.75rem}
@@ -279,14 +279,19 @@ function viewStandings(){
  return `<section class="sheet"><ol class="rank">${rank.map((k,i)=>`<li style="--i:${i}"><span class="p">${t.filter(x=>x>t[k]).length+1}</span><span class="n">${esc(nm(k))}</span><span class="g">${over?pl(g.rounds.filter(q=>full(q)&&q.bid[k]===q.took[k]).length,'exact round'):plus(pts(r,k))}</span><span class="num">${t[k]}</span></li>`).join('')}</ol>
  <button class="main" data-a="${over?'again':last?'over':'next'}">${over?'Play again, same players':last?'See the final result':`${esc(nm((d+1)%g.n))}’s deal... ${pl(g.rounds[g.r+1].h,'card')}`}</button>${viewSheet()}</section>`;
 }
+// <shared square>
 const TICK='<svg class="tick" viewBox="0 0 24 24" role="img" aria-label="exact"><path d="M3.5 13.500c2 1.600 3.600 3.700 5 6.300C11.500 13 15.500 7.500 21.500 3"/></svg>';
-function square(r,i,k,now){
- const b=r.bid[i],t=r.took[i],f=full(r),m=f&&b!==t?'miss':'',p=pts(r,i),n=total(i,k),v=(x,c)=>x!==null?`<span class="${m}">${x}</span>`:`<span class="ask">${c?'?':''}</span>`;
- return `<div class="sq">${v(b,now&&S.game.stage==='bid')}${f&&!m?TICK:v(t,now&&S.game.stage==='took')}<span class="got">${f?(p<0?'−':'+')+Math.abs(p):''}</span><span class="run ${String(n).length>2?'w':''}">${f?`<i>=</i>${String(n).replace('-','−')}`:''}</span></div>`;
+/* one player's round: call b, actual t, scored p, running total n; ask says which of the first two is being entered */
+function box(b,t,p,n,ask){
+ const f=t!==null&&p!==null,m=f&&b!==t?'miss':'',v=(x,k)=>x!==null?`<span class="${m}">${x}</span>`:`<span class="ask">${ask===k?'?':''}</span>`,neg=x=>String(x).replace('-','−');
+ return `<div class="sq">${v(b,'bid')}${f&&!m?TICK:v(t,'took')}<span class="got">${f?(p<0?'':'+')+neg(p):''}</span><span class="run ${String(n).length>2?'w':''}">${f?`<i>=</i>${neg(n)}`:''}</span></div>`;
 }
+// </shared>
+const square=(r,i,k,now)=>full(r)?box(r.bid[i],r.took[i],pts(r,i),total(i,k)):box(r.bid[i],r.took[i],null,0,now?S.game.stage:'');
+const shown=()=>{const g=S.game;return g.rounds.map((r,k)=>k).filter(k=>full(g.rounds[k])||k===g.r&&g.stage!=='over'&&begun({rounds:[g.rounds[k]]})).reverse()}; // rounds on the scoreboard, latest first
 function viewSheet(){
  const g=S.game,P=Array.from({length:g.n},(_,i)=>i),w=who(),ic=k=>{const x=suitOf(k);return x?`<i title="${SUIT[x].name}" class="${SUIT[x].red?'s':''}">${SUIT[x].c}</i>`:''};
- const rows=g.rounds.map((r,k)=>k).filter(k=>full(g.rounds[k])||k===g.r&&g.stage!=='over'&&begun({rounds:[g.rounds[k]]})).reverse(),left=g.rounds.length-1-g.r;
+ const rows=shown(),left=g.rounds.length-1-g.r;
  return `<div><h2>Scoreboard</h2><div class="scroll" id="scr" tabindex="0" role="region" aria-label="Scoresheet"><table style="min-width:${(46+52*g.n)/16}rem"><thead><tr><th scope="col">Cards</th>${P.map(i=>`<th scope="col"><span class="nm">${esc(nm(i))}</span><span class="num">${total(i)}</span></th>`).join('')}</tr></thead><tbody>${
  rows.map(k=>{const r=g.rounds[k],on=k===g.r&&g.stage!=='over',f=full(r);return `<tr class="${on?'on':''}"><th scope="row">${f?`<button data-a="edit" data-v="${k}" aria-label="Fix round ${k+1}">${r.h}${ic(k)}</button>`:r.h+ic(k)}</th>${P.map(i=>`<td class="${on&&w===i?'cur':''}">${square(r,i,k,on&&w===i)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>
  <p class="note">${rows.length?'Latest round first.':'Nothing scored yet.'}${left&&g.stage!=='over'?` ${pl(left,'round')} to go after this one.`:''}</p><div class="key"><div class="sq"><span>call</span><span>actual</span><span>scored</span><span>running score</span></div><p class="note">${TICK} means the call was exact. Red means it was missed. Tap a finished round’s card count to fix it.</p></div><p class="note" id="sv"></p></div>`;
@@ -497,7 +502,8 @@ function code(){let c=null;try{c=localStorage.getItem(PKEY+'-code')}catch{} // 1
 const joinUrl=()=>new URL('join.html#'+code(),location.href).href;
 function table(){
  const g=S.game;if(!g)return null;const r=cur(),i=who();
- return{names:g.names.map((_,k)=>nm(k)),order:order(),dealer:(g.dealer+g.r)%g.n,r:g.r,of:g.rounds.length,h:r.h,suit:r.suit||null,stage:g.stage,bid:r.bid,took:r.took,turn:g.stage==='bid'?i:null,ok:g.stage==='bid'?allowed(i).map(x=>x.ok):[],total:g.names.map((_,k)=>total(k)),got:g.names.map((_,k)=>pts(r,k))};
+ return{names:g.names.map((_,k)=>nm(k)),order:order(),dealer:(g.dealer+g.r)%g.n,r:g.r,of:g.rounds.length,h:r.h,suit:r.suit||null,stage:g.stage,bid:r.bid,took:r.took,turn:g.stage==='bid'?i:null,ok:g.stage==='bid'?allowed(i).map(x=>x.ok):[],total:g.names.map((_,k)=>total(k)),got:g.names.map((_,k)=>pts(r,k)),
+  sheet:shown().map(k=>{const q=g.rounds[k],f=full(q);return{h:q.h,suit:suitOf(k),now:k===g.r&&g.stage!=='over',bid:q.bid,took:q.took,got:g.names.map((_,i)=>f?pts(q,i):null),run:g.names.map((_,i)=>f?total(i,k):null)}})};
 }
 const tell=c=>{if(c.open)c.send({t:'table',g:table()})};
 const tellAll=()=>{for(const c of phones.keys())tell(c)};
