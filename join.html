@@ -97,10 +97,14 @@ h3{font-size:1.3125rem;line-height:1.1;margin:1.25rem 0 0}.gm{display:flex;flex-
 .hand .main{margin:min(1.25rem,2dvh) auto 0}@keyframes echo{from{transform:scale(.9);opacity:.55}to{transform:scale(3.4);opacity:0}}@keyframes rays{to{transform:rotate(1turn)}}
 /* the ticker: one line across the top of every screen, always on the move. It sits outside #app, so changing screen doesn't restart it */
 :root{--np:0rem}:root.air{--np:2.1rem}
-.np{position:sticky;top:0;z-index:8;display:flex;align-items:center;justify-content:center;gap:.6rem;height:var(--np);padding-inline:max(1rem,4vw);background:#1b1315;color:#ffe3e7;font-size:min(1.125rem,4.4cqw);line-height:1.6rem;text-decoration:none}
+.np{position:sticky;top:0;z-index:8;display:flex;align-items:center;justify-content:center;gap:.6rem;height:var(--np);padding-inline:max(1rem,4vw);background:#1b1315;color:var(--tick,#ffe3e7);font-size:min(1.125rem,4.4cqw);line-height:1.6rem;text-decoration:none}
 .np b{flex:none;font-size:.8em;opacity:.8}.np .run1{flex:1;display:flex;overflow:hidden;white-space:nowrap;-webkit-mask:linear-gradient(90deg,#0000,#000 1.5rem calc(100% - 1.5rem),#0000);mask:linear-gradient(90deg,#0000,#000 1.5rem calc(100% - 1.5rem),#0000)}.np .run1 span{flex:none}.np i{font-style:normal;opacity:.75;margin:0 .4em 0 2.5rem}.np .run1 span::after{content:"";display:inline-block;width:2.5rem}
 .np.still .run1{flex:0 1 auto;display:block;overflow:hidden;text-overflow:ellipsis;text-align:center;-webkit-mask:none;mask:none}.np.still i{margin-left:1rem}.np.still .run1 span::after{content:none}
 .chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem}.chips button{border:1.5px solid var(--line);border-radius:2rem;padding:.4rem 1rem}.pr{display:flex;align-items:center;gap:.5rem;padding:.5rem 0;border-bottom:1px solid var(--line)}.pr div{flex:1}.pr b,.pr span{display:block;overflow-wrap:anywhere}.pr .note{margin:0}.pr button{border:1.5px solid var(--line)}.ask2{border:1.5px solid var(--line);border-radius:.75rem;padding:.75rem;margin-top:1rem}
+.stt{table-layout:auto;margin-top:.75rem}.stt :is(th,td){padding:.55rem .25rem;border-bottom:1px solid var(--line);text-align:right;min-width:0;width:auto;font-size:1.0625rem}.stt :is(th,td):first-child{text-align:left;width:40%}.stt thead th{font-size:.875rem;font-weight:500;color:var(--soft)}.stt button{padding:.25rem 0;min-height:2.75rem;text-align:left;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:.875rem}.tiles div{border:1px solid var(--line);border-radius:.75rem;padding:.5rem;text-align:center}.tiles b{display:block;font-size:min(1.75rem,7cqw);line-height:1.15}.tiles span{font-size:.875rem;color:var(--soft)}
+.plot{display:block;width:100%;height:auto;margin-top:.25rem}.plot text{font:500 11px var(--hand);fill:var(--soft)}.plot .gl{stroke:var(--line);stroke-width:1}.plot .ln{fill:none;stroke:var(--mark);stroke-width:2;stroke-linejoin:round}.plot .pt{fill:var(--mark);stroke:var(--bg);stroke-width:2}.plot .pt.sel{stroke:var(--ink)}.plot .hit{fill:#0000;cursor:pointer}.plot .end{fill:var(--ink);font-weight:700}
+.sw{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.5rem}.sw :is(button,input){width:3rem;height:3rem;min-height:0;padding:0;border-radius:50%;border:2px solid var(--line);cursor:pointer}.sw [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}.sw input{-webkit-appearance:none;appearance:none;overflow:hidden;background:conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red)}.sw input::-webkit-color-swatch-wrapper{padding:.7rem}.sw input::-webkit-color-swatch{border:2px solid #fff;border-radius:50%}
 .vol{width:100%;padding:0;accent-color:var(--mark)}.lk+.row{margin-top:1.25rem}
 @media(orientation:landscape) and (min-width:640px){.cards.suits{grid-template-columns:repeat(5,1fr);max-width:38.75rem}.cards.suits small{font-size:min(1.1875rem,2.5cqw)}.keys{grid-template-columns:repeat(6,1fr)}.k{font-size:min(2rem,4cqw)}.ppl{grid-template-columns:repeat(var(--c3),1fr);--nf:clamp(.875rem,calc(43cqw/var(--c3)/5.2),1.3125rem)}.ppl b{font-size:2.25rem}.hero .num{font-size:min(3.75rem,8cqw);white-space:nowrap}.hero{gap:1rem}.felt:has(.keys){display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr;column-gap:2rem}.felt:has(.keys)>*{width:100%}.felt:has(.keys)>:is(.top,.steps,.off){grid-column:1/-1}.felt:has(.keys)>.hero{grid-area:3/1}.felt:has(.keys)>.ppl{grid-area:4/1;align-self:start}.felt:has(.keys)>.ask1{grid-area:3/2;align-self:end}.felt:has(.keys)>.keys{grid-area:4/2;align-self:start;margin-top:1rem}}
 #qr{max-width:15rem;margin:.75rem auto}#qr svg{display:block;width:100%;height:auto;border-radius:.625rem}.phl{list-style:none;margin:1rem 0 0;padding:0}.phl li{display:flex;justify-content:space-between;padding:.375rem 0;border-bottom:1px solid var(--line);font-weight:700}.phl span{font-weight:500;color:var(--soft)}
@@ -122,8 +126,11 @@ body:has(.tricks)::before{background:light-dark(#231a1c,#3a2f32)}
 .felt,.set,.sheet{padding-left:max(1rem,4vw,env(safe-area-inset-left));padding-right:max(1rem,4vw,env(safe-area-inset-right))}
 .set,.sheet{padding-bottom:calc(3rem + env(safe-area-inset-bottom))}
 /* with the ticker on, it is the one that keeps clear of the clock */
-.air body::before{content:none}.air .felt{padding-top:.875rem}.np{box-sizing:content-box;padding-top:env(safe-area-inset-top);padding-left:max(1rem,4vw,env(safe-area-inset-left));padding-right:max(1rem,4vw,env(safe-area-inset-right))}
-.air .felt:last-child,.air .felt.hand{min-height:calc(100dvh - var(--np) - env(safe-area-inset-top))}
+/* iPads report a shorter status bar than they draw, so on the Home Screen the ticker starts a little lower than asked */
+:root{--clock:env(safe-area-inset-top)}@media(min-height:500px){:root.home{--clock:max(36px,env(safe-area-inset-top) + 10px)}}
+.air body::before{content:none}.air .felt{padding-top:.875rem}.np{box-sizing:content-box;padding-top:var(--clock);padding-left:max(1rem,4vw,env(safe-area-inset-left));padding-right:max(1rem,4vw,env(safe-area-inset-right))}
+.air .felt.hand{padding-bottom:1rem}.air .show{min-height:max(6rem,24dvh)}
+.air .felt:last-child,.air .felt.hand{min-height:calc(100dvh - var(--np) - var(--clock))}
 button{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 
 .pick{display:grid;gap:.625rem;margin-top:1.125rem;max-width:26.25rem}.pick button{background:#fff;color:#1b1315;font-size:1.625rem;min-height:3.875rem;box-shadow:0 3px 0 #0005}
@@ -186,11 +193,11 @@ document.addEventListener('change',e=>{
  if(e.target.id==='snd'){look.on=e.target.checked;keepLook();const y=dlg.scrollTop,d=document.createElement('div');d.innerHTML=viewLook();const end=dlg.querySelector('.go');while(dlg.firstChild!==end)dlg.firstChild.remove();end.before(...d.childNodes);dlg.scrollTop=y;$('#snd').focus();play()}
 });
 const SIZE={m:['Medium',1],l:['Large',1.15],x:['Extra large',1.3],h:['Huge',1.45]};
-let look={f:'clear',z:'l',on:true,s:'click',v:60};
-try{const x=JSON.parse(localStorage.getItem('ohshit-look'));if(x&&x.f in FONT&&x.z in SIZE)look={...look,f:x.f,z:x.z,on:x.on!==false,s:x.s in SOUND?x.s:'click',v:x.v>=0&&x.v<=100?+x.v:60}}catch{}
+let look={f:'clear',z:'l',on:true,s:'click',v:60,c:'#ffe3e7'};
+try{const x=JSON.parse(localStorage.getItem('ohshit-look'));if(x&&x.f in FONT&&x.z in SIZE)look={...look,f:x.f,z:x.z,on:x.on!==false,s:x.s in SOUND?x.s:'click',v:x.v>=0&&x.v<=100?+x.v:60,c:/^#[0-9a-f]{6}$/i.test(x.c)?x.c:'#ffe3e7'}}catch{}
 function dress(){ // a tablet sits further away than a phone, so everything there is a quarter bigger again
  const z=SIZE[look.z][1]*(Math.min(innerWidth,innerHeight)>=600?1.25:1),h=document.documentElement;
- h.style.setProperty('--hand',FONT[look.f][1]);h.style.fontSize=16*z+'px';h.dataset.font=look.f;
+ h.style.setProperty('--hand',FONT[look.f][1]);h.style.fontSize=16*z+'px';h.dataset.font=look.f;h.style.setProperty('--tick',look.c);
 }
 const viewLook=()=>`<h2>Text and sound</h2><p class="note">Font</p><div class="lk">${Object.entries(FONT).map(([k,x])=>`<button data-look="f" data-to="${k}" aria-pressed="${look.f===k}" style="font-family:${x[1].replace(/"/g,'')}">${x[0]}</button>`).join('')}</div><p class="note">Size</p><div class="lk">${Object.entries(SIZE).map(([k,x])=>`<button data-look="z" data-to="${k}" aria-pressed="${look.z===k}">${x[0]}</button>`).join('')}</div>
 <div class="row"><label for="snd">Tap sounds</label><input type="checkbox" id="snd" ${look.on?'checked':''}></div>${look.on?`<div class="lk">${Object.entries(SOUND).map(([k,x])=>`<button data-look="s" data-to="${k}" aria-pressed="${look.s===k}">${x[0]}</button>`).join('')}</div><div class="f"><label for="vol">Volume</label><input type="range" class="vol" id="vol" min="0" max="100" step="5" value="${look.v}"></div>`:''}`;

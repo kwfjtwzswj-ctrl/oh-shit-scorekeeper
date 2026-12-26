@@ -102,10 +102,14 @@ h3{font-size:1.3125rem;line-height:1.1;margin:1.25rem 0 0}.gm{display:flex;flex-
 .hand .main{margin:min(1.25rem,2dvh) auto 0}@keyframes echo{from{transform:scale(.9);opacity:.55}to{transform:scale(3.4);opacity:0}}@keyframes rays{to{transform:rotate(1turn)}}
 /* the ticker: one line across the top of every screen, always on the move. It sits outside #app, so changing screen doesn't restart it */
 :root{--np:0rem}:root.air{--np:2.1rem}
-.np{position:sticky;top:0;z-index:8;display:flex;align-items:center;justify-content:center;gap:.6rem;height:var(--np);padding-inline:max(1rem,4vw);background:#1b1315;color:#ffe3e7;font-size:min(1.125rem,4.4cqw);line-height:1.6rem;text-decoration:none}
+.np{position:sticky;top:0;z-index:8;display:flex;align-items:center;justify-content:center;gap:.6rem;height:var(--np);padding-inline:max(1rem,4vw);background:#1b1315;color:var(--tick,#ffe3e7);font-size:min(1.125rem,4.4cqw);line-height:1.6rem;text-decoration:none}
 .np b{flex:none;font-size:.8em;opacity:.8}.np .run1{flex:1;display:flex;overflow:hidden;white-space:nowrap;-webkit-mask:linear-gradient(90deg,#0000,#000 1.5rem calc(100% - 1.5rem),#0000);mask:linear-gradient(90deg,#0000,#000 1.5rem calc(100% - 1.5rem),#0000)}.np .run1 span{flex:none}.np i{font-style:normal;opacity:.75;margin:0 .4em 0 2.5rem}.np .run1 span::after{content:"";display:inline-block;width:2.5rem}
 .np.still .run1{flex:0 1 auto;display:block;overflow:hidden;text-overflow:ellipsis;text-align:center;-webkit-mask:none;mask:none}.np.still i{margin-left:1rem}.np.still .run1 span::after{content:none}
 .chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem}.chips button{border:1.5px solid var(--line);border-radius:2rem;padding:.4rem 1rem}.pr{display:flex;align-items:center;gap:.5rem;padding:.5rem 0;border-bottom:1px solid var(--line)}.pr div{flex:1}.pr b,.pr span{display:block;overflow-wrap:anywhere}.pr .note{margin:0}.pr button{border:1.5px solid var(--line)}.ask2{border:1.5px solid var(--line);border-radius:.75rem;padding:.75rem;margin-top:1rem}
+.stt{table-layout:auto;margin-top:.75rem}.stt :is(th,td){padding:.55rem .25rem;border-bottom:1px solid var(--line);text-align:right;min-width:0;width:auto;font-size:1.0625rem}.stt :is(th,td):first-child{text-align:left;width:40%}.stt thead th{font-size:.875rem;font-weight:500;color:var(--soft)}.stt button{padding:.25rem 0;min-height:2.75rem;text-align:left;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:.875rem}.tiles div{border:1px solid var(--line);border-radius:.75rem;padding:.5rem;text-align:center}.tiles b{display:block;font-size:min(1.75rem,7cqw);line-height:1.15}.tiles span{font-size:.875rem;color:var(--soft)}
+.plot{display:block;width:100%;height:auto;margin-top:.25rem}.plot text{font:500 11px var(--hand);fill:var(--soft)}.plot .gl{stroke:var(--line);stroke-width:1}.plot .ln{fill:none;stroke:var(--mark);stroke-width:2;stroke-linejoin:round}.plot .pt{fill:var(--mark);stroke:var(--bg);stroke-width:2}.plot .pt.sel{stroke:var(--ink)}.plot .hit{fill:#0000;cursor:pointer}.plot .end{fill:var(--ink);font-weight:700}
+.sw{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.5rem}.sw :is(button,input){width:3rem;height:3rem;min-height:0;padding:0;border-radius:50%;border:2px solid var(--line);cursor:pointer}.sw [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}.sw input{-webkit-appearance:none;appearance:none;overflow:hidden;background:conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red)}.sw input::-webkit-color-swatch-wrapper{padding:.7rem}.sw input::-webkit-color-swatch{border:2px solid #fff;border-radius:50%}
 .vol{width:100%;padding:0;accent-color:var(--mark)}.lk+.row{margin-top:1.25rem}
 @media(orientation:landscape) and (min-width:640px){.cards.suits{grid-template-columns:repeat(5,1fr);max-width:38.75rem}.cards.suits small{font-size:min(1.1875rem,2.5cqw)}.keys{grid-template-columns:repeat(6,1fr)}.k{font-size:min(2rem,4cqw)}.ppl{grid-template-columns:repeat(var(--c3),1fr);--nf:clamp(.875rem,calc(43cqw/var(--c3)/5.2),1.3125rem)}.ppl b{font-size:2.25rem}.hero .num{font-size:min(3.75rem,8cqw);white-space:nowrap}.hero{gap:1rem}.felt:has(.keys){display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr;column-gap:2rem}.felt:has(.keys)>*{width:100%}.felt:has(.keys)>:is(.top,.steps,.off){grid-column:1/-1}.felt:has(.keys)>.hero{grid-area:3/1}.felt:has(.keys)>.ppl{grid-area:4/1;align-self:start}.felt:has(.keys)>.ask1{grid-area:3/2;align-self:end}.felt:has(.keys)>.keys{grid-area:4/2;align-self:start;margin-top:1rem}}
 #qr{max-width:15rem;margin:.75rem auto}#qr svg{display:block;width:100%;height:auto;border-radius:.625rem}.phl{list-style:none;margin:1rem 0 0;padding:0}.phl li{display:flex;justify-content:space-between;padding:.375rem 0;border-bottom:1px solid var(--line);font-weight:700}.phl span{font-weight:500;color:var(--soft)}
@@ -127,8 +131,11 @@ body:has(.tricks)::before{background:light-dark(#231a1c,#3a2f32)}
 .felt,.set,.sheet{padding-left:max(1rem,4vw,env(safe-area-inset-left));padding-right:max(1rem,4vw,env(safe-area-inset-right))}
 .set,.sheet{padding-bottom:calc(3rem + env(safe-area-inset-bottom))}
 /* with the ticker on, it is the one that keeps clear of the clock */
-.air body::before{content:none}.air .felt{padding-top:.875rem}.np{box-sizing:content-box;padding-top:env(safe-area-inset-top);padding-left:max(1rem,4vw,env(safe-area-inset-left));padding-right:max(1rem,4vw,env(safe-area-inset-right))}
-.air .felt:last-child,.air .felt.hand{min-height:calc(100dvh - var(--np) - env(safe-area-inset-top))}
+/* iPads report a shorter status bar than they draw, so on the Home Screen the ticker starts a little lower than asked */
+:root{--clock:env(safe-area-inset-top)}@media(min-height:500px){:root.home{--clock:max(36px,env(safe-area-inset-top) + 10px)}}
+.air body::before{content:none}.air .felt{padding-top:.875rem}.np{box-sizing:content-box;padding-top:var(--clock);padding-left:max(1rem,4vw,env(safe-area-inset-left));padding-right:max(1rem,4vw,env(safe-area-inset-right))}
+.air .felt.hand{padding-bottom:1rem}.air .show{min-height:max(6rem,24dvh)}
+.air .felt:last-child,.air .felt.hand{min-height:calc(100dvh - var(--np) - var(--clock))}
 button{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 </style></head><body>
 <div id="bar"></div><a class="np" id="np" target="_blank" rel="noopener" hidden></a><main id="app"></main><dialog id="dlg" aria-label="Game options"></dialog>
@@ -243,7 +250,7 @@ const animate=()=>{if(!matchMedia('(prefers-reduced-motion:reduce)').matches)app
 
 function viewSetup(){
  const s=S.setup;
- if(!s.n)return `<section class="felt" ${saved().length||APP?'':'style="min-height:100dvh"'}><div class="top"><b>Oh Shit scorekeeper</b><button data-a="look">Settings</button></div><h1 tabindex="-1">How many players?</h1><div class="cards">${[2,3,4,5,6,7,8,9,10].map(n=>card('n',n)).join('')}</div></section>${saved().length||APP?`<section class="set">${players().size?'<button class="line" style="margin-top:0;margin-bottom:1.5rem" data-a="players">Players</button>':''}<h2>Your games</h2><div id="gl">${viewGames()}</div></section>`:''}`;
+ if(!s.n)return `<section class="felt" ${saved().length||APP?'':'style="min-height:100dvh"'}><div class="top"><b>Oh Shit scorekeeper</b><button data-a="look">Settings</button></div><h1 tabindex="-1">How many players?</h1><div class="cards">${[2,3,4,5,6,7,8,9,10].map(n=>card('n',n)).join('')}</div></section>${saved().length||APP?`<section class="set">${players().size?'<div class="lk" style="margin-top:0;margin-bottom:1.5rem"><button data-a="stats">Stats</button><button data-a="players">Players</button></div>':''}<h2>Your games</h2><div id="gl">${viewGames()}</div></section>`:''}`;
  const idx=Array.from({length:s.n},(_,i)=>i);
  return `<section class="felt"><div class="top"><b>Oh Shit scorekeeper</b><button data-a="n0">Back</button></div><h1 tabindex="-1">Who’s playing?</h1><p class="sub">Go clockwise around the table.</p></section>
  <section class="set"><div id="chips">${chips()}</div>${idx.map(i=>`<div class="row"><input type="text" id="name${i}" data-name="${i}" maxlength="16" autocomplete="off" aria-label="Player ${i+1} name" placeholder="Player ${i+1}" value="${esc(s.names[i]||'')}"></div>`).join('')}
@@ -313,7 +320,7 @@ function viewEdit(){
 }
 function viewMenu(){
  const g=S.game;
- return `<h2>Game</h2>${APP?'<button class="go" style="margin-top:.75rem" data-a="phones">Players’ phones</button>':''}<p class="note">Rename players</p>${g.names.map((x,i)=>`<div class="row"><input type="text" id="re${i}" data-re="${i}" maxlength="16" autocomplete="off" aria-label="Player ${i+1} name" value="${esc(x)}"></div>`).join('')}<div class="f"><label for="mode">Trumps</label><select id="mode" data-mode="1">${opts(TRUMP,g.trump||'off')}</select></div>${orderBox('ordg',g)}${cur().suit&&g.stage!=='over'?`<div class="f"><label for="fixs">Trumps this round</label><select id="fixs" data-fix="1">${opts(SUIT,cur().suit)}</select></div>`:''}<button class="line" style="margin-top:1.5rem" data-a="look">Text and sound</button>${APP?'<button class="line" data-a="spotify">Spotify ticker</button>':''}<button class="go" style="margin-top:.6rem" data-a="close">Done</button>${g.stage!=='over'&&g.rounds.some(full)?'<button class="line" data-a="over">Finish early and see the result</button>':''}<button class="line" data-a="games">Your games</button><button class="line" data-a="players">Players</button><button class="line" data-a="new">Start a new game</button><p class="note">This game is kept under Your games.</p>`;
+ return `<h2>Game</h2>${APP?'<button class="go" style="margin-top:.75rem" data-a="phones">Players’ phones</button>':''}<p class="note">Rename players</p>${g.names.map((x,i)=>`<div class="row"><input type="text" id="re${i}" data-re="${i}" maxlength="16" autocomplete="off" aria-label="Player ${i+1} name" value="${esc(x)}"></div>`).join('')}<div class="f"><label for="mode">Trumps</label><select id="mode" data-mode="1">${opts(TRUMP,g.trump||'off')}</select></div>${orderBox('ordg',g)}${cur().suit&&g.stage!=='over'?`<div class="f"><label for="fixs">Trumps this round</label><select id="fixs" data-fix="1">${opts(SUIT,cur().suit)}</select></div>`:''}<button class="line" style="margin-top:1.5rem" data-a="look">Text and sound</button>${APP?'<button class="line" data-a="spotify">Spotify ticker</button>':''}<button class="go" style="margin-top:.6rem" data-a="close">Done</button>${g.stage!=='over'&&g.rounds.some(full)?'<button class="line" data-a="over">Finish early and see the result</button>':''}<button class="line" data-a="games">Your games</button><button class="line" <button class="line" data-a="games">Your games</button><button class="line" data-a="players">Players</button><button class="line" data-a="stats">Stats</button> class="line" data-a="new">Start a new game</button><p class="note">This game is kept under Your games.</p>`;
 }
 function openDlg(h){dlg.innerHTML=h;if(!dlg.open)dlg.showModal()}
 // <shared look>
@@ -340,11 +347,11 @@ document.addEventListener('change',e=>{
  if(e.target.id==='snd'){look.on=e.target.checked;keepLook();const y=dlg.scrollTop,d=document.createElement('div');d.innerHTML=viewLook();const end=dlg.querySelector('.go');while(dlg.firstChild!==end)dlg.firstChild.remove();end.before(...d.childNodes);dlg.scrollTop=y;$('#snd').focus();play()}
 });
 const SIZE={m:['Medium',1],l:['Large',1.15],x:['Extra large',1.3],h:['Huge',1.45]};
-let look={f:'clear',z:'l',on:true,s:'click',v:60};
-try{const x=JSON.parse(localStorage.getItem('ohshit-look'));if(x&&x.f in FONT&&x.z in SIZE)look={...look,f:x.f,z:x.z,on:x.on!==false,s:x.s in SOUND?x.s:'click',v:x.v>=0&&x.v<=100?+x.v:60}}catch{}
+let look={f:'clear',z:'l',on:true,s:'click',v:60,c:'#ffe3e7'};
+try{const x=JSON.parse(localStorage.getItem('ohshit-look'));if(x&&x.f in FONT&&x.z in SIZE)look={...look,f:x.f,z:x.z,on:x.on!==false,s:x.s in SOUND?x.s:'click',v:x.v>=0&&x.v<=100?+x.v:60,c:/^#[0-9a-f]{6}$/i.test(x.c)?x.c:'#ffe3e7'}}catch{}
 function dress(){ // a tablet sits further away than a phone, so everything there is a quarter bigger again
  const z=SIZE[look.z][1]*(Math.min(innerWidth,innerHeight)>=600?1.25:1),h=document.documentElement;
- h.style.setProperty('--hand',FONT[look.f][1]);h.style.fontSize=16*z+'px';h.dataset.font=look.f;
+ h.style.setProperty('--hand',FONT[look.f][1]);h.style.fontSize=16*z+'px';h.dataset.font=look.f;h.style.setProperty('--tick',look.c);
 }
 const viewLook=()=>`<h2>Text and sound</h2><p class="note">Font</p><div class="lk">${Object.entries(FONT).map(([k,x])=>`<button data-look="f" data-to="${k}" aria-pressed="${look.f===k}" style="font-family:${x[1].replace(/"/g,'')}">${x[0]}</button>`).join('')}</div><p class="note">Size</p><div class="lk">${Object.entries(SIZE).map(([k,x])=>`<button data-look="z" data-to="${k}" aria-pressed="${look.z===k}">${x[0]}</button>`).join('')}</div>
 <div class="row"><label for="snd">Tap sounds</label><input type="checkbox" id="snd" ${look.on?'checked':''}></div>${look.on?`<div class="lk">${Object.entries(SOUND).map(([k,x])=>`<button data-look="s" data-to="${k}" aria-pressed="${look.s===k}">${x[0]}</button>`).join('')}</div><div class="f"><label for="vol">Volume</label><input type="range" class="vol" id="vol" min="0" max="100" step="5" value="${look.v}"></div>`:''}`;
@@ -435,6 +442,42 @@ function viewPlayers(){
 }
 function chips(){const s=S.setup,on=new Set(Array.from({length:s.n},(_,i)=>pkey(s.names[i]))),l=[...players()].filter(([k])=>!on.has(k)).sort((a,b)=>b[1].n-a[1].n);
  return `${l.length&&on.has('')?`<p class="note">Tap a player to fill the next empty seat.</p>`:''}<div class="chips">${on.has('')?l.map(([,p])=>`<button data-a="seat" data-x="${esc(p.name)}">${esc(p.name)}</button>`).join(''):''}${[...on].some(Boolean)?'<button data-a="unseat">Empty the seats</button>':''}</div>`}
+/* ---------- stats: worked out from the kept games each time, so fixing a round or a name fixes these too ---------- */
+const nth=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th'),pct=(a,b)=>b?Math.round(a/b*100)+'%':'–';
+function record(){ // key -> {name, games:[{at,exact,rounds,high,low,score,place,of,over}]}, oldest game first
+ const m=new Map([...players()].map(([k,p])=>[k,{name:p.name,games:[]}]));
+ for(const g of allGames().sort((a,b)=>a.last-b.last))as(g,()=>{
+  const t=g.names.map((_,i)=>total(i)),R=g.rounds.filter(full);if(!R.length)return;
+  g.names.forEach((x,i)=>m.get(pkey(x))?.games.push({at:g.last,rounds:R.length,exact:R.filter(r=>r.bid[i]===r.took[i]).length,high:R.filter(r=>r.bid[i]>r.took[i]).length,low:R.filter(r=>r.bid[i]<r.took[i]).length,score:t[i],place:t.filter(y=>y>t[i]).length+1,of:g.n,over:g.stage==='over'}));
+ });
+ for(const[k,p]of m)if(!p.games.length)m.delete(k);else{
+  const add=f=>p.games.reduce((a,g)=>a+f(g),0),done=p.games.filter(g=>g.over);
+  Object.assign(p,{done:done.length,wins:done.filter(g=>g.place===1).length,rounds:add(g=>g.rounds),exact:add(g=>g.exact),high:add(g=>g.high),low:add(g=>g.low),best:done.length?Math.max(...done.map(g=>g.score)):null});
+ }
+ return m;
+}
+function viewStats(){
+ const l=[...record()].sort(([,a],[,b])=>b.wins-a.wins||b.exact/b.rounds-a.exact/a.rounds);
+ openDlg(`<h2>Stats</h2>${l.length?`<table class="stt"><thead><tr><th scope="col">Player</th><th scope="col">Games</th><th scope="col">Wins</th><th scope="col">Exact calls</th></tr></thead><tbody>${l.map(([k,p])=>`<tr><td><button data-a="stat" data-x="${esc(k)}">${esc(p.name)}</button></td><td>${p.done}</td><td>${p.wins}</td><td>${pct(p.exact,p.rounds)}</td></tr>`).join('')}</tbody></table><p class="note">Games and wins count finished games. Exact calls count every scored round. Tap a name for more.</p>`:'<p class="note">Nothing yet. Stats start once a named player has a scored round.</p>'}<button class="go" data-a="close">Done</button>`);
+}
+const gline=g=>`${when(g.at)}: ${g.exact} of ${g.rounds} exact, ${g.score} points, ${g.over?nth(g.place)+' of '+g.of:'not finished'}`;
+function plot(G){ // share of calls that were exact, one point a game
+ const W=320,T=14,B=112,L=34,E=W-34,x=i=>G.length>1?L+(E-L)*i/(G.length-1):W/2,y=g=>B-(B-T)*g.exact/g.rounds,n=G.length-1;
+ return `<svg class="plot" viewBox="0 0 ${W} 132" role="img" aria-label="Exact calls in each game, from ${pct(G[0].exact,G[0].rounds)} to ${pct(G[n].exact,G[n].rounds)}">${[0,50,100].map(v=>{const h=B-(B-T)*v/100;return`<path class="gl" d="M${L} ${h}H${E}"/><text x="${L-5}" y="${h+4}" text-anchor="end">${v}%</text>`}).join('')}
+ <path class="ln" d="M${G.map((g,i)=>x(i).toFixed(1)+' '+y(g).toFixed(1)).join('L')}"/>${G.length<=30?G.map((g,i)=>`<circle class="pt" cx="${x(i).toFixed(1)}" cy="${y(g).toFixed(1)}" r="4.5"/>`).join(''):''}<text class="end" x="${E+6}" y="${y(G[n])+4}">${pct(G[n].exact,G[n].rounds)}</text>
+ ${G.map((g,i)=>`<rect class="hit" data-pt="${i}" x="${(x(i)-(E-L)/n/2).toFixed(1)}" y="0" width="${((E-L)/n).toFixed(1)}" height="132"/>`).join('')}<text x="${L}" y="128">${day(G[0].at)}</text><text x="${E}" y="128" text-anchor="end">${day(G[n].at)}</text></svg>`;
+}
+const day=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'});
+let statOf=null;
+function viewStat(k){
+ const p=record().get(k);if(!p)return viewStats();statOf=p;const miss=p.high+p.low,G=p.games;
+ openDlg(`<h2>${esc(p.name)}</h2><div class="tiles"><div><b>${p.wins}</b><span>${p.wins===1?'win':'wins'} from ${p.done}</span></div><div><b>${pct(p.exact,p.rounds)}</b><span>exact calls</span></div><div><b>${p.best??'–'}</b><span>best score</span></div></div>
+ ${miss?`<p class="note">When ${esc(p.name)} misses: called too many ${pct(p.high,miss)} of the time, too few ${pct(p.low,miss)}.</p>`:''}
+ <h3>Exact calls, game by game</h3>${G.length>1?plot(G)+`<p class="note" id="ptn" role="status">Tap the chart to see a game.</p>`:'<p class="note">The chart starts after a second game.</p>'}
+ <h3>Latest games</h3>${G.slice(-10).reverse().map(g=>`<p class="note">${esc(gline(g))}</p>`).join('')}<button class="go" data-a="stats">All players</button><button class="line" data-a="close">Done</button>`);dlg.scrollTop=0;
+}
+function pickPoint(e){const h=e.target.closest?.('[data-pt]');if(!h||!statOf)return;const i=+h.dataset.pt;$('#ptn').textContent=gline(statOf.games[i]);dlg.querySelectorAll('.pt').forEach((c,j)=>c.classList.toggle('sel',j===i))}
+dlg.addEventListener('click',pickPoint);dlg.addEventListener('pointerover',pickPoint);
 /* ---------- backup file: how games move between phones, or from the claude.ai page ---------- */
 let bkNote='';
 const okGame=g=>{
@@ -566,8 +609,11 @@ function showTrack(){
  for(let n=Math.ceil(o.clientWidth/w);n>0;n--){const c=a.cloneNode(true);c.setAttribute('aria-hidden','true');o.append(c)}
  for(const x of o.children)loop(x,[{transform:'none'},{transform:`translateX(-${w}px)`}],{duration:w*20});
 }
+const INKS={'#ffe3e7':'Blush','#ffffff':'White','#ffd24a':'Gold','#1ed760':'Green','#6cc8ff':'Sky','#ff8fc0':'Pink'};
+const inks=()=>`<div class="f"><label>Text colour</label><div class="sw">${Object.entries(INKS).map(([c,n])=>`<button data-a="ink" data-x="${c}" aria-label="${n}" aria-pressed="${look.c===c}" style="background:${c}"></button>`).join('')}<input type="color" id="ink" aria-label="Pick any colour" value="${look.c}" aria-pressed="${!(look.c in INKS)}"></div></div>`;
+function setInk(c){look.c=c;keepLook();dress();dlg.querySelectorAll('.sw [data-x]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.x===c));$('#ink').setAttribute('aria-pressed',!(c in INKS));if($('#ink').value!==c)$('#ink').value=c}
 function viewSpotify(){
- openDlg(`<h2>Spotify ticker</h2>${spNote?`<p class="note" role="status"><b>${spNote}</b></p>`:''}${sp?.refresh?`<p class="note">Signed in. While music is playing, the current song and the next one run along the top of the screen.</p>${canQueue()?'':'<p class="note"><b>To show the next song too, Spotify needs you to sign in once more.</b></p><button class="go" data-a="spmore">Sign in again</button>'}<button class="go" data-a="close">Done</button><button class="line" data-a="spoff">Sign out</button>`
+ openDlg(`<h2>Spotify ticker</h2>${spNote?`<p class="note" role="status"><b>${spNote}</b></p>`:''}${sp?.refresh?`<p class="note">Signed in. While music is playing, the current song and the next one run along the top of the screen.</p>${inks()}${canQueue()?'':'<p class="note"><b>To show the next song too, Spotify needs you to sign in once more.</b></p><button class="go" data-a="spmore">Sign in again</button>'}<button class="go" data-a="close">Done</button><button class="line" data-a="spoff">Sign out</button>`
  :`<p class="note">In your Spotify developer dashboard, create an app with this Redirect URI, then paste its Client ID here. You only do this once.</p><p class="note" style="overflow-wrap:anywhere;-webkit-user-select:text;user-select:text">${esc(HOME)}</p><div class="f"><label for="spid">Client ID</label><input type="text" id="spid" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(sp?.id||'')}"></div><button class="go" data-a="spin">Sign in to Spotify</button><button class="line" data-a="close">Not now</button>`}`);
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')spPoll()});
@@ -694,6 +740,7 @@ const act={
  spotify(){viewSpotify();return 1},
  spin(){const id=$('#spid').value.trim();if(/^[0-9a-f]{32}$/i.test(id))spSignIn(id);else{spNote='A Client ID is 32 letters and numbers. Please check it.';const v=sp;sp={id:id.slice(0,64)};viewSpotify();sp=v}return 1},
  spmore(){spSignIn(sp.id);return 1},
+ ink(_,b){setInk(b.dataset.x);return 1},
  spoff(){sp={id:sp.id};track=null;upNext='';spNote='';keepSp();showTrack();viewSpotify();return 1},
  seat(_,b){const s=S.setup,i=Array.from({length:s.n},(_,i)=>i).find(i=>!pkey(s.names[i]));if(i!==undefined)s.names[i]=b.dataset.x},
  unseat(){S.setup.names=[]},
@@ -708,6 +755,8 @@ const act={
   renamePlayer(from,to);viewPlayers();return 1},
  plsame(_,b){renamePlayer(pkey(b.dataset.x),b.dataset.y);plNote=`All of ${b.dataset.x}’s games are now under ${b.dataset.y}.`;viewPlayers();return 1},
  plapart(_,b){apart.push([pkey(b.dataset.x),pkey(b.dataset.y)].sort().join('|'));try{localStorage.setItem(KEY+'-apart',JSON.stringify(apart))}catch{}viewPlayers();return 1},
+ stats(){viewStats();return 1},
+ stat(_,b){viewStat(b.dataset.x);return 1},
  phones(){viewPhones();return 1},
  look(){openDlg(viewLook()+'<button class="go" data-a="close">Done</button>');return 1},
  unlink(){phonesOff();dlg.close()},
@@ -740,6 +789,7 @@ function tap(b){
  if(!stay)render(true);
 }
 document.addEventListener('input',e=>{
+ if(e.target.id==='ink')return setInk(e.target.value);
  const d=e.target.dataset;
  if(d.name!==undefined){S.setup.names[d.name]=e.target.value;$('#dealer').options[d.name].textContent=nm(+d.name,null);$('#chips').innerHTML=chips()}
  else if(d.re!==undefined)S.game.names[d.re]=e.target.value;
@@ -754,6 +804,7 @@ function boot(d){
  try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S=old(l);lib=JSON.parse(localStorage.getItem(KEY+'-games')||'{}');localStorage.setItem(KEY+'-t','1');localOK=true}catch{}
  if(d&&d.S&&d.S.at>=S.at)S=old(d.S);
  if(APP)try{sp=JSON.parse(localStorage.getItem(SPKEY))}catch{}
+ if(navigator.standalone||matchMedia('(display-mode:standalone)').matches)document.documentElement.classList.add('home');
  bootAt=S.at;render();if(APP){spBack();spPoll();const again=()=>{$('#np').dataset.t='';showTrack()};addEventListener('resize',again);addEventListener('relook',again);matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change',again);document.fonts?.ready.then(again)}
  if(S.edit&&S.game)openDlg(viewEdit());
  if(window.claude?.use)connect();

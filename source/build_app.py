@@ -42,8 +42,11 @@ body:has(.tricks)::before{background:light-dark(#231a1c,#3a2f32)}
 .felt,.set,.sheet{padding-left:max(1rem,4vw,env(safe-area-inset-left));padding-right:max(1rem,4vw,env(safe-area-inset-right))}
 .set,.sheet{padding-bottom:calc(3rem + env(safe-area-inset-bottom))}
 /* with the ticker on, it is the one that keeps clear of the clock */
-.air body::before{content:none}.air .felt{padding-top:.875rem}.np{box-sizing:content-box;padding-top:env(safe-area-inset-top);padding-left:max(1rem,4vw,env(safe-area-inset-left));padding-right:max(1rem,4vw,env(safe-area-inset-right))}
-.air .felt:last-child,.air .felt.hand{min-height:calc(100dvh - var(--np) - env(safe-area-inset-top))}
+/* iPads report a shorter status bar than they draw, so on the Home Screen the ticker starts a little lower than asked */
+:root{--clock:env(safe-area-inset-top)}@media(min-height:500px){:root.home{--clock:max(36px,env(safe-area-inset-top) + 10px)}}
+.air body::before{content:none}.air .felt{padding-top:.875rem}.np{box-sizing:content-box;padding-top:var(--clock);padding-left:max(1rem,4vw,env(safe-area-inset-left));padding-right:max(1rem,4vw,env(safe-area-inset-right))}
+.air .felt.hand{padding-bottom:1rem}.air .show{min-height:max(6rem,24dvh)}
+.air .felt:last-child,.air .felt.hand{min-height:calc(100dvh - var(--np) - var(--clock))}
 button{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 </style>""")
 swap("</body>", """<script>
