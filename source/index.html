@@ -62,7 +62,7 @@ svg{fill:currentColor;display:inline-block;overflow:visible}.card.w svg{width:3.
 .felt li .num{font-size:1.75rem;min-width:2.2ch;text-align:right}
 .set{padding:1.625rem max(1rem,4vw) 2.5rem}.set>*{max-width:38.75rem;margin-inline:auto}
 .row{display:flex;align-items:center;gap:.75rem;margin-top:.625rem}.row label:first-child,.row>span{flex:1}
-input[type=text],select{width:100%;border:1.5px solid var(--line);border-radius:.5rem;background:var(--bg);padding:.5rem .75rem;font-size:1.0625rem}
+input:is([type=text],[type=email],[type=password]),select{width:100%;border:1.5px solid var(--line);border-radius:.5rem;background:var(--bg);padding:.5rem .75rem;font-size:1.0625rem}
 .f{margin-top:1.125rem}.f>label{display:block;font-weight:700;margin-bottom:.375rem}
 input[type=checkbox]{width:1.625rem;height:1.625rem;min-height:0;accent-color:var(--mark)}
 .step{display:flex;align-items:center;flex:none}.step button{width:2.75rem;padding:0;font-size:1.5rem;border:1.5px solid var(--line)}.step output{width:2.5rem;text-align:center;font:700 1.625rem/1 var(--hand)}
@@ -368,7 +368,7 @@ const APP='app' in document.documentElement.dataset; // true only in the install
 let lib={},books=null,libReady=false,libBusy=false;const unsent=new Set();
 const begun=g=>!!g&&g.rounds.some(r=>r.bid.some(x=>x!==null));
 const as=(g,f)=>{const k=S.game;S.game=g;try{return f()}finally{S.game=k}};
-function put(id,v){lib[id]={at:Date.now(),...v};unsent.add(id);storeLib();pushLib()}
+function put(id,v){lib[id]={at:Date.now(),...v};unsent.add(id);storeLib();pushLib();if(APP)bkSoon()}
 const keep=g=>{if(begun(g))put(g.id,{game:JSON.parse(JSON.stringify(g))})};
 function storeLib(){try{localStorage.setItem(KEY+'-games',JSON.stringify(lib))}catch{}}
 async function pushLib(){
@@ -390,7 +390,7 @@ const gist=g=>as(g,()=>{
 const when=t=>new Date(t).toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
 function viewGames(){
  const all=saved(),part=(h,a)=>a.length?`<h3>${h}</h3>${a.map(g=>{const n=esc(g.names.map((_,i)=>nm(i,g)).join(', '));return `<div class="gm"><div><b>${n}</b><span>${esc(gist(g))}</span><span class="note">${esc(when(g.last))}</span></div><button class="open" data-a="open" data-id="${esc(g.id)}" aria-label="${g.stage==='over'?'View':'Carry on'}: ${n}">${g.stage==='over'?'View':'Carry on'}</button><button data-a="del" data-id="${esc(g.id)}" aria-label="Delete: ${n}">Delete</button></div>`}).join('')}`:'';
- return (all.length?part('Part-played',all.filter(g=>g.stage!=='over'))+part('Finished',all.filter(g=>g.stage==='over')):`<p class="note">${S.game?'No other games yet. When you start a new game, this one is kept here.':'No games yet. Every game you play is kept here.'}</p>`)+(APP?`<div class="bk"><button data-a="backup">Back up games</button><button data-a="bring">Bring games in</button></div><p class="note" id="bkn" role="status">${bkNote}</p>`:'');
+ return (all.length?part('Part-played',all.filter(g=>g.stage!=='over'))+part('Finished',all.filter(g=>g.stage==='over')):`<p class="note">${S.game?'No other games yet. When you start a new game, this one is kept here.':'No games yet. Every game you play is kept here.'}</p>`)+(APP?`<div class="bk"><button data-a="online">Online backup</button><button data-a="backup">Save a copy</button><button data-a="bring">Bring games in</button></div><p class="note" id="bkn" role="status">${bkNote}</p>`:'');
 }
 /* ---------- players: a person is a name, matched without regard to capitals or spacing, across every game ---------- */
 const pkey=n=>String(n||'').trim().replace(/\s+/g,' ').toLowerCase(),unnamed=k=>!k||/^player \d+$/.test(k);
@@ -493,8 +493,8 @@ function bring(text){
 function pick(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{if(i.files[0])bring(await i.files[0].text())};i.click()}
 
 let localOK,cloud=null,ready=false,busy=false,dirty=false,touched=false,offer=null,bootAt=0;
-const status=()=>{const e=$('#sv');if(e)e.textContent=cloud&&ready?'Saved to your account after every tap. Close it any time and carry on later.':localOK?(APP?'Saved on this phone after every tap.':'Saved on this device as you go.'):'Not being saved here. Keep this page open.'};
-function save(){touched=true;S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));localOK=true}catch{localOK=false}dirty=true;push();tellAll()}
+const status=()=>{const e=$('#sv');if(e)e.textContent=cloud&&ready?'Saved to your account after every tap. Close it any time and carry on later.':localOK?(APP?`Saved on this device after every tap.${bk?.refresh?' '+bkLine():''}`:'Saved on this device as you go.'):'Not being saved here. Keep this page open.'};
+function save(){touched=true;S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));localOK=true}catch{localOK=false}dirty=true;push();tellAll();if(APP)bkSoon()}
 async function push(){
  if(!cloud||!ready||busy||!dirty||offer)return;busy=true;dirty=false;
  try{await cloud.set({at:S.at,json:JSON.stringify(S)})}catch{ready=false;status()}
@@ -522,6 +522,67 @@ async function connect(){
   try{books.onSnapshot(q=>{if(!q.metadata?.fromCache)mergeLib(q.docs)},()=>{books=null})}catch{books=null}
  }catch{cloud=null}
 }
+
+/* ---------- online backup (app build only) ----------
+   Every game is copied to a private Supabase table that only its signed-in owner can read. This device stays the one
+   that matters: it works with no signal and catches up later. The key below is the public one, made to be seen. */
+const SB='https://ykrrwntxqiivuumkjvmu.supabase.co',SBKEY='sb_publishable_hnHK011JcpPdVBG9Z5Mj_Q_Bl3HsbWc',BK=KEY+'-online';
+let bk=null,bkTimer=null,bkBusy=false,bkFresh=null,bkMsg='',heads=null,curSeen='',curAt=0; // heads: id -> at, as last known online
+const keepBk=()=>{try{bk?localStorage.setItem(BK,JSON.stringify(bk)):localStorage.removeItem(BK)}catch{}};
+async function bkToken(grant,body){ // true with a fresh token, false if refused; throws with no signal. The password is never kept
+ const r=await fetch(`${SB}/auth/v1/token?grant_type=${grant}`,{method:'POST',headers:{apikey:SBKEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ if(r.status===429||r.status>=500)throw 0;
+ const t=await r.json().catch(()=>({}));if(!r.ok||!t.access_token)return false;
+ bk={...bk,email:t.user?.email||bk?.email||body.email,access:t.access_token,refresh:t.refresh_token,until:Date.now()+(t.expires_in-60)*1000};keepBk();return true;
+}
+async function bkCall(path,o={},again=true){
+ if(Date.now()>bk.until&&!await(bkFresh??=bkToken('refresh_token',{refresh_token:bk.refresh}).finally(()=>{bkFresh=null}))){bk={email:bk.email,last:bk.last};keepBk();throw'signin'}
+ const r=await fetch(SB+'/rest/v1/games'+path,{...o,headers:{apikey:SBKEY,Authorization:'Bearer '+bk.access,'Content-Type':'application/json',...o.headers}});
+ if(r.status===401&&again){bk.until=0;return bkCall(path,o,false)}
+ if(!r.ok)throw r.status;return r;
+}
+function bkMine(){ // everything on this device as rows: id -> {id,at,deleted,game}
+ const m=new Map(Object.entries(lib).filter(([,v])=>v.game||v.del).map(([id,v])=>[id,{id,at:Math.floor(v.at),deleted:!v.game,game:v.game||null}]));
+ if(begun(S.game)){const j=JSON.stringify(S.game);if(j!==curSeen){curSeen=j;curAt=Math.max(S.at||0,(lib[S.game.id]?.at||0)+1)}m.set(S.game.id,{id:S.game.id,at:Math.floor(curAt),deleted:false,game:S.game})}
+ return m;
+}
+async function bkSync(){
+ clearTimeout(bkTimer);if(!bk?.refresh||bkBusy)return;bkBusy=true;let wait=0;
+ try{
+  if(!heads){ // first time since opening: see what is online and fetch anything newer
+   const h=new Map();for(let n=0;;n+=1000){const p=await(await bkCall(`?select=id,at,deleted&order=id&limit=1000&offset=${n}`)).json();for(const x of p)h.set(x.id,x);if(p.length<1000)break}
+   const mine=bkMine(),need=[...h.values()].filter(x=>/^h-[a-z0-9]+$/.test(x.id)&&x.id!==S.game?.id&&!(mine.get(x.id)?.at>=x.at));
+   for(const x of need.filter(x=>x.deleted))lib[x.id]={at:x.at,del:true};
+   const ids=need.filter(x=>!x.deleted).map(x=>x.id);
+   for(let i=0;i<ids.length;i+=50)for(const x of await(await bkCall(`?select=id,at,game&id=in.(${ids.slice(i,i+50).join(',')})`)).json())if(x.id!==S.game?.id&&okGame(x.game)&&x.game.id===x.id&&!(lib[x.id]?.at>=x.at))lib[x.id]={at:x.at,game:x.game};
+   if(need.length){storeLib();showLib()}
+   heads=new Map([...h].map(([id,x])=>[id,x.at]));
+  }
+  const rows=[...bkMine().values()].filter(x=>!(heads.get(x.id)>=x.at));
+  for(let i=0;i<rows.length;i+=50){const part=rows.slice(i,i+50),body=JSON.stringify(part);await bkCall('?on_conflict=user_id,id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body});for(const x of part)heads.set(x.id,x.at)}
+  bk.last=Date.now();keepBk();bkMsg='';
+  if([...bkMine().values()].some(x=>!(heads.get(x.id)>=x.at)))wait=4000; // something changed while sending
+ }catch(e){
+  if(e==='signin')bkMsg='Please sign in again to carry on backing up.';
+  else{wait=60000;bkMsg=typeof e==='number'&&e<500?`The backup was refused (${e}). Your games are safe on this device.`:'Couldn’t reach the backup. It will keep trying, and your games are safe on this device.'}
+ }
+ bkBusy=false;if(wait)bkSoon(wait);status();if($('#bkl'))$('#bkl').textContent=bkLine();
+}
+const bkSoon=(ms=4000)=>{if(!bk?.refresh)return;clearTimeout(bkTimer);bkTimer=setTimeout(bkSync,ms)};
+const bkLine=()=>bkMsg||(bk?.last?`Last backed up ${when(bk.last)}.`:bk?.refresh?'Backing up now…':'');
+function viewOnline(){
+ openDlg(`<h2>Online backup</h2><p class="note" id="bkl" role="status">${esc(bkLine())}</p>${bk?.refresh?`<p class="note">Signed in as ${esc(bk.email||'')}. Every game backs up by itself while there’s signal.</p><button class="go" data-a="bknow">Back up now</button><button class="line" data-a="close">Done</button><button class="line" data-a="bkoff">Sign out</button>`
+ :`<p class="note">Sign in once and every game is copied to your own private storage. Sign in on another device to see them there too.</p><form id="bkf"><div class="f"><label for="bke">Email</label><input type="email" id="bke" autocomplete="username" autocapitalize="off" value="${esc(bk?.email||'')}"></div><div class="f"><label for="bkp">Password</label><input type="password" id="bkp" autocomplete="current-password"></div><button class="go" data-a="bkin" type="button">Sign in</button></form><button class="line" data-a="close">Not now</button>`}`);
+}
+async function bkSignIn(){
+ const email=$('#bke').value.trim(),password=$('#bkp').value,say=t=>{const e=$('#bkl');if(e)e.textContent=t};
+ if(!email||!password)return say('Please fill in both.');say('Signing in…');
+ try{if(!await bkToken('password',{email,password}))return say('That email and password didn’t match.')}catch{return say('No answer. Check the signal and try again.')}
+ heads=null;bkMsg='';bk.last=null;keepBk();viewOnline();bkSync();
+}
+document.addEventListener('submit',e=>{if(e.target.id==='bkf'){e.preventDefault();bkSignIn()}});
+addEventListener('online',()=>bkSoon(1500));
+document.addEventListener('visibilitychange',()=>{if(!bk?.refresh)return;if(document.visibilityState==='visible'){if(Date.now()-(bk.last||0)>60000)heads=null;bkSoon(1500)}else bkSync()});
 
 /* ---------- Spotify ticker (app build only) ----------
    Uses the owner's own Spotify developer app; its client ID and the sign-in stay on this device. Reads the current song, nothing else. */
@@ -735,6 +796,10 @@ const act={
  plsame(_,b){renamePlayer(pkey(b.dataset.x),b.dataset.y);plNote=`All of ${b.dataset.x}’s games are now under ${b.dataset.y}.`;viewPlayers();return 1},
  plapart(_,b){apart.push([pkey(b.dataset.x),pkey(b.dataset.y)].sort().join('|'));try{localStorage.setItem(KEY+'-apart',JSON.stringify(apart))}catch{}viewPlayers();return 1},
  stats(){viewStats();return 1},
+ online(){viewOnline();return 1},
+ bkin(){bkSignIn();return 1},
+ bknow(){bkMsg='';heads=null;bkSync();return 1},
+ bkoff(){bk=null;heads=null;bkMsg='';keepBk();viewOnline();return 1},
  stat(_,b){viewStat(b.dataset.x);return 1},
  phones(){viewPhones();return 1},
  look(){openDlg(viewLook()+'<button class="go" data-a="close">Done</button>');return 1},
@@ -784,7 +849,7 @@ function boot(d){
  if(d&&d.S&&d.S.at>=S.at)S=old(d.S);
  if(APP)try{sp=JSON.parse(localStorage.getItem(SPKEY))}catch{}
  if(navigator.standalone||matchMedia('(display-mode:standalone)').matches)document.documentElement.classList.add('home');
- bootAt=S.at;render();if(APP){spBack();spPoll();const again=()=>{$('#np').dataset.t='';showTrack()};addEventListener('resize',again);addEventListener('relook',again);matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change',again);document.fonts?.ready.then(again)}
+ bootAt=S.at;render();if(APP){try{bk=JSON.parse(localStorage.getItem(BK))}catch{}bkSoon(1000);spBack();spPoll();const again=()=>{$('#np').dataset.t='';showTrack()};addEventListener('resize',again);addEventListener('relook',again);matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change',again);document.fonts?.ready.then(again)}
  if(S.edit&&S.game)openDlg(viewEdit());
  if(window.claude?.use)connect();
  try{if(APP&&localStorage.getItem(PKEY))phonesOn()}catch{}
