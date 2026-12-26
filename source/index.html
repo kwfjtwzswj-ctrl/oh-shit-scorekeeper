@@ -587,12 +587,12 @@ document.addEventListener('visibilitychange',()=>{if(!bk?.refresh)return;if(docu
 /* ---------- Spotify ticker (app build only) ----------
    Uses the owner's own Spotify developer app; its client ID and the sign-in stay on this device. Reads the current song, nothing else. */
 const SPKEY=KEY+'-spotify',HOME=location.origin+location.pathname.replace(/index[.]html$/,'');
-let track=null,upNext='',upAt=0,spTimer=null,spWait=0,spNote='',spBusy=null;
+let track=null,upNext='',upWhy='',upAt=0,spTimer=null,spWait=0,spNote='',spSaid='',spBusy=null;
 const keepSp=()=>{try{sp?localStorage.setItem(SPKEY,JSON.stringify(sp)):localStorage.removeItem(SPKEY)}catch{}};
 const url64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/[+]/g,'-').replace(/[/]/g,'_').replace(/=+$/,'');
 async function spSignIn(id){
  const verifier=url64(crypto.getRandomValues(new Uint8Array(64))),state=url64(crypto.getRandomValues(new Uint8Array(16)));
- sp={id,verifier,state};keepSp();
+ sp={...(sp?.id===id?sp:{}),id,verifier,state};keepSp(); // an existing sign-in carries on if this one is cancelled
  location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:id,response_type:'code',redirect_uri:HOME,state,scope:'user-read-currently-playing user-read-playback-state',code_challenge_method:'S256',code_challenge:url64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)))});
 }
 /* resolves true with a fresh token in sp, false if Spotify refused; throws if there is no signal */
@@ -601,13 +601,13 @@ async function spToken(body){
  if(r.status===429||r.status>=500)throw 0;
  const t=await r.json().catch(()=>({}));
  if(!r.ok||!t.access_token){spNote=t.error==='invalid_client'?'Spotify didn’t recognise that Client ID.':'Spotify needs you to sign in again.';if(t.error!=='invalid_client')sp={id:sp.id};keepSp();return false}
- sp={id:sp.id,access:t.access_token,refresh:t.refresh_token||sp.refresh,until:Date.now()+(t.expires_in-60)*1000,scope:t.scope||sp.scope||''};spNote='';keepSp();return true;
+ sp={...(body.code?{id:sp.id}:sp),access:t.access_token,refresh:t.refresh_token||sp.refresh,until:Date.now()+(t.expires_in-60)*1000,scope:t.scope||sp.scope||''};spNote='';keepSp();return true;
 }
 async function spBack(){ // coming back from Spotify's sign-in page
  const q=new URLSearchParams(location.search);if(!q.get('state')||!(q.get('code')||q.get('error')))return;
  history.replaceState(null,'',HOME);
  if(!sp?.state||q.get('state')!==sp.state)spNote='That sign-in didn’t match. Please try again.';
- else if(q.get('error')){spNote='Spotify sign-in was cancelled.';sp={id:sp.id};keepSp()}
+ else if(q.get('error')){spNote='Spotify sign-in was cancelled.';delete sp.verifier;delete sp.state;keepSp()}
  else try{await spToken({grant_type:'authorization_code',code:q.get('code'),redirect_uri:HOME,code_verifier:sp.verifier})}catch{spNote='No answer from Spotify. Check the signal and try again.'}
  render();viewSpotify();spPoll();
 }
@@ -628,21 +628,29 @@ async function spPoll(){
    const j=await r.json(),i=j.item;spNote='';
    const was=track?.t;track=j.is_playing&&i?{t:title(i),url:String(i.external_urls?.spotify||'')}:null;
    if(track&&canQueue()&&(track.t!==was||Date.now()-upAt>25000)){
-    if(track.t!==was)upNext='';upAt=Date.now();
+    if(track.t!==was)upNext=upWhy='';upAt=Date.now();
     const q=await fetch('https://api.spotify.com/v1/me/player/queue',{headers:{Authorization:'Bearer '+sp.access}}).catch(()=>null);
     if(q?.status===429)spWait=Date.now()+1000*(+q.headers.get('Retry-After')||60);
-    else if(q?.ok){const n=(await q.json()).queue?.[0],t=n?title(n):'';upNext=t===track.t?'':t} // with nothing lined up, Spotify repeats the current song
+    // the list can lag a song behind, or repeat the current song when nothing is lined up, so take the first different one
+    else if(q?.ok){upNext=((await q.json()).queue||[]).filter(Boolean).map(title).find(t=>t&&t!==track.t)||'';upWhy=upNext?'':'none'}
+    else if(q?.status===403){upNext='';upWhy='no';spSaid=String((await q.json().catch(()=>({}))).error?.message||'').slice(0,120)}
+    else upAt=0; // no answer: ask again next time round
    }
    if(track&&i.duration_ms)next=Math.min(next,Math.max(2000,i.duration_ms-j.progress_ms+1000));
   }
  }catch{} // no signal: keep the last song and ask again
  showTrack();clearTimeout(spTimer);spTimer=setTimeout(spPoll,next);
 }
+const upBlocked=()=>!canQueue()||upWhy==='no';
+const upLine=()=>!canQueue()?'':upWhy==='no'?`Spotify won’t share the next song${spSaid?`. It said: “${spSaid}”`:'.'}`:!track?'Play something to see it here.':upNext?`Next: ${upNext}`:upWhy==='none'?'Next: nothing lined up in Spotify.':'Looking for the next song…';
 function showTrack(){
+ if($('#spq'))$('#spq').textContent=upLine();
  const e=$('#np'),on=!!track&&!!sp?.refresh;e.hidden=!on;document.documentElement.classList.toggle('air',on);if(!on)return;
- const key=track.t+'|'+upNext;if(e.dataset.t===key)return;e.dataset.t=key;
- if(/^https:[/][/]open[.]spotify[.]com[/]/.test(track.url))e.href=track.url;else e.removeAttribute('href');
- e.innerHTML=`<b>Spotify</b><span class="run1"><span>${esc(track.t)}${upNext?`<i>Next:</i>${esc(upNext)}`:''}</span></span>`;
+ const next=!canQueue()?'tap here to switch this on':upWhy==='no'?'not shared, tap for why':upNext||(upWhy==='none'?'nothing lined up':''),key=track.t+'|'+next;if(e.dataset.t===key)return;e.dataset.t=key;
+ // a tap opens the song in Spotify, or the settings when the next song needs sorting out
+ if(upBlocked()){e.removeAttribute('href');e.dataset.a='spotify';e.setAttribute('role','button');e.tabIndex=0}
+ else{delete e.dataset.a;e.removeAttribute('role');e.removeAttribute('tabindex');if(/^https:[/][/]open[.]spotify[.]com[/]/.test(track.url))e.href=track.url;else e.removeAttribute('href')}
+ e.innerHTML=`<b>Spotify</b><span class="run1"><span>${esc(track.t)}${next?`<i>Next:</i>${esc(next)}`:''}</span></span>`;
  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;e.classList.toggle('still',still);if(still)return;
  // enough copies to fill the line, all sliding left by exactly one copy, so the join never shows
  const o=e.querySelector('.run1'),a=o.firstChild,w=a.offsetWidth;if(!w)return;
@@ -653,7 +661,7 @@ const INKS={'#ffe3e7':'Blush','#ffffff':'White','#ffd24a':'Gold','#1ed760':'Gree
 const inks=()=>`<div class="f"><label>Text colour</label><div class="sw">${Object.entries(INKS).map(([c,n])=>`<button data-a="ink" data-x="${c}" aria-label="${n}" aria-pressed="${look.c===c}" style="background:${c}"></button>`).join('')}<input type="color" id="ink" aria-label="Pick any colour" value="${look.c}" aria-pressed="${!(look.c in INKS)}"></div></div>`;
 function setInk(c){look.c=c;keepLook();dress();dlg.querySelectorAll('.sw [data-x]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.x===c));$('#ink').setAttribute('aria-pressed',!(c in INKS));if($('#ink').value!==c)$('#ink').value=c}
 function viewSpotify(){
- openDlg(`<h2>Spotify ticker</h2>${spNote?`<p class="note" role="status"><b>${spNote}</b></p>`:''}${sp?.refresh?`<p class="note">Signed in. While music is playing, the current song and the next one run along the top of the screen.</p>${inks()}${canQueue()?'':'<p class="note"><b>To show the next song too, Spotify needs you to sign in once more.</b></p><button class="go" data-a="spmore">Sign in again</button>'}<button class="go" data-a="close">Done</button><button class="line" data-a="spoff">Sign out</button>`
+ openDlg(`<h2>Spotify ticker</h2>${spNote?`<p class="note" role="status"><b>${spNote}</b></p>`:''}${sp?.refresh?`<p class="note">Signed in. While music is playing, the current song and the next one run along the top of the screen.</p><p class="note" id="spq" role="status">${esc(upLine())}</p>${canQueue()&&upWhy!=='no'?'':'<p class="note"><b>To show the next song, please sign in to Spotify once more.</b></p><button class="go" data-a="spmore">Sign in again</button>'}${inks()}<button class="go" data-a="close">Done</button><button class="line" data-a="spoff">Sign out</button>`
  :`<p class="note">In your Spotify developer dashboard, create an app with this Redirect URI, then paste its Client ID here. You only do this once.</p><p class="note" style="overflow-wrap:anywhere;-webkit-user-select:text;user-select:text">${esc(HOME)}</p><div class="f"><label for="spid">Client ID</label><input type="text" id="spid" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(sp?.id||'')}"></div><button class="go" data-a="spin">Sign in to Spotify</button><button class="line" data-a="close">Not now</button>`}`);
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')spPoll()});
@@ -781,7 +789,7 @@ const act={
  spin(){const id=$('#spid').value.trim();if(/^[0-9a-f]{32}$/i.test(id))spSignIn(id);else{spNote='A Client ID is 32 letters and numbers. Please check it.';const v=sp;sp={id:id.slice(0,64)};viewSpotify();sp=v}return 1},
  spmore(){spSignIn(sp.id);return 1},
  ink(_,b){setInk(b.dataset.x);return 1},
- spoff(){sp={id:sp.id};track=null;upNext='';spNote='';keepSp();showTrack();viewSpotify();return 1},
+ spoff(){sp={id:sp.id};track=null;upNext=upWhy='';spNote='';keepSp();showTrack();viewSpotify();return 1},
  seat(_,b){const s=S.setup,i=Array.from({length:s.n},(_,i)=>i).find(i=>!pkey(s.names[i]));if(i!==undefined)s.names[i]=b.dataset.x},
  unseat(){S.setup.names=[]},
  players(){viewPlayers();return 1},
