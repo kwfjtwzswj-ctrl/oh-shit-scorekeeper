@@ -5,95 +5,97 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--hand:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--zz:1;color-scheme:light dark;
+:root{--hand:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color-scheme:light dark;
 --red:light-dark(#b90f2b,#560a18);--deep:light-dark(#940a20,#3a0610);--bg:light-dark(#fff,#161112);--ink:light-dark(#1b1315,#f6eeee);
 --soft:light-dark(#6a5a5d,#b9a8ab);--line:light-dark(#e6dcdd,#3a2d30);--hit:light-dark(#1b1315,#f6eeee);--now:light-dark(#fdeaed,#33161c);--mark:light-dark(#b90f2b,#ff8295)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* sizes are in rem so that text size scales them. Not CSS zoom: iPads leave the letters out of it */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.25 var(--hand);overflow-x:clip;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 1.125rem/1.25 var(--hand);overflow-x:clip;font-variant-numeric:tabular-nums}
 /* sizes below suit a print font; handwriting has small letters, so it is drawn larger to match */[data-font=hand]{font-size-adjust:.38}
 #app{container-type:inline-size}
 h1,h2,.num{font-family:var(--hand);font-weight:700;line-height:1.05;margin:0}
-h1{font-size:clamp(32px,9cqw,48px);text-wrap:balance;overflow-wrap:anywhere;outline:0}h2{font-size:28px}p{margin:0}
-button,input,select{font:inherit;color:inherit;min-height:44px;touch-action:manipulation}
-button{cursor:pointer;border:0;border-radius:8px;padding:8px 16px;font-weight:700;background:none}
+h1{font-size:clamp(2rem,9cqw,3rem);text-wrap:balance;overflow-wrap:anywhere;outline:0}h2{font-size:1.75rem}p{margin:0}
+button,input,select{font:inherit;color:inherit;min-height:2.75rem;touch-action:manipulation}
+button{cursor:pointer;border:0;border-radius:.5rem;padding:.5rem 1rem;font-weight:700;background:none}
 :focus-visible{outline:3px solid #ffd3da;outline-offset:2px}.sheet :focus-visible,dialog :focus-visible{outline-color:var(--mark)}
-.felt{color:#fff;padding:14px max(16px,4vw) 28px;background:var(--red) repeating-linear-gradient(45deg,#ffffff0b 0 2px,#0000 2px 12px);background-blend-mode:normal}
+.felt{color:#fff;padding:.875rem max(1rem,4vw) 1.75rem;background:var(--red) repeating-linear-gradient(45deg,#ffffff0b 0 2px,#0000 2px .75rem);background-blend-mode:normal}
 .tricks{background-color:light-dark(#231a1c,#3a2f32)}.tricks .top button{background:#ffffff24}.tricks .sub{color:#f0e6e8}
-.felt>*,.sheet>*{max-width:1000px;margin-inline:auto}
-.lk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.lk button{border:1.5px solid var(--line);min-height:54px}.lk [aria-pressed=true]{background:#b90f2b;border-color:#b90f2b;color:#fff}
-.top{display:flex;align-items:center;gap:4px;margin-bottom:14px}.top b{flex:1;font-size:min(16px,4.1cqw)}
-.top button{padding:8px min(12px,2.6cqw);font-size:min(18px,4.3cqw);background:var(--deep);margin-left:4px}.top button:disabled{opacity:.45}
-.sub{margin-top:8px;font-size:18px;color:#ffe3e7}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:10px;margin-top:20px;max-width:620px}
-.card{position:relative;aspect-ratio:5/7;padding:0;background:#fff;color:#1b1315;border-radius:9px;box-shadow:0 3px 0 #0005;font:700 38px/1 var(--hand)}
-.card.r{color:#c4122f}.card i{position:absolute;left:6px;top:5px;font:16px/1 serif}.card i+i{left:auto;top:auto;right:6px;bottom:5px;rotate:180deg}
+.felt>*,.sheet>*{max-width:62.5rem;margin-inline:auto}
+.lk{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.5rem}.lk button{border:1.5px solid var(--line);min-height:3.375rem}.lk [aria-pressed=true]{background:#b90f2b;border-color:#b90f2b;color:#fff}
+.top{display:flex;align-items:center;gap:.25rem;margin-bottom:.875rem}.top b{flex:1;font-size:min(1rem,4.1cqw)}
+.top button{padding:.5rem min(.75rem,2.6cqw);font-size:min(1.125rem,4.3cqw);background:var(--deep);margin-left:.25rem}.top button:disabled{opacity:.45}
+.sub{margin-top:.5rem;font-size:1.125rem;color:#ffe3e7}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(3.875rem,1fr));gap:.625rem;margin-top:1.25rem;max-width:38.75rem}
+.card{position:relative;aspect-ratio:5/7;padding:0;background:#fff;color:#1b1315;border-radius:.5625rem;box-shadow:0 3px 0 #0005;font:700 2.375rem/1 var(--hand)}
+.card.r{color:#c4122f}.card i{position:absolute;left:.375rem;top:.3125rem;font:1rem/1 serif}.card i+i{left:auto;top:auto;right:.375rem;bottom:.3125rem;rotate:180deg}
 .card:active{translate:0 3px;box-shadow:none}
 .card:disabled{background:#ffffff1c;color:#ffffff80;box-shadow:none;cursor:default}.card:disabled i{display:none}
 .card.no::after{content:"";position:absolute;left:12%;right:12%;top:50%;height:3px;background:#fff;rotate:-35deg}
 /* read aloud, not shown */.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 [hidden]{display:none!important}
-.steps{display:flex;gap:5px;list-style:none;margin:0 auto;padding:0}.felt .steps li{display:block;flex:1 1 auto;padding-bottom:0;padding-top:5px;border-top:4px solid #ffffff38;font-size:min(16px,4.4cqw);line-height:1.1;text-align:center;color:#ffffffa8}
+.steps{display:flex;gap:.3125rem;list-style:none;margin:0 auto;padding:0}.felt .steps li{display:block;flex:1 1 auto;padding-bottom:0;padding-top:.3125rem;border-top:.25rem solid #ffffff38;font-size:min(1rem,4.4cqw);line-height:1.1;text-align:center;color:#ffffffa8}
 .felt .steps .was{border-color:#ffffffb0}.felt .steps .now{border-color:#fff;color:#fff;font-weight:700}
-.hero{display:flex;align-items:center;gap:20px;margin-top:16px;max-width:620px}.hero .num{font-size:min(64px,16cqw);line-height:.9}.hero .num small{font-size:.5em;font-weight:500;color:#ffe3e7}.hero p{font-size:20px;margin-top:6px}
-.trump{flex:none;display:grid;place-items:center;width:min(118px,30cqw);aspect-ratio:12/13;background:#fff;color:#1b1315;border-radius:14px;box-shadow:0 3px 0 #0005;font-weight:700}.trump.s{color:#c4122f}.trump svg{width:75%;height:auto}.trump b{font-size:25px;line-height:1;text-align:center}
-.trump.big{width:min(210px,44cqw);margin:16px auto 0}.trump.big svg{width:78%}.trump.big b{font-size:39px}
-.ppl{display:grid;grid-template-columns:repeat(var(--c),1fr);--w:88cqw;--nf:clamp(10px,calc(var(--w)/var(--c)/4.7),16px);gap:min(6px,1.4cqw);list-style:none;margin-block:16px 0;padding:0;max-width:620px}
-.felt .ppl li{display:block;border:0;position:relative;text-align:center;border-radius:10px;padding:5px 3px 6px;background:#00000038;line-height:1}.felt .ppl span{display:block;font-weight:500;font-size:var(--nf);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ppl b{display:block;font-size:30px;line-height:1}.ppl small{font-size:clamp(10px,calc(var(--nf)*.92),15px);color:#ffffffc0}
+.hero{display:flex;align-items:center;gap:1.25rem;margin-top:1rem;max-width:38.75rem}.hero .num{font-size:min(4rem,16cqw);line-height:.9}.hero .num small{font-size:.5em;font-weight:500;color:#ffe3e7}.hero p{font-size:1.25rem;margin-top:.375rem}
+.trump{flex:none;display:grid;place-items:center;width:min(7.375rem,30cqw);aspect-ratio:12/13;background:#fff;color:#1b1315;border-radius:.875rem;box-shadow:0 3px 0 #0005;font-weight:700}.trump.s{color:#c4122f}.trump svg{width:75%;height:auto}.trump b{font-size:1.5625rem;line-height:1;text-align:center}
+.trump.big{width:min(13.125rem,44cqw);margin:1rem auto 0}.trump.big svg{width:78%}.trump.big b{font-size:2.4375rem}
+.ppl{display:grid;grid-template-columns:repeat(var(--c),1fr);--w:88cqw;--nf:clamp(.625rem,calc(var(--w)/var(--c)/4.7),1rem);gap:min(.375rem,1.4cqw);list-style:none;margin-block:1rem 0;padding:0;max-width:38.75rem}
+.felt .ppl li{display:block;border:0;position:relative;text-align:center;border-radius:.625rem;padding:.3125rem 3px .375rem;background:#00000038;line-height:1}.felt .ppl span{display:block;font-weight:500;font-size:var(--nf);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ppl b{display:block;font-size:1.875rem;line-height:1}.ppl small{font-size:clamp(.625rem,calc(var(--nf)*.92),.9375rem);color:#ffffffc0}
 .felt .ppl .turn{background:#fff;color:#1b1315}.ppl .turn small{color:#6a5a5d}.ppl .wait b{opacity:.45}
-.ask1{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin-top:16px;max-width:620px}.ask1 h1{font-size:36px}.ask1 .sub{margin:0;font-size:17px}
-.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px;max-width:620px}
-.k{background:#fff;color:#1b1315;height:60px;padding:0;border-radius:10px;box-shadow:0 3px 0 #0005;font-size:30px;line-height:1}.k:disabled{background:#ffffff1c;color:#ffffff70;box-shadow:none}.k.no{text-decoration:line-through}
-.felt .calls li{font-size:26px;padding:5px 0}.felt .calls{margin-top:12px}.felt:last-child{min-height:calc(100dvh/var(--zz))}.cards.suits{grid-template-columns:repeat(3,1fr);max-width:440px}.felt .calls li .num{font-size:39px;line-height:.9}
-.rank{list-style:none;margin:0 auto;padding:0}.rank li{display:flex;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:23px;line-height:1.1}.rank .p{width:1.2em;color:var(--soft);font-size:20px}.rank .n{flex:1;font-size:min(23px,6.2cqw);overflow-wrap:anywhere;font-weight:700}.rank .g{color:var(--soft);font-size:20px}.rank .num{font-size:34px;line-height:.9;min-width:2.2ch;text-align:right}
-.sheet .main{background:#b90f2b;color:#fff;margin:20px auto 34px;max-width:none}
+.ask1{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px .875rem;margin-top:1rem;max-width:38.75rem}.ask1 h1{font-size:2.25rem}.ask1 .sub{margin:0;font-size:1.0625rem}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;margin-top:.625rem;max-width:38.75rem}
+.k{background:#fff;color:#1b1315;height:3.75rem;padding:0;border-radius:.625rem;box-shadow:0 3px 0 #0005;font-size:1.875rem;line-height:1}.k:disabled{background:#ffffff1c;color:#ffffff70;box-shadow:none}.k.no{text-decoration:line-through}
+.felt .calls li{font-size:1.625rem;padding:.3125rem 0}.felt .calls{margin-top:.75rem}.felt:last-child{min-height:100dvh}.cards.suits{grid-template-columns:repeat(3,1fr);max-width:27.5rem}.felt .calls li .num{font-size:2.4375rem;line-height:.9}
+.rank{list-style:none;margin:0 auto;padding:0}.rank li{display:flex;align-items:baseline;gap:.75rem;padding:.4375rem 0;border-bottom:1px solid var(--line);font-size:1.4375rem;line-height:1.1}.rank .p{width:1.2em;color:var(--soft);font-size:1.25rem}.rank .n{flex:1;font-size:min(1.4375rem,6.2cqw);overflow-wrap:anywhere;font-weight:700}.rank .g{color:var(--soft);font-size:1.25rem}.rank .num{font-size:2.125rem;line-height:.9;min-width:2.2ch;text-align:right}
+.sheet .main{background:#b90f2b;color:#fff;margin:1.25rem auto 2.125rem;max-width:none}
 /* iPhone haptics: iOS only ticks when a finger lands on a real switch's label, so one sits over each key */
 .hx{position:relative;display:grid}.hx label{position:absolute;inset:0;cursor:pointer;touch-action:manipulation}.hx:active>.k,.hx:active>.card,.hx:active>.main{translate:0 3px;box-shadow:none}.k:active,.main:active{translate:0 3px;box-shadow:none}
 #hx{position:fixed;top:0;left:0;opacity:0;pointer-events:none;z-index:-1}
-svg{fill:currentColor;display:inline-block;overflow:visible}.card.w svg{width:56px;height:56px}
-.card.w{font-size:48px}.card.w small{display:block;font:700 min(19px,4.6cqw)/1.1 var(--hand);margin-top:8px}
-.sheet .s{color:var(--mark)}.sheet th i{font-style:normal;font-size:17px;margin-left:4px;display:inline-block;text-decoration:none}
-.or{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.or b{flex:1}.or .k{width:28px;font-size:24px;text-align:center}.or .s{color:var(--mark)}.or button{width:44px;padding:0;font-size:21px;border:1.5px solid var(--line)}.or button:disabled{opacity:.3}
-.main{background:#fff;color:#1b1315;margin-top:20px;padding:12px 24px;font-size:20px;box-shadow:0 3px 0 #0005;width:100%;max-width:420px;display:block}
-.felt ul{list-style:none;padding:0;margin-block:18px 0;max-width:620px}
-.felt li{display:flex;gap:12px;align-items:baseline;padding:8px 0;border-top:1px solid #ffffff40}.felt li span:first-child{flex:1;overflow-wrap:anywhere;font-weight:600}
-.felt li .num{font-size:28px;min-width:2.2ch;text-align:right}
-.set{padding:26px max(16px,4vw) 40px}.set>*{max-width:620px;margin-inline:auto}
-.row{display:flex;align-items:center;gap:12px;margin-top:10px}.row label:first-child,.row>span{flex:1}
-input[type=text],select{width:100%;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 12px;font-size:17px}
-.f{margin-top:18px}.f>label{display:block;font-weight:700;margin-bottom:6px}
-input[type=checkbox]{width:26px;height:26px;min-height:0;accent-color:var(--mark)}
-.step{display:flex;align-items:center;flex:none}.step button{width:44px;padding:0;font-size:24px;border:1.5px solid var(--line)}.step output{width:40px;text-align:center;font:700 26px/1 var(--hand)}
-.go{background:#b90f2b;color:#fff;width:100%;padding:12px;margin-top:24px;font-size:20px}.go:disabled{opacity:.45}
-.line{border:1.5px solid var(--line);width:100%;margin-top:10px}
-.note{color:var(--soft);font-size:15px;margin-top:8px}
-.sheet{padding:24px max(16px,4vw) 48px}.scroll{overflow-x:auto;margin-top:12px}
+svg{fill:currentColor;display:inline-block;overflow:visible}.card.w svg{width:3.5rem;height:3.5rem}
+.card.w{font-size:3rem}.card.w small{display:block;font:700 min(1.1875rem,4.6cqw)/1.1 var(--hand);margin-top:.5rem}
+.sheet .s{color:var(--mark)}.sheet th i{font-style:normal;font-size:1.0625rem;margin-left:.25rem;display:inline-block;text-decoration:none}
+.or{display:flex;align-items:center;gap:.5rem;padding:.375rem 0;border-bottom:1px solid var(--line)}.or b{flex:1}.or .k{width:1.75rem;font-size:1.5rem;text-align:center}.or .s{color:var(--mark)}.or button{width:2.75rem;padding:0;font-size:1.3125rem;border:1.5px solid var(--line)}.or button:disabled{opacity:.3}
+.main{background:#fff;color:#1b1315;margin-top:1.25rem;padding:.75rem 1.5rem;font-size:1.25rem;box-shadow:0 3px 0 #0005;width:100%;max-width:26.25rem;display:block}
+.felt ul{list-style:none;padding:0;margin-block:1.125rem 0;max-width:38.75rem}
+.felt li{display:flex;gap:.75rem;align-items:baseline;padding:.5rem 0;border-top:1px solid #ffffff40}.felt li span:first-child{flex:1;overflow-wrap:anywhere;font-weight:600}
+.felt li .num{font-size:1.75rem;min-width:2.2ch;text-align:right}
+.set{padding:1.625rem max(1rem,4vw) 2.5rem}.set>*{max-width:38.75rem;margin-inline:auto}
+.row{display:flex;align-items:center;gap:.75rem;margin-top:.625rem}.row label:first-child,.row>span{flex:1}
+input[type=text],select{width:100%;border:1.5px solid var(--line);border-radius:.5rem;background:var(--bg);padding:.5rem .75rem;font-size:1.0625rem}
+.f{margin-top:1.125rem}.f>label{display:block;font-weight:700;margin-bottom:.375rem}
+input[type=checkbox]{width:1.625rem;height:1.625rem;min-height:0;accent-color:var(--mark)}
+.step{display:flex;align-items:center;flex:none}.step button{width:2.75rem;padding:0;font-size:1.5rem;border:1.5px solid var(--line)}.step output{width:2.5rem;text-align:center;font:700 1.625rem/1 var(--hand)}
+.go{background:#b90f2b;color:#fff;width:100%;padding:.75rem;margin-top:1.5rem;font-size:1.25rem}.go:disabled{opacity:.45}
+.line{border:1.5px solid var(--line);width:100%;margin-top:.625rem}
+.note{color:var(--soft);font-size:.9375rem;margin-top:.5rem}
+.sheet{padding:1.5rem max(1rem,4vw) 3rem}.scroll{overflow-x:auto;margin-top:.75rem}
 table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed}
-th,td{text-align:center;padding:0;min-width:52px}
-th:first-child{min-width:46px;width:46px;text-align:left;font-size:18px}
-thead th{padding:4px 0 6px;vertical-align:bottom;border-bottom:2px solid var(--ink)}thead .nm{display:block;max-width:100%;padding:0 2px;margin:auto;font-size:min(18px,4.2cqw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-thead .num{display:block;font-size:min(33px,7.6cqw);line-height:.9}
-tbody th button{padding:4px 0;width:100%;text-align:left;text-decoration:underline;text-underline-offset:3px}
-td{padding:5px 3px}.next th{height:32px;color:var(--soft);font-weight:500}
+th,td{text-align:center;padding:0;min-width:3.25rem}
+th:first-child{min-width:2.875rem;width:2.875rem;text-align:left;font-size:1.125rem}
+thead th{padding:.25rem 0 .375rem;vertical-align:bottom;border-bottom:2px solid var(--ink)}thead .nm{display:block;max-width:100%;padding:0 2px;margin:auto;font-size:min(1.125rem,4.2cqw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+thead .num{display:block;font-size:min(2.0625rem,7.6cqw);line-height:.9}
+tbody th button{padding:.25rem 0;width:100%;text-align:left;text-decoration:underline;text-underline-offset:3px}
+td{padding:.3125rem 3px}.next th{height:2rem;color:var(--soft);font-weight:500}
 /* one square per person per round: call | actual over scored | running total */
-.sq{position:relative;container-type:inline-size;aspect-ratio:1;width:100%;max-width:112px;margin:auto;border:2px solid var(--ink);border-radius:14px 9px 15px 8px/9px 14px 8px 15px;display:grid;grid-template:1fr 1fr/1fr 1fr;place-items:center}
+.sq{position:relative;container-type:inline-size;aspect-ratio:1;width:100%;max-width:7rem;margin:auto;border:2px solid var(--ink);border-radius:.875rem .5625rem .9375rem .5rem/.5625rem .875rem .5rem .9375rem;display:grid;grid-template:1fr 1fr/1fr 1fr;place-items:center}
 .sq::before{content:"";position:absolute;inset:0;background:var(--soft);opacity:.55;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M49 12c-1 14 1.500 25 .8 38s1.200 24 .4 38M12 49.500c13-1 24 1.300 38 .7s25-1.200 38 .3'/%3E%3C/svg%3E") center/100% 100%;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M49 12c-1 14 1.500 25 .8 38s1.200 24 .4 38M12 49.500c13-1 24 1.300 38 .7s25-1.200 38 .3'/%3E%3C/svg%3E") center/100% 100%}
 .sq span{position:relative;font-weight:700;font-size:27.1cqw;line-height:1;white-space:nowrap}.sq .got{color:var(--soft)}.sq .got{font-size:20.5cqw}.sq .run{font-size:25.4cqw}.sq .run.w{font-size:21.3cqw}.sq .run i{font-style:normal;font-size:22.1cqw;margin-right:.05em}.sq .run.w i{font-size:16.4cqw}
 .sq .run.w{letter-spacing:-.03em}.sq .miss,.sq .ask{color:var(--mark)}.on .sq{background:var(--now)}
-.tick{position:relative;width:36cqw;height:36cqw;fill:none;stroke:light-dark(#12833a,#62d58c);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.key .note .tick{width:20px;height:20px;vertical-align:-3px}
-h3{font-size:21px;line-height:1.1;margin:20px 0 0}.gm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}.gm div{flex:1 0 100%}.gm b,.gm span{display:block;overflow-wrap:anywhere}.gm .note{margin:0}.gm button{border:1.5px solid var(--line)}.gm .open{background:#b90f2b;color:#fff;border-color:#b90f2b}
-.bk{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.bk button{flex:1 1 150px;border:1.5px solid var(--line)}
+.tick{position:relative;width:36cqw;height:36cqw;fill:none;stroke:light-dark(#12833a,#62d58c);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.key .note .tick{width:1.25rem;height:1.25rem;vertical-align:-3px}
+h3{font-size:1.3125rem;line-height:1.1;margin:1.25rem 0 0}.gm{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.75rem 0;border-bottom:1px solid var(--line)}.gm div{flex:1 0 100%}.gm b,.gm span{display:block;overflow-wrap:anywhere}.gm .note{margin:0}.gm button{border:1.5px solid var(--line)}.gm .open{background:#b90f2b;color:#fff;border-color:#b90f2b}
+.bk{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.25rem}.bk button{flex:1 1 9.375rem;border:1.5px solid var(--line)}
 /* tablet or phone on its side: trumps beside the calls, so the whole hand fits */
-@media(orientation:landscape) and (min-width:640px){.felt:has(.trump.big){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:40px;align-content:start;align-items:start}.felt:has(.trump.big)>:not(.vh){grid-column:1/-1;width:100%}.felt:has(.trump.big)>.trump.big{grid-column:1;width:210px;margin-inline:0}.felt:has(.trump.big)>ul.calls{grid-column:2;width:100%;max-width:none;margin-inline:0}}
-@media(orientation:landscape) and (min-width:640px){.cards.suits{grid-template-columns:repeat(5,1fr);max-width:620px}.cards.suits small{font-size:min(19px,2.5cqw)}.keys{grid-template-columns:repeat(6,1fr)}.k{font-size:min(32px,4cqw)}.ppl{grid-template-columns:repeat(var(--c3),1fr);--nf:clamp(14px,calc(43cqw/var(--c3)/5.2),21px)}.ppl b{font-size:36px}.hero .num{font-size:min(60px,8cqw);white-space:nowrap}.hero{gap:16px}.felt:has(.keys){display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr;column-gap:32px}.felt:has(.keys)>*{width:100%}.felt:has(.keys)>:is(.top,.steps,.off){grid-column:1/-1}.felt:has(.keys)>.hero{grid-area:3/1}.felt:has(.keys)>.ppl{grid-area:4/1;align-self:start}.felt:has(.keys)>.ask1{grid-area:3/2;align-self:end}.felt:has(.keys)>.keys{grid-area:4/2;align-self:start;margin-top:16px}}
-#qr{max-width:240px;margin:12px auto}#qr svg{display:block;width:100%;height:auto;border-radius:10px}.phl{list-style:none;margin:16px 0 0;padding:0}.phl li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-weight:700}.phl span{font-weight:500;color:var(--soft)}
-.key{display:flex;gap:14px;align-items:center;margin-top:20px}.key .sq{width:112px;flex:none}.key .sq span{font-size:15px;font-weight:500;color:var(--ink);line-height:.9;text-align:center;white-space:normal}.key .note{margin:0}
-dialog{border:0;border-radius:14px;padding:20px;width:min(440px,calc(100vw/var(--zz) - 24px));max-height:calc(88dvh/var(--zz));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}
-.er{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.er b{grid-column:1/-1;overflow-wrap:anywhere}
-.bar{background:#1b1315;color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.bar span{flex:1 1 200px}.bar button{background:#fff;color:#1b1315}
+@media(orientation:landscape) and (min-width:640px){.felt:has(.trump.big){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:2.5rem;align-content:start;align-items:start}.felt:has(.trump.big)>:not(.vh){grid-column:1/-1;width:100%}.felt:has(.trump.big)>.trump.big{grid-column:1;width:13.125rem;margin-inline:0}.felt:has(.trump.big)>ul.calls{grid-column:2;width:100%;max-width:none;margin-inline:0}}
+@media(orientation:landscape) and (min-width:640px){.cards.suits{grid-template-columns:repeat(5,1fr);max-width:38.75rem}.cards.suits small{font-size:min(1.1875rem,2.5cqw)}.keys{grid-template-columns:repeat(6,1fr)}.k{font-size:min(2rem,4cqw)}.ppl{grid-template-columns:repeat(var(--c3),1fr);--nf:clamp(.875rem,calc(43cqw/var(--c3)/5.2),1.3125rem)}.ppl b{font-size:2.25rem}.hero .num{font-size:min(3.75rem,8cqw);white-space:nowrap}.hero{gap:1rem}.felt:has(.keys){display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr;column-gap:2rem}.felt:has(.keys)>*{width:100%}.felt:has(.keys)>:is(.top,.steps,.off){grid-column:1/-1}.felt:has(.keys)>.hero{grid-area:3/1}.felt:has(.keys)>.ppl{grid-area:4/1;align-self:start}.felt:has(.keys)>.ask1{grid-area:3/2;align-self:end}.felt:has(.keys)>.keys{grid-area:4/2;align-self:start;margin-top:1rem}}
+#qr{max-width:15rem;margin:.75rem auto}#qr svg{display:block;width:100%;height:auto;border-radius:.625rem}.phl{list-style:none;margin:1rem 0 0;padding:0}.phl li{display:flex;justify-content:space-between;padding:.375rem 0;border-bottom:1px solid var(--line);font-weight:700}.phl span{font-weight:500;color:var(--soft)}
+.key{display:flex;gap:.875rem;align-items:center;margin-top:1.25rem}.key .sq{width:7rem;flex:none}.key .sq span{font-size:.9375rem;font-weight:500;color:var(--ink);line-height:.9;text-align:center;white-space:normal}.key .note{margin:0}
+dialog{border:0;border-radius:.875rem;padding:1.25rem;width:min(27.5rem,calc(100vw - 1.5rem));max-height:88dvh;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}
+.er{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.25rem .625rem;align-items:center;padding:.625rem 0;border-bottom:1px solid var(--line)}.er b{grid-column:1/-1;overflow-wrap:anywhere}
+.bar{background:#1b1315;color:#fff;padding:.625rem 1rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.bar span{flex:1 1 12.5rem}.bar button{background:#fff;color:#1b1315}
 @media(prefers-reduced-motion:no-preference){.card,.k,.main{transition:translate .08s}
 .enter>:not(.top,.steps),.enter+.sheet>*{animation:in .26s ease-out both}.enter+.sheet .rank li{animation:in .26s ease-out both;animation-delay:calc(var(--i)*45ms)}.steps .now{animation:lit .3s ease-out}.ppl .new b{animation:pop .22s ease-out}}
-@keyframes in{from{opacity:0;transform:translateY(8px)}}@keyframes pop{from{opacity:0;transform:scale(.7)}}@keyframes lit{from{border-color:#ffffff38}}
+@keyframes in{from{opacity:0;transform:translateY(.5rem)}}@keyframes pop{from{opacity:0;transform:scale(.7)}}@keyframes lit{from{border-color:#ffffff38}}
 </style></head><body>
 <div id="bar"></div><main id="app"></main><dialog id="dlg" aria-label="Game options"></dialog>
 <script>
@@ -239,7 +241,7 @@ function viewPrompt(){
   const al=allowed(i),s=sum(r.took),only=al.filter(x=>x.ok).length===1;
   b=`<div class="hero"><div><span class="num">${s} <small>of ${r.h}</small></span><p>tricks taken</p></div></div>${people('took',i)}<div class="ask1"><h1 tabindex="-1">${esc(nm(i))} took?</h1>${only?`<p class="sub">Only ${r.h-s} left</p>`:''}</div>${keys(al)}`;
  }else if(g.stage==='done')b=`<h1 class="vh" tabindex="-1">Standings after round ${g.r+1}</h1>`;
- else{const t=g.names.map((_,k)=>total(k)),top=Math.max(...t),w=t.flatMap((x,k)=>x===top?[esc(nm(k))]:[]);b=`<h1 tabindex="-1" style="margin-top:8px">${w.join(' and ')} ${w.length>1?'tie':'wins'} on ${top}</h1>`}
+ else{const t=g.names.map((_,k)=>total(k)),top=Math.max(...t),w=t.flatMap((x,k)=>x===top?[esc(nm(k))]:[]);b=`<h1 tabindex="-1" style="margin-top:.5rem">${w.join(' and ')} ${w.length>1?'tie':'wins'} on ${top}</h1>`}
  return `<section class="felt ${g.stage==='took'?'tricks':''}">${head}${b}</section>`;
 }
 function viewStandings(){
@@ -255,7 +257,7 @@ function square(r,i,k,now){
 function viewSheet(){
  const g=S.game,P=Array.from({length:g.n},(_,i)=>i),w=who(),ic=k=>{const x=suitOf(k);return x?`<i title="${SUIT[x].name}" class="${SUIT[x].red?'s':''}">${SUIT[x].c}</i>`:''};
  const rows=g.rounds.map((r,k)=>k).filter(k=>full(g.rounds[k])||k===g.r&&g.stage!=='over'&&begun({rounds:[g.rounds[k]]})).reverse(),left=g.rounds.length-1-g.r;
- return `<div><h2>Scoreboard</h2><div class="scroll" id="scr" tabindex="0" role="region" aria-label="Scoresheet"><table style="min-width:${46+52*g.n}px"><thead><tr><th scope="col">Cards</th>${P.map(i=>`<th scope="col"><span class="nm">${esc(nm(i))}</span><span class="num">${total(i)}</span></th>`).join('')}</tr></thead><tbody>${
+ return `<div><h2>Scoreboard</h2><div class="scroll" id="scr" tabindex="0" role="region" aria-label="Scoresheet"><table style="min-width:${(46+52*g.n)/16}rem"><thead><tr><th scope="col">Cards</th>${P.map(i=>`<th scope="col"><span class="nm">${esc(nm(i))}</span><span class="num">${total(i)}</span></th>`).join('')}</tr></thead><tbody>${
  rows.map(k=>{const r=g.rounds[k],on=k===g.r&&g.stage!=='over',f=full(r);return `<tr class="${on?'on':''}"><th scope="row">${f?`<button data-a="edit" data-v="${k}" aria-label="Fix round ${k+1}">${r.h}${ic(k)}</button>`:r.h+ic(k)}</th>${P.map(i=>`<td class="${on&&w===i?'cur':''}">${square(r,i,k,on&&w===i)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>
  <p class="note">${rows.length?'Latest round first.':'Nothing scored yet.'}${left&&g.stage!=='over'?` ${pl(left,'round')} to go after this one.`:''}</p><div class="key"><div class="sq"><span>call</span><span>actual</span><span>scored</span><span>running score</span></div><p class="note">${TICK} means the call was exact. Red means it was missed. Tap a finished round’s card count to fix it.</p></div><p class="note" id="sv"></p></div>`;
 }
@@ -265,7 +267,7 @@ function viewEdit(){
 }
 function viewMenu(){
  const g=S.game;
- return `<h2>Game</h2>${APP?'<button class="go" style="margin-top:12px" data-a="phones">Players’ phones</button>':''}<p class="note">Rename players</p>${g.names.map((x,i)=>`<div class="row"><input type="text" id="re${i}" data-re="${i}" maxlength="16" autocomplete="off" aria-label="Player ${i+1} name" value="${esc(x)}"></div>`).join('')}<div class="f"><label for="mode">Trumps</label><select id="mode" data-mode="1">${opts(TRUMP,g.trump||'off')}</select></div>${orderBox('ordg',g)}${cur().suit&&g.stage!=='over'?`<div class="f"><label for="fixs">Trumps this round</label><select id="fixs" data-fix="1">${opts(SUIT,cur().suit)}</select></div>`:''}<button class="line" style="margin-top:24px" data-a="look">Font and text size</button><button class="go" style="margin-top:10px" data-a="close">Done</button>${g.stage!=='over'&&g.rounds.some(full)?'<button class="line" data-a="over">Finish early and see the result</button>':''}<button class="line" data-a="games">Your games</button><button class="line" data-a="new">Start a new game</button><p class="note">This game is kept under Your games.</p>`;
+ return `<h2>Game</h2>${APP?'<button class="go" style="margin-top:.75rem" data-a="phones">Players’ phones</button>':''}<p class="note">Rename players</p>${g.names.map((x,i)=>`<div class="row"><input type="text" id="re${i}" data-re="${i}" maxlength="16" autocomplete="off" aria-label="Player ${i+1} name" value="${esc(x)}"></div>`).join('')}<div class="f"><label for="mode">Trumps</label><select id="mode" data-mode="1">${opts(TRUMP,g.trump||'off')}</select></div>${orderBox('ordg',g)}${cur().suit&&g.stage!=='over'?`<div class="f"><label for="fixs">Trumps this round</label><select id="fixs" data-fix="1">${opts(SUIT,cur().suit)}</select></div>`:''}<button class="line" style="margin-top:1.5rem" data-a="look">Font and text size</button><button class="go" style="margin-top:.6rem" data-a="close">Done</button>${g.stage!=='over'&&g.rounds.some(full)?'<button class="line" data-a="over">Finish early and see the result</button>':''}<button class="line" data-a="games">Your games</button><button class="line" data-a="new">Start a new game</button><p class="note">This game is kept under Your games.</p>`;
 }
 function openDlg(h){dlg.innerHTML=h;if(!dlg.open)dlg.showModal()}
 // <shared look>
@@ -276,7 +278,7 @@ let look={f:'clear',z:'l'};
 try{const x=JSON.parse(localStorage.getItem('ohshit-look'));if(x&&x.f in FONT&&x.z in SIZE)look={f:x.f,z:x.z}}catch{}
 function dress(){ // a tablet sits further away than a phone, so everything there is a quarter bigger again
  const z=SIZE[look.z][1]*(Math.min(innerWidth,innerHeight)>=600?1.25:1),h=document.documentElement;
- h.style.setProperty('--hand',FONT[look.f][1]);h.style.setProperty('--zz',z);h.dataset.font=look.f;document.body.style.zoom=z;
+ h.style.setProperty('--hand',FONT[look.f][1]);h.style.fontSize=16*z+'px';h.dataset.font=look.f;
 }
 const viewLook=()=>`<h2>Text</h2><p class="note">Font</p><div class="lk">${Object.entries(FONT).map(([k,x])=>`<button data-look="f" data-to="${k}" aria-pressed="${look.f===k}" style="font-family:${x[1].replace(/"/g,'')}">${x[0]}</button>`).join('')}</div><p class="note">Size</p><div class="lk">${Object.entries(SIZE).map(([k,x])=>`<button data-look="z" data-to="${k}" aria-pressed="${look.z===k}">${x[0]}</button>`).join('')}</div>`;
 function setLook(b){look[b.dataset.look]=b.dataset.to;try{localStorage.setItem('ohshit-look',JSON.stringify(look))}catch{}dress()}
@@ -405,10 +407,40 @@ async function connect(){
 /* ---------- players' phones (app build only) ----------
    This phone keeps the game. Other phones open join.html, link to it directly over WebRTC,
    get a copy of what is on the table and may send one thing: their own call, on their turn. */
-const PKEY=KEY+'-phones';let peer=null,peerWant=false,peerNote='',lock=null;const phones=new Map(); // conn -> {seat,seen}
+// <shared relay>
+/* Second route, for networks that stop two devices linking directly: the same messages go through public message
+   services, sealed with a key that only the join link holds. A Relay has the same shape as a PeerJS connection. */
+const BROKERS=[['broker.emqx.io',8084],['broker.hivemq.com',8884]],TLS=true; // every message goes to both; copies are dropped
 const need=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`)?.done)return ok();const x=document.createElement('script');x.src=src;x.onload=()=>{x.done=true;ok()};x.onerror=()=>{x.remove();no()};document.head.append(x)});
-function code(){let c=null;try{c=localStorage.getItem(PKEY+'-code')}catch{}
- if(!/^[a-z2-9]{10}$/.test(c||'')){c=[...crypto.getRandomValues(new Uint8Array(10))].map(x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('');try{localStorage.setItem(PKEY+'-code',c)}catch{}}
+const rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('');
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function bus(topic,secret,heard,change){
+ await need('paho-mqtt.min.js');
+ const key=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',new TextEncoder().encode(secret)),'AES-GCM',false,['encrypt','decrypt']);
+ let dead=false,line=Promise.resolve();const up=new Set();
+ const take=t=>{line=line.then(async()=>{let o=null;try{const[iv,x]=t.split('.').map(unb64);o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,x)))}catch{}if(o&&!dead)heard(o)}).catch(()=>{})};
+ const cs=BROKERS.map(([host,port])=>{
+  const c=new Paho.Client(host,port,'/mqtt','os'+rnd(16)),lost=()=>{up.delete(c);if(dead)return;change();setTimeout(go,3000)};
+  c.onMessageArrived=m=>take(m.payloadString);c.onConnectionLost=lost;
+  function go(){if(!dead)try{c.connect({useSSL:TLS,timeout:8,keepAliveInterval:30,onSuccess(){if(dead)return c.disconnect();c.subscribe(topic,{onSuccess(){up.add(c);change()}})},onFailure:lost})}catch{setTimeout(go,3000)}}
+  go();return c});
+ return{get open(){return up.size>0},close(){dead=true;for(const c of cs)try{c.disconnect()}catch{}},
+  async send(to,o){const iv=crypto.getRandomValues(new Uint8Array(12)),x=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(o)));for(const c of cs)if(up.has(c))try{const m=new Paho.Message(b64(iv)+'.'+b64(x));m.destinationName=to;c.send(m)}catch{}}};
+}
+class Relay{
+ constructor(via,to,src,id){Object.assign(this,{via,to,src,id,open:false,slow:true,done:false,fn:{},out:0,last:0,q:Promise.resolve()})}
+ on(k,f){(this.fn[k]??=[]).push(f)}
+ emit(k,x){for(const f of this.fn[k]||[])f(x)}
+ post(k,d){const n=++this.out;this.q=this.q.then(()=>this.via.send(this.to,{id:this.id,src:this.src,n,k,d})).catch(()=>{})}
+ fresh(o){if(o.id!==this.id||!(o.n>this.last))return false;this.last=o.n;return true}
+ send(d){this.post('data',d)}
+ ended(){if(this.done)return;this.done=true;this.open=false;this.emit('close')}
+ close(){if(!this.done)this.post('end');this.ended()}
+}
+// </shared>
+const PKEY=KEY+'-phones';let peer=null,peerWant=false,peerNote='',lock=null;const phones=new Map(); // conn -> {seat,seen}
+function code(){let c=null;try{c=localStorage.getItem(PKEY+'-code')}catch{} // 10 letters that find this device, then 16 that seal the second route
+ if(!/^[a-z2-9]{26}$/.test(c||'')){c=(/^[a-z2-9]{10}$/.test(c||'')?c:rnd(10))+rnd(16);try{localStorage.setItem(PKEY+'-code',c)}catch{}}
  code=()=>c;return c}
 const joinUrl=()=>new URL('join.html#'+code(),location.href).href;
 function table(){
@@ -424,31 +456,51 @@ function heard(c,m){
  if(m.t==='call'&&g&&g.stage==='bid'&&m.r===g.r&&seat!==null&&seat===who()&&Number.isInteger(m.v)){enter(m.v);g.last=Date.now();save();render()}
  else tell(c);
 }
+let line=null;const relays=new Map(); // second route: phone's name for itself -> Relay
+function greet(c){phones.set(c,{seat:null,seen:Date.now()});const gone=()=>{if(phones.delete(c))showPhones()};c.on('close',gone);c.on('error',gone);tell(c);showPhones()}
+function relayed(o){
+ if(!peerWant||!/^[a-z2-9]{12}$/.test(o.src))return;const to=topic(o.src);let c=relays.get(o.src);
+ if(o.k==='open'){if(c?.id===o.id)return;c?.ended();c=new Relay(line,to,'table',o.id);c.fresh(o);c.open=true;relays.set(o.src,c);greet(c)}
+ else if(!c||c.id!==o.id||c.done){if(o.k!=='end')new Relay(line,to,'table',o.id).post('end')}
+ else if(!c.fresh(o))return;
+ else if(o.k==='data')heard(c,o.d);
+ else if(o.k==='end'){c.ended();relays.delete(o.src)}
+}
+const topic=x=>`ohshit/${code().slice(0,10)}/${x}`;
+let lining=false;
+async function lineOn(){if(line||lining)return;lining=true;try{const l=await bus(topic('table'),code().slice(10),relayed,showPhones);if(peerWant)line=l;else l.close()}catch{setTimeout(()=>peerWant&&lineOn(),5000)}lining=false;showPhones()}
+function lineOff(){for(const c of relays.values())c.close();relays.clear();const l=line;line=null;setTimeout(()=>l?.close(),400)}
+function myToken(){let t=null;try{t=localStorage.getItem(PKEY+'-token');if(!t)localStorage.setItem(PKEY+'-token',t=rnd(20))}catch{}return t||rnd(20)} // lets this device take its place back at once after a restart
 async function phonesOn(){
  peerWant=true;try{localStorage.setItem(PKEY,'1')}catch{}
- stayAwake();
+ stayAwake();lineOn();
  if(peer&&!peer.destroyed){if(peer.disconnected)peer.reconnect();return}
  peerNote='Getting ready…';showPhones();
  try{await need('peerjs.min.js')}catch{peerNote='That needs signal. Trying again…';showPhones();setTimeout(()=>peerWant&&phonesOn(),5000);return}
  if(!peerWant||peer&&!peer.destroyed)return;
- const p=peer=new Peer('ohshit-'+code());
+ const p=peer=new Peer('ohshit-'+code().slice(0,10),{token:myToken()});
  p.on('open',()=>{peerNote='';showPhones()});
- p.on('connection',c=>{c.on('open',()=>{phones.set(c,{seat:null,seen:Date.now()});tell(c);showPhones()});c.on('data',m=>heard(c,m));const gone=()=>{if(phones.delete(c))showPhones()};c.on('close',gone);c.on('error',gone)});
+ p.on('connection',c=>{c.on('open',()=>greet(c));c.on('data',m=>heard(c,m))});
  p.on('disconnected',()=>{if(peerWant&&!p.destroyed)setTimeout(()=>{if(p.disconnected&&!p.destroyed&&peerWant)p.reconnect()},2000)});
  p.on('error',e=>{if(e.type==='peer-unavailable')return;peerNote='Can’t link up just now. Trying again…';showPhones();if(p.destroyed||e.type==='unavailable-id'){p.destroy();if(peer===p)peer=null;setTimeout(()=>peerWant&&phonesOn(),4000)}});
 }
-function phonesOff(){peerWant=false;peerNote='';try{localStorage.removeItem(PKEY)}catch{}peer?.destroy();peer=null;phones.clear();lock?.release?.().catch(()=>{});lock=null}
+function phonesOff(){lineOff();peerWant=false;peerNote='';try{localStorage.removeItem(PKEY)}catch{}const p=peer;peer=null;setTimeout(()=>p?.destroy(),400);phones.clear();lock?.release?.().catch(()=>{});lock=null}
 async function stayAwake(){if(peerWant&&document.visibilityState==='visible')try{lock=await navigator.wakeLock?.request('screen')}catch{}}
 const here=()=>{const seats=new Set([...phones.values()].map(x=>x.seat));return S.game?S.game.names.map((_,i)=>`<li>${esc(nm(i))}<span>${seats.has(i)?'joined':'not yet'}</span></li>`).join(''):''};
-function showPhones(){const e=$('#phl');if(e){e.innerHTML=here();$('#phn').textContent=peerNote||'Ready. Scan this with each player’s camera.'}}
+function showPhones(){const e=$('#phl');if(e){e.innerHTML=here();$('#phn').textContent=!line?.open&&peerNote||'Ready. Scan this with each player’s camera.'}}
 async function viewPhones(){
- openDlg(`<h2>Players’ phones</h2><p class="note" id="phn" role="status"></p><div id="qr"></div><button class="go" data-a="share">Send the link instead</button><ul class="phl" id="phl"></ul><p class="note">Each player picks their name, then taps their own call on their turn. You can still enter anyone’s call here. Keep this phone open while you play.</p><button class="line" data-a="close">Back to the game</button><button class="line" data-a="unlink">Turn this off</button>`);
+ openDlg(`<h2>Players’ phones</h2><p class="note" id="phn" role="status"></p><div id="qr"></div><button class="go" data-a="share">Send the link instead</button><ul class="phl" id="phl"></ul><p class="note">Each player picks their name, then taps their own call on their turn. You can still enter anyone’s call here. Keep this screen on and the app open while you play.</p><button class="line" data-a="close">Back to the game</button><button class="line" data-a="unlink">Turn this off</button>`);
  showPhones();phonesOn();
  try{await need('qrcode.js');const q=qrcode(0,'M');q.addData(joinUrl());q.make();if($('#qr')){$('#qr').innerHTML=q.createSvgTag({scalable:true,margin:2});$('#qr svg').setAttribute('aria-label','QR code to join')}}catch{}
 }
 if(APP){
- setInterval(()=>{for(const[c,x]of phones){if(Date.now()-x.seen>16000){phones.delete(c);c.close();showPhones()}else if(c.open)c.send({t:'ping'})}},4000);
- document.addEventListener('visibilitychange',()=>{if(peerWant&&document.visibilityState==='visible')phonesOn()});
+ let beat=0,left=0;
+ setInterval(()=>{beat++;for(const[c,x]of phones){if(Date.now()-x.seen>(c.slow?50000:16000)){phones.delete(c);c.close();showPhones()}else if(c.open&&(!c.slow||beat%4===0))c.send({t:'ping'})}},4000);
+ document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState!=='visible'){left=Date.now();return}
+  // after a sleep the old line can look open but be dead, so take a fresh one
+  if(peerWant){if(Date.now()-left>10000){if(peer?.open){peer.disconnect();peer.reconnect()}if(line)lineOff()}phonesOn()}
+ });
 }
 
 /* ---------- events ---------- */

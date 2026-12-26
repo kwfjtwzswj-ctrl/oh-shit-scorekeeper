@@ -5,7 +5,7 @@
 join.html is the page other players open to enter their own calls. It borrows its styles and
 a few functions from index.html (the // <shared ...> blocks).
 
-Needs app-parts/: the two Caveat fonts, icon-1024.png, peerjs.min.js, qrcode.js and the licences
+Needs app-parts/: the two Caveat fonts, icon-1024.png, peerjs.min.js, paho-mqtt.min.js, qrcode.js and the licences
 """
 import hashlib, json, pathlib, re, shutil
 from PIL import Image
@@ -36,11 +36,11 @@ swap("</style>", """
 @font-face{font-family:Caveat;font-weight:700;src:url(caveat-700.woff2) format("woff2")}
 /* full screen: keep clear of the notch and the home bar */
 html{background:var(--bg)}
-body::before{content:"";position:fixed;inset:0 0 auto;height:calc(env(safe-area-inset-top)/var(--zz));background:var(--red);z-index:9}
+body::before{content:"";position:fixed;inset:0 0 auto;height:calc(env(safe-area-inset-top));background:var(--red);z-index:9}
 body:has(.tricks)::before{background:light-dark(#231a1c,#3a2f32)}
-.felt{padding-top:calc(14px + env(safe-area-inset-top)/var(--zz))}
-.felt,.set,.sheet{padding-left:max(16px,4vw,env(safe-area-inset-left)/var(--zz));padding-right:max(16px,4vw,env(safe-area-inset-right)/var(--zz))}
-.set,.sheet{padding-bottom:calc(48px + env(safe-area-inset-bottom)/var(--zz))}
+.felt{padding-top:calc(.875rem + env(safe-area-inset-top))}
+.felt,.set,.sheet{padding-left:max(1rem,4vw,env(safe-area-inset-left));padding-right:max(1rem,4vw,env(safe-area-inset-right))}
+.set,.sheet{padding-bottom:calc(3rem + env(safe-area-inset-bottom))}
 button{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 </style>""")
 swap("</body>", """<script>
@@ -51,11 +51,11 @@ navigator.storage?.persist?.();
 
 join = (here / "join.html").read_text(encoding="utf-8")
 shared = re.findall(r"// <shared [a-z]+>\n(.*?)// </shared>", html, re.S)
-assert len(shared) == 4 and join.count("/*STYLE*/") == join.count("/*SHARED*/") == 1
+assert len(shared) == 5 and join.count("/*STYLE*/") == join.count("/*SHARED*/") == 1
 join = join.replace("/*STYLE*/", re.search(r"<style>(.*?)</style>", html, re.S)[1]).replace("/*SHARED*/", "".join(shared))
 (out / "join.html").write_text(join, encoding="utf-8")
 
-for name in ("caveat-500.woff2", "caveat-700.woff2", "OFL.txt", "peerjs.min.js", "peerjs-LICENSE.txt", "qrcode.js"):
+for name in ("caveat-500.woff2", "caveat-700.woff2", "OFL.txt", "peerjs.min.js", "peerjs-LICENSE.txt", "qrcode.js", "paho-mqtt.min.js", "paho-mqtt-LICENSE.txt"):
     shutil.copyfile(parts / name, out / name)
 icon = Image.open(parts / "icon-1024.png").convert("RGB")
 for size in (180, 192, 512):
@@ -68,7 +68,7 @@ for size in (180, 192, 512):
               for s in (192, 512) for p in ("any", "maskable")],
 }, indent=1))
 
-files = ["index.html", "join.html", "peerjs.min.js", "qrcode.js", "manifest.webmanifest", "caveat-500.woff2", "caveat-700.woff2", "icon-180.png", "icon-192.png", "icon-512.png"]
+files = ["index.html", "join.html", "peerjs.min.js", "paho-mqtt.min.js", "qrcode.js", "manifest.webmanifest", "caveat-500.woff2", "caveat-700.woff2", "icon-180.png", "icon-192.png", "icon-512.png"]
 version = hashlib.sha256(b"".join((out / f).read_bytes() for f in files)).hexdigest()[:10]
 (out / "sw.js").write_text("""// Keeps the whole app on the phone so it opens with no signal. Made by build_app.py.
 const CACHE='ohshit-%s',FILES=%s;
