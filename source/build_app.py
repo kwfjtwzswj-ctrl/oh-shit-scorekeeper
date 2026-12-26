@@ -5,7 +5,9 @@
 join.html is the page other players open to enter their own calls. It borrows its styles and
 a few functions from index.html (the // <shared ...> blocks).
 
-Needs app-parts/: the two Caveat fonts, icon-1024.png, peerjs.min.js, paho-mqtt.min.js, qrcode.js and the licences
+openings.js draws the neon sign, the opening animations and the menu's artwork, and makes their sounds.
+
+Needs app-parts/: the Caveat, Bowlby One and Tilt Neon fonts, icon-1024.png, peerjs.min.js, paho-mqtt.min.js, qrcode.js and the licences
 """
 import hashlib, json, pathlib, re, shutil
 from PIL import Image
@@ -28,7 +30,7 @@ swap('content="width=device-width,initial-scale=1">', 'content="width=device-wid
 html, n = re.subn(r'<link href="https://fonts\.googleapis[^>]*>', """<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Oh Shit"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Keep Score"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#b90f2b"><meta name="robots" content="noindex">""", html)
 assert n == 1
 swap("</style>", """
@@ -47,6 +49,8 @@ body:has(.tricks)::before{background:light-dark(#231a1c,#3a2f32)}
 .air body::before{content:none}.air .felt{padding-top:.875rem}.np{box-sizing:content-box;padding-top:var(--clock);padding-left:max(1rem,4vw,env(safe-area-inset-left));padding-right:max(1rem,4vw,env(safe-area-inset-right))}
 .air .felt.hand{padding-bottom:1rem}.air .show{min-height:max(6rem,24dvh)}
 .air .felt:last-child,.air .felt.hand{min-height:calc(100dvh - var(--np) - var(--clock))}
+/* the menu of games keeps clear of the clock too */
+#ks{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}.air #ks{padding-top:calc(var(--np) + var(--clock))}.menu body::before{content:none}
 button{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 </style>""")
 swap("</body>", """<script>
@@ -61,20 +65,21 @@ assert len(shared) == 6 and join.count("/*STYLE*/") == join.count("/*SHARED*/") 
 join = join.replace("/*STYLE*/", re.search(r"<style>(.*?)</style>", html, re.S)[1]).replace("/*SHARED*/", "".join(shared))
 (out / "join.html").write_text(join, encoding="utf-8")
 
-for name in ("caveat-500.woff2", "caveat-700.woff2", "OFL.txt", "peerjs.min.js", "peerjs-LICENSE.txt", "qrcode.js", "paho-mqtt.min.js", "paho-mqtt-LICENSE.txt"):
+shutil.copyfile(here / "openings.js", out / "openings.js")
+for name in ("bowlby-one.woff2", "tilt-neon.woff2", "caveat-500.woff2", "caveat-700.woff2", "OFL.txt", "peerjs.min.js", "peerjs-LICENSE.txt", "qrcode.js", "paho-mqtt.min.js", "paho-mqtt-LICENSE.txt"):
     shutil.copyfile(parts / name, out / name)
 icon = Image.open(parts / "icon-1024.png").convert("RGB")
 for size in (180, 192, 512):
     icon.resize((size, size), Image.LANCZOS).save(out / f"icon-{size}.png")
 
 (out / "manifest.webmanifest").write_text(json.dumps({
-    "id": "./", "name": "Oh Shit scorekeeper", "short_name": "Oh Shit", "start_url": "./", "scope": "./",
-    "display": "standalone", "background_color": "#b90f2b", "theme_color": "#b90f2b",
+    "id": "./", "name": "Keep Score", "short_name": "Keep Score", "start_url": "./", "scope": "./",
+    "display": "standalone", "background_color": "#070304", "theme_color": "#b90f2b",
     "icons": [{"src": f"icon-{s}.png", "sizes": f"{s}x{s}", "type": "image/png", "purpose": p}
               for s in (192, 512) for p in ("any", "maskable")],
 }, indent=1))
 
-files = ["index.html", "join.html", "peerjs.min.js", "paho-mqtt.min.js", "qrcode.js", "manifest.webmanifest", "caveat-500.woff2", "caveat-700.woff2", "icon-180.png", "icon-192.png", "icon-512.png"]
+files = ["index.html", "join.html", "openings.js", "bowlby-one.woff2", "tilt-neon.woff2", "peerjs.min.js", "paho-mqtt.min.js", "qrcode.js", "manifest.webmanifest", "caveat-500.woff2", "caveat-700.woff2", "icon-180.png", "icon-192.png", "icon-512.png"]
 version = hashlib.sha256(b"".join((out / f).read_bytes() for f in files)).hexdigest()[:10]
 (out / "sw.js").write_text("""// Keeps the whole app on the phone so it opens with no signal. Made by build_app.py.
 const CACHE='ohshit-%s',FILES=%s;
