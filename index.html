@@ -89,8 +89,18 @@ td{padding:.3125rem 3px}.next th{height:2rem;color:var(--soft);font-weight:500}
 .tick{position:relative;width:36cqw;height:36cqw;fill:none;stroke:light-dark(#12833a,#62d58c);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.key .note .tick{width:1.25rem;height:1.25rem;vertical-align:-3px}
 h3{font-size:1.3125rem;line-height:1.1;margin:1.25rem 0 0}.gm{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.75rem 0;border-bottom:1px solid var(--line)}.gm div{flex:1 0 100%}.gm b,.gm span{display:block;overflow-wrap:anywhere}.gm .note{margin:0}.gm button{border:1.5px solid var(--line)}.gm .open{background:#b90f2b;color:#fff;border-color:#b90f2b}
 .bk{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.25rem}.bk button{flex:1 1 9.375rem;border:1.5px solid var(--line)}
-/* tablet or phone on its side: trumps beside the calls, so the whole hand fits */
-@media(orientation:landscape) and (min-width:640px){.felt:has(.trump.big){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:2.5rem;align-content:start;align-items:start}.felt:has(.trump.big)>:not(.vh){grid-column:1/-1;width:100%}.felt:has(.trump.big)>.trump.big{grid-column:1;width:13.125rem;margin-inline:0}.felt:has(.trump.big)>ul.calls{grid-column:2;width:100%;max-width:none;margin-inline:0}}
+/* the hand: over or under called, the calls, then the trump filling whatever room is left */
+.felt.hand{min-height:100dvh;display:flex;flex-direction:column}.hand>*{width:100%;flex:none}
+.ou{font-size:min(3.5rem,11.5cqw,8.5dvh);text-align:center;margin-top:min(1rem,2dvh)}
+.hand .made{display:grid;grid-template-columns:repeat(var(--c),1fr);gap:min(.5rem,1.6cqw);max-width:62.5rem;margin-block:min(.875rem,2dvh) 0}
+.felt .made li{display:block;border:0;text-align:center;border-radius:.75rem;padding:min(.5rem,1dvh) .125rem;background:#00000038}
+.felt .made span{display:block;font-weight:600;font-size:clamp(.7rem,calc(88cqw/var(--c)/5.2),min(1.75rem,4dvh));line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.made b{display:block;font-size:min(3.75rem,13cqw,9dvh);line-height:1}
+.show{position:relative;flex:1 1 0!important;min-height:max(6rem,30dvh);margin-top:min(.875rem,2dvh);background:#fff;color:#1b1315;border-radius:1.125rem;box-shadow:0 3px 0 #0005;overflow:hidden;container-type:size}.show>*{position:absolute;inset:0;margin:auto}.show.s{color:#c4122f}
+.show svg{width:min(74cqh,66cqw);height:min(74cqh,66cqw)}.show b{height:max-content;text-align:center;line-height:1;font-size:min(4rem,14cqw)}
+.show .echo{fill:none;stroke:currentColor;stroke-width:.35;opacity:0}.show .rays{inset:-60cqmax;width:220cqmax;height:220cqmax;opacity:.07}
+@media(prefers-reduced-motion:no-preference){.echo{animation:echo 6s linear infinite;animation-delay:calc(var(--i)*-1.5s)}.rays{animation:rays 48s linear infinite}}
+.hand .main{margin:min(1.25rem,2dvh) auto 0}@keyframes echo{from{transform:scale(.9);opacity:.55}to{transform:scale(3.4);opacity:0}}@keyframes rays{to{transform:rotate(1turn)}}
+.vol{width:100%;padding:0;accent-color:var(--mark)}.lk+.row{margin-top:1.25rem}
 @media(orientation:landscape) and (min-width:640px){.cards.suits{grid-template-columns:repeat(5,1fr);max-width:38.75rem}.cards.suits small{font-size:min(1.1875rem,2.5cqw)}.keys{grid-template-columns:repeat(6,1fr)}.k{font-size:min(2rem,4cqw)}.ppl{grid-template-columns:repeat(var(--c3),1fr);--nf:clamp(.875rem,calc(43cqw/var(--c3)/5.2),1.3125rem)}.ppl b{font-size:2.25rem}.hero .num{font-size:min(3.75rem,8cqw);white-space:nowrap}.hero{gap:1rem}.felt:has(.keys){display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr;column-gap:2rem}.felt:has(.keys)>*{width:100%}.felt:has(.keys)>:is(.top,.steps,.off){grid-column:1/-1}.felt:has(.keys)>.hero{grid-area:3/1}.felt:has(.keys)>.ppl{grid-area:4/1;align-self:start}.felt:has(.keys)>.ask1{grid-area:3/2;align-self:end}.felt:has(.keys)>.keys{grid-area:4/2;align-self:start;margin-top:1rem}}
 #qr{max-width:15rem;margin:.75rem auto}#qr svg{display:block;width:100%;height:auto;border-radius:.625rem}.phl{list-style:none;margin:1rem 0 0;padding:0}.phl li{display:flex;justify-content:space-between;padding:.375rem 0;border-bottom:1px solid var(--line);font-weight:700}.phl span{font-weight:500;color:var(--soft)}
 .key{display:flex;gap:.875rem;align-items:center;margin-top:1.25rem}.key .sq{width:7rem;flex:none}.key .sq span{font-size:.9375rem;font-weight:500;color:var(--ink);line-height:.9;text-align:center;white-space:normal}.key .note{margin:0}
@@ -206,6 +216,11 @@ const ico=(k,move)=>`<svg viewBox="0 0 24 24" aria-hidden="true" ${move?`data-mo
 const loop=(e,k,o)=>{e.animate(k,{iterations:Infinity,...o}).startTime=0};
 const PAUSE=1000; // rest between turns, ms
 const turn=(e,ms,fn)=>loop(e,[{transform:fn(0),easing:'ease-in-out'},{transform:fn(360),offset:ms/(ms+PAUSE)},{transform:fn(360)}],{duration:ms+PAUSE});
+/* the big one on the play screen: slow rays, and outlines of the suit rippling out from behind it */
+const RAYS='<svg class="rays" viewBox="-50 -50 100 100" aria-hidden="true"><path d="'+Array.from({length:12},(_,i)=>{const p=a=>(50*Math.cos(a)).toFixed(2)+' '+(50*Math.sin(a)).toFixed(2),a=i*Math.PI/6;return`M0 0 ${p(a)} ${p(a+Math.PI/12)}Z`}).join('')+'"/></svg>';
+const bigTrump=k=>`<div class="show ${SUIT[k].red?'s':''}" role="img" aria-label="Trumps: ${SUIT[k].name}">${RAYS}${k==='N'?'<b>No trumps</b>':[0,1,2,3].map(i=>`<svg class="echo" style="--i:${i}" viewBox="0 0 24 24" aria-hidden="true">${SHAPE[k]}</svg>`).join('')+ico(k,1)}</div>`;
+const overUnder=(bid,h)=>{const d=bid.reduce((a,b)=>a+b,0)-h;return d?`${Math.abs(d)} ${d>0?'over':'under'} called`:'Called exactly'};
+const made=l=>`<ul class="made" style="--c:${l.length<7?l.length:Math.ceil(l.length/2)}">${l.map(([n,v])=>`<li><span>${n}</span><b>${v}</b></li>`).join('')}</ul>`;
 const MOVE={
  H:e=>loop(e,[{color:'#c4122f',easing:'ease-in-out'},{color:'#ffa3b2',easing:'ease-in-out'},{color:'#c4122f'}],{duration:1800}),
  D:e=>turn(e,1600,a=>`perspective(200px) rotateY(${a}deg)`),
@@ -217,7 +232,7 @@ const animate=()=>{if(!matchMedia('(prefers-reduced-motion:reduce)').matches)app
 
 function viewSetup(){
  const s=S.setup;
- if(!s.n)return `<section class="felt" ${saved().length||APP?'':'style="min-height:100dvh"'}><div class="top"><b>Oh Shit scorekeeper</b><button data-a="look">Text</button></div><h1 tabindex="-1">How many players?</h1><div class="cards">${[2,3,4,5,6,7,8,9,10].map(n=>card('n',n)).join('')}</div></section>${saved().length||APP?`<section class="set"><h2>Your games</h2><div id="gl">${viewGames()}</div></section>`:''}`;
+ if(!s.n)return `<section class="felt" ${saved().length||APP?'':'style="min-height:100dvh"'}><div class="top"><b>Oh Shit scorekeeper</b><button data-a="look">Settings</button></div><h1 tabindex="-1">How many players?</h1><div class="cards">${[2,3,4,5,6,7,8,9,10].map(n=>card('n',n)).join('')}</div></section>${saved().length||APP?`<section class="set"><h2>Your games</h2><div id="gl">${viewGames()}</div></section>`:''}`;
  const idx=Array.from({length:s.n},(_,i)=>i);
  return `<section class="felt"><div class="top"><b>Oh Shit scorekeeper</b><button data-a="n0">Back</button></div><h1 tabindex="-1">Who’s playing?</h1><p class="sub">Go clockwise around the table.</p></section>
  <section class="set">${idx.map(i=>`<div class="row"><input type="text" id="name${i}" data-name="${i}" maxlength="16" autocomplete="off" aria-label="Player ${i+1} name" placeholder="Player ${i+1}" value="${esc(s.names[i]||'')}"></div>`).join('')}
@@ -251,13 +266,13 @@ function viewPrompt(){
   const al=allowed(i),hk=al.find(x=>x.hook);
   b=`<div class="hero">${trumpTile()}<div><span class="num">${sum(r.bid)} <small>of ${r.h}</small></span><p>tricks called</p></div></div>${people('bid',i)}<div class="ask1"><h1 tabindex="-1">${esc(nm(i))}’s call?</h1>${hk?`<p class="sub">Dealer can’t say ${hk.v}</p>`:i===d?'<p class="sub">Dealer</p>':''}</div>${keys(al)}`;
  }else if(g.stage==='play'){
-  b=`<h1 class="vh" tabindex="-1">Play the hand</h1>${trumpTile(1)}<ul class="calls">${order().map(k=>`<li><span>${esc(nm(k))}</span><span class="num">${r.bid[k]}</span></li>`).join('')}</ul><button class="main" data-a="took">Hand played</button>`;
+  b=`<h1 class="ou" tabindex="-1">${overUnder(r.bid,r.h)}</h1>${made(order().map(k=>[esc(nm(k)),r.bid[k]]))}${r.suit?bigTrump(r.suit):''}<button class="main" data-a="took">Hand played</button>`;
  }else if(g.stage==='took'){
   const al=allowed(i),s=sum(r.took),only=al.filter(x=>x.ok).length===1;
   b=`<div class="hero"><div><span class="num">${s} <small>of ${r.h}</small></span><p>tricks taken</p></div></div>${people('took',i)}<div class="ask1"><h1 tabindex="-1">${esc(nm(i))} took?</h1>${only?`<p class="sub">Only ${r.h-s} left</p>`:''}</div>${keys(al)}`;
  }else if(g.stage==='done')b=`<h1 class="vh" tabindex="-1">Standings after round ${g.r+1}</h1>`;
  else{const t=g.names.map((_,k)=>total(k)),top=Math.max(...t),w=t.flatMap((x,k)=>x===top?[esc(nm(k))]:[]);b=`<h1 tabindex="-1" style="margin-top:.5rem">${w.join(' and ')} ${w.length>1?'tie':'wins'} on ${top}</h1>`}
- return `<section class="felt ${g.stage==='took'?'tricks':''}">${head}${b}</section>`;
+ return `<section class="felt ${g.stage==='took'?'tricks':g.stage==='play'?'hand':''}">${head}${b}</section>`;
 }
 function viewStandings(){
  const g=S.game,r=cur(),over=g.stage==='over',t=g.names.map((_,k)=>total(k)),rank=t.map((_,k)=>k).sort((x,y)=>t[y]-t[x]),d=(g.dealer+g.r)%g.n,last=g.r===g.rounds.length-1;
@@ -282,21 +297,43 @@ function viewEdit(){
 }
 function viewMenu(){
  const g=S.game;
- return `<h2>Game</h2>${APP?'<button class="go" style="margin-top:.75rem" data-a="phones">Players’ phones</button>':''}<p class="note">Rename players</p>${g.names.map((x,i)=>`<div class="row"><input type="text" id="re${i}" data-re="${i}" maxlength="16" autocomplete="off" aria-label="Player ${i+1} name" value="${esc(x)}"></div>`).join('')}<div class="f"><label for="mode">Trumps</label><select id="mode" data-mode="1">${opts(TRUMP,g.trump||'off')}</select></div>${orderBox('ordg',g)}${cur().suit&&g.stage!=='over'?`<div class="f"><label for="fixs">Trumps this round</label><select id="fixs" data-fix="1">${opts(SUIT,cur().suit)}</select></div>`:''}<button class="line" style="margin-top:1.5rem" data-a="look">Font and text size</button><button class="go" style="margin-top:.6rem" data-a="close">Done</button>${g.stage!=='over'&&g.rounds.some(full)?'<button class="line" data-a="over">Finish early and see the result</button>':''}<button class="line" data-a="games">Your games</button><button class="line" data-a="new">Start a new game</button><p class="note">This game is kept under Your games.</p>`;
+ return `<h2>Game</h2>${APP?'<button class="go" style="margin-top:.75rem" data-a="phones">Players’ phones</button>':''}<p class="note">Rename players</p>${g.names.map((x,i)=>`<div class="row"><input type="text" id="re${i}" data-re="${i}" maxlength="16" autocomplete="off" aria-label="Player ${i+1} name" value="${esc(x)}"></div>`).join('')}<div class="f"><label for="mode">Trumps</label><select id="mode" data-mode="1">${opts(TRUMP,g.trump||'off')}</select></div>${orderBox('ordg',g)}${cur().suit&&g.stage!=='over'?`<div class="f"><label for="fixs">Trumps this round</label><select id="fixs" data-fix="1">${opts(SUIT,cur().suit)}</select></div>`:''}<button class="line" style="margin-top:1.5rem" data-a="look">Text and sound</button><button class="go" style="margin-top:.6rem" data-a="close">Done</button>${g.stage!=='over'&&g.rounds.some(full)?'<button class="line" data-a="over">Finish early and see the result</button>':''}<button class="line" data-a="games">Your games</button><button class="line" data-a="new">Start a new game</button><p class="note">This game is kept under Your games.</p>`;
 }
 function openDlg(h){dlg.innerHTML=h;if(!dlg.open)dlg.showModal()}
 // <shared look>
-/* ---------- font and text size: each device keeps its own ---------- */
+/* ---------- font, text size and tap sounds: each device keeps its own ---------- */
 const FONT={clear:['Clear',"system-ui,-apple-system,'Segoe UI',Roboto,sans-serif"],round:['Rounded',"ui-rounded,'SF Pro Rounded','Arial Rounded MT Bold',Nunito,system-ui,sans-serif"],serif:['Classic',"ui-serif,Georgia,'Times New Roman',serif"],hand:['Handwritten',"Caveat,'Bradley Hand',Noteworthy,cursive"]};
+/* tap sounds are made on the spot, so there is nothing to download */
+let ctx=null;
+const tone=(t,type,from,to,len,level)=>{const o=ctx.createOscillator(),a=ctx.createGain();o.type=type;o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+len);a.gain.setValueAtTime(level,t);a.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(a).connect(ctx.out);o.start(t);o.stop(t+len)};
+const SOUND={
+ click:['Click',t=>{tone(t,'square',2400,900,.018,.5);tone(t+.012,'square',1500,700,.014,.25)}],
+ pop:['Pop',t=>tone(t,'sine',260,900,.07,1)],
+ wood:['Wood block',t=>{tone(t,'sine',900,780,.07,1);tone(t,'triangle',2100,1700,.03,.35)}],
+ bell:['Bell',t=>{tone(t,'sine',1319,1319,.4,.5);tone(t,'sine',2637,2637,.22,.2)}]};
+function play(){
+ if(!look.on||!look.v)return;
+ try{
+  if(!ctx||ctx.state==='closed'){ctx=new(window.AudioContext||window.webkitAudioContext)();ctx.out=ctx.createGain();ctx.out.connect(ctx.destination)}
+  ctx.out.gain.value=(look.v/100)**2;
+  const go=()=>SOUND[look.s][1](ctx.currentTime+.005);ctx.state==='running'?go():ctx.resume().then(go,()=>{});
+ }catch{}
+}
+document.addEventListener('change',e=>{
+ if(e.target.id==='vol'){look.v=+e.target.value;keepLook();play()}
+ if(e.target.id==='snd'){look.on=e.target.checked;keepLook();const y=dlg.scrollTop,d=document.createElement('div');d.innerHTML=viewLook();const end=dlg.querySelector('.go');while(dlg.firstChild!==end)dlg.firstChild.remove();end.before(...d.childNodes);dlg.scrollTop=y;$('#snd').focus();play()}
+});
 const SIZE={m:['Medium',1],l:['Large',1.15],x:['Extra large',1.3],h:['Huge',1.45]};
-let look={f:'clear',z:'l'};
-try{const x=JSON.parse(localStorage.getItem('ohshit-look'));if(x&&x.f in FONT&&x.z in SIZE)look={f:x.f,z:x.z}}catch{}
+let look={f:'clear',z:'l',on:true,s:'click',v:60};
+try{const x=JSON.parse(localStorage.getItem('ohshit-look'));if(x&&x.f in FONT&&x.z in SIZE)look={...look,f:x.f,z:x.z,on:x.on!==false,s:x.s in SOUND?x.s:'click',v:x.v>=0&&x.v<=100?+x.v:60}}catch{}
 function dress(){ // a tablet sits further away than a phone, so everything there is a quarter bigger again
  const z=SIZE[look.z][1]*(Math.min(innerWidth,innerHeight)>=600?1.25:1),h=document.documentElement;
  h.style.setProperty('--hand',FONT[look.f][1]);h.style.fontSize=16*z+'px';h.dataset.font=look.f;
 }
-const viewLook=()=>`<h2>Text</h2><p class="note">Font</p><div class="lk">${Object.entries(FONT).map(([k,x])=>`<button data-look="f" data-to="${k}" aria-pressed="${look.f===k}" style="font-family:${x[1].replace(/"/g,'')}">${x[0]}</button>`).join('')}</div><p class="note">Size</p><div class="lk">${Object.entries(SIZE).map(([k,x])=>`<button data-look="z" data-to="${k}" aria-pressed="${look.z===k}">${x[0]}</button>`).join('')}</div>`;
-function setLook(b){look[b.dataset.look]=b.dataset.to;try{localStorage.setItem('ohshit-look',JSON.stringify(look))}catch{}dress()}
+const viewLook=()=>`<h2>Text and sound</h2><p class="note">Font</p><div class="lk">${Object.entries(FONT).map(([k,x])=>`<button data-look="f" data-to="${k}" aria-pressed="${look.f===k}" style="font-family:${x[1].replace(/"/g,'')}">${x[0]}</button>`).join('')}</div><p class="note">Size</p><div class="lk">${Object.entries(SIZE).map(([k,x])=>`<button data-look="z" data-to="${k}" aria-pressed="${look.z===k}">${x[0]}</button>`).join('')}</div>
+<div class="row"><label for="snd">Tap sounds</label><input type="checkbox" id="snd" ${look.on?'checked':''}></div>${look.on?`<div class="lk">${Object.entries(SOUND).map(([k,x])=>`<button data-look="s" data-to="${k}" aria-pressed="${look.s===k}">${x[0]}</button>`).join('')}</div><div class="f"><label for="vol">Volume</label><input type="range" class="vol" id="vol" min="0" max="100" step="5" value="${look.v}"></div>`:''}`;
+function keepLook(){try{localStorage.setItem('ohshit-look',JSON.stringify(look))}catch{}}
+function setLook(b){look[b.dataset.look]=b.dataset.to;keepLook();dress();if(b.dataset.look==='s')play()}
 dress();addEventListener('resize',dress);
 // </shared>
 // <shared feel>
@@ -554,10 +591,10 @@ const act={
  drop(){keep(offer.game);offer=null;bar()}
 };
 document.addEventListener('click',e=>{
- const lk=e.target.closest('[data-look]');if(lk){setLook(lk);act.look();dlg.querySelector(`[data-to="${lk.dataset.to}"]`).focus();return}
+ const lk=e.target.closest('[data-look]');if(lk){const y=dlg.scrollTop;setLook(lk);act.look();dlg.scrollTop=y;dlg.querySelector(`[data-to="${lk.dataset.to}"]`).focus();return}
  const over=e.target.closest('.hx label'),b=over?over.previousElementSibling:e.target.closest('[data-a]');if(!b)return;
  // the label must still be on the page when the click ends, or iOS drops its tick
- if(over)setTimeout(()=>tap(b));else{navigator.vibrate?.(8);tap(b)}
+ play();if(over)setTimeout(()=>tap(b));else{navigator.vibrate?.(8);tap(b)}
 });
 function tap(b){
  if(!b.isConnected)return;
