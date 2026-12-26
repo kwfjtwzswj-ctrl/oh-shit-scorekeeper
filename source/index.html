@@ -96,10 +96,10 @@ h3{font-size:1.3125rem;line-height:1.1;margin:1.25rem 0 0}.gm{display:flex;flex-
 .show .echo{fill:none;stroke:currentColor;stroke-width:.35;opacity:0}.show .rays{inset:-60cqmax;width:220cqmax;height:220cqmax;opacity:.07}
 @media(prefers-reduced-motion:no-preference){.echo{animation:echo 6s linear infinite;animation-delay:calc(var(--i)*-1.5s)}.rays{animation:rays 48s linear infinite}}
 .hand .main{margin:min(1.25rem,2dvh) auto 0}@keyframes echo{from{transform:scale(.9);opacity:.55}to{transform:scale(3.4);opacity:0}}@keyframes rays{to{transform:rotate(1turn)}}
-/* one quiet line at the foot of the play screen */
-.np{display:flex;align-items:center;gap:.6rem;margin-top:min(.6rem,1.2dvh)!important;max-width:42rem;min-height:1.5rem;color:#ffe3e7;font-size:min(1rem,4cqw);line-height:1.5rem;text-decoration:none;visibility:hidden}.np.on{visibility:visible}
-.np b{flex:none;font-size:.8em;opacity:.8}.np .run1{flex:1;overflow:hidden;white-space:nowrap}.np .run1 span{display:inline-block;padding-right:3rem}
-@media(prefers-reduced-motion:reduce){.np .run1{text-overflow:ellipsis}}
+/* the ticker: one line at the foot of the play screen, always on the move */
+.np{display:flex;align-items:center;justify-content:center;gap:.6rem;margin-top:min(.6rem,1.2dvh)!important;max-width:62.5rem;min-height:1.6rem;color:#ffe3e7;font-size:min(1.125rem,4.4cqw);line-height:1.6rem;text-decoration:none;visibility:hidden}.np.on{visibility:visible}
+.np b{flex:none;font-size:.8em;opacity:.8}.np .run1{flex:1;display:flex;overflow:hidden;white-space:nowrap;-webkit-mask:linear-gradient(90deg,#0000,#000 1.5rem calc(100% - 1.5rem),#0000);mask:linear-gradient(90deg,#0000,#000 1.5rem calc(100% - 1.5rem),#0000)}.np .run1 span{flex:none}.np i{font-style:normal;opacity:.75;margin:0 .4em 0 2.5rem}.np .run1 span::after{content:"";display:inline-block;width:2.5rem}
+.np.still .run1{flex:0 1 auto;display:block;white-space:normal;text-align:center;-webkit-mask:none;mask:none}.np.still i{margin-left:1rem}.np.still .run1 span::after{content:none}
 .vol{width:100%;padding:0;accent-color:var(--mark)}.lk+.row{margin-top:1.25rem}
 @media(orientation:landscape) and (min-width:640px){.cards.suits{grid-template-columns:repeat(5,1fr);max-width:38.75rem}.cards.suits small{font-size:min(1.1875rem,2.5cqw)}.keys{grid-template-columns:repeat(6,1fr)}.k{font-size:min(2rem,4cqw)}.ppl{grid-template-columns:repeat(var(--c3),1fr);--nf:clamp(.875rem,calc(43cqw/var(--c3)/5.2),1.3125rem)}.ppl b{font-size:2.25rem}.hero .num{font-size:min(3.75rem,8cqw);white-space:nowrap}.hero{gap:1rem}.felt:has(.keys){display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr;column-gap:2rem}.felt:has(.keys)>*{width:100%}.felt:has(.keys)>:is(.top,.steps,.off){grid-column:1/-1}.felt:has(.keys)>.hero{grid-area:3/1}.felt:has(.keys)>.ppl{grid-area:4/1;align-self:start}.felt:has(.keys)>.ask1{grid-area:3/2;align-self:end}.felt:has(.keys)>.keys{grid-area:4/2;align-self:start;margin-top:1rem}}
 #qr{max-width:15rem;margin:.75rem auto}#qr svg{display:block;width:100%;height:auto;border-radius:.625rem}.phl{list-style:none;margin:1rem 0 0;padding:0}.phl li{display:flex;justify-content:space-between;padding:.375rem 0;border-bottom:1px solid var(--line);font-weight:700}.phl span{font-weight:500;color:var(--soft)}
@@ -454,13 +454,13 @@ async function connect(){
 /* ---------- Spotify ticker (app build only) ----------
    Uses the owner's own Spotify developer app; its client ID and the sign-in stay on this device. Reads the current song, nothing else. */
 const SPKEY=KEY+'-spotify',HOME=location.origin+location.pathname.replace(/index[.]html$/,'');
-let track=null,spTimer=null,spWait=0,spNote='',spBusy=null;
+let track=null,upNext='',upAt=0,spTimer=null,spWait=0,spNote='',spBusy=null;
 const keepSp=()=>{try{sp?localStorage.setItem(SPKEY,JSON.stringify(sp)):localStorage.removeItem(SPKEY)}catch{}};
 const url64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/[+]/g,'-').replace(/[/]/g,'_').replace(/=+$/,'');
 async function spSignIn(id){
  const verifier=url64(crypto.getRandomValues(new Uint8Array(64))),state=url64(crypto.getRandomValues(new Uint8Array(16)));
  sp={id,verifier,state};keepSp();
- location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:id,response_type:'code',redirect_uri:HOME,state,scope:'user-read-currently-playing',code_challenge_method:'S256',code_challenge:url64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)))});
+ location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:id,response_type:'code',redirect_uri:HOME,state,scope:'user-read-currently-playing user-read-playback-state',code_challenge_method:'S256',code_challenge:url64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)))});
 }
 /* resolves true with a fresh token in sp, false if Spotify refused; throws if there is no signal */
 async function spToken(body){
@@ -468,7 +468,7 @@ async function spToken(body){
  if(r.status===429||r.status>=500)throw 0;
  const t=await r.json().catch(()=>({}));
  if(!r.ok||!t.access_token){spNote=t.error==='invalid_client'?'Spotify didn’t recognise that Client ID.':'Spotify needs you to sign in again.';if(t.error!=='invalid_client')sp={id:sp.id};keepSp();return false}
- sp={id:sp.id,access:t.access_token,refresh:t.refresh_token||sp.refresh,until:Date.now()+(t.expires_in-60)*1000};spNote='';keepSp();return true;
+ sp={id:sp.id,access:t.access_token,refresh:t.refresh_token||sp.refresh,until:Date.now()+(t.expires_in-60)*1000,scope:t.scope||sp.scope||''};spNote='';keepSp();return true;
 }
 async function spBack(){ // coming back from Spotify's sign-in page
  const q=new URLSearchParams(location.search);if(!q.get('state')||!(q.get('code')||q.get('error')))return;
@@ -478,6 +478,8 @@ async function spBack(){ // coming back from Spotify's sign-in page
  else try{await spToken({grant_type:'authorization_code',code:q.get('code'),redirect_uri:HOME,code_verifier:sp.verifier})}catch{spNote='No answer from Spotify. Check the signal and try again.'}
  render();viewSpotify();spPoll();
 }
+const title=i=>[i.name,(i.artists||[]).map(a=>a.name).join(', ')||i.show?.name].filter(Boolean).join(' · ');
+const canQueue=()=>/user-read-playback-state/.test(sp?.scope||''); // sign-ins from before the ticker showed the next song lack this
 async function spPoll(){
  clearTimeout(spTimer);if(!sp?.refresh||S.game?.stage!=='play'||document.visibilityState!=='visible')return;
  let next=10000;
@@ -491,21 +493,31 @@ async function spPoll(){
   else if(r.status===204)track=null;
   else if(r.ok){
    const j=await r.json(),i=j.item;spNote='';
-   track=j.is_playing&&i?{t:[i.name,(i.artists||[]).map(a=>a.name).join(', ')||i.show?.name].filter(Boolean).join(' · '),url:String(i.external_urls?.spotify||'')}:null;
+   const was=track?.t;track=j.is_playing&&i?{t:title(i),url:String(i.external_urls?.spotify||'')}:null;
+   if(track&&canQueue()&&(track.t!==was||Date.now()-upAt>25000)){
+    if(track.t!==was)upNext='';upAt=Date.now();
+    const q=await fetch('https://api.spotify.com/v1/me/player/queue',{headers:{Authorization:'Bearer '+sp.access}}).catch(()=>null);
+    if(q?.status===429)spWait=Date.now()+1000*(+q.headers.get('Retry-After')||60);
+    else if(q?.ok){const n=(await q.json()).queue?.[0],t=n?title(n):'';upNext=t===track.t?'':t} // with nothing lined up, Spotify repeats the current song
+   }
    if(track&&i.duration_ms)next=Math.min(next,Math.max(2000,i.duration_ms-j.progress_ms+1000));
   }
  }catch{} // no signal: keep the last song and ask again
  showTrack();clearTimeout(spTimer);spTimer=setTimeout(spPoll,next);
 }
 function showTrack(){
- const e=$('#np');if(!e)return;e.classList.toggle('on',!!track);if(!track||e.dataset.t===track.t)return;
- e.dataset.t=track.t;if(/^https:[/][/]open[.]spotify[.]com[/]/.test(track.url))e.href=track.url;else e.removeAttribute('href');
- e.innerHTML=`<b>Spotify</b><span class="run1"><span>${esc(track.t)}</span></span>`;
- const o=e.querySelector('.run1'),a=o.firstChild,w=a.offsetWidth;
- if(w-48>o.clientWidth&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const b=a.cloneNode(true);b.setAttribute('aria-hidden','true');o.append(b);for(const x of[a,b])x.animate([{transform:'none'},{transform:'none',offset:.15},{transform:`translateX(-${w}px)`}],{duration:w*28+2000,iterations:Infinity})}
+ const e=$('#np');if(!e)return;e.classList.toggle('on',!!track);if(!track)return;
+ const key=track.t+'|'+upNext;if(e.dataset.t===key)return;e.dataset.t=key;
+ if(/^https:[/][/]open[.]spotify[.]com[/]/.test(track.url))e.href=track.url;else e.removeAttribute('href');
+ e.innerHTML=`<b>Spotify</b><span class="run1"><span>${esc(track.t)}${upNext?`<i>Next:</i>${esc(upNext)}`:''}</span></span>`;
+ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;e.classList.toggle('still',still);if(still)return;
+ // enough copies to fill the line, all sliding left by exactly one copy, so the join never shows
+ const o=e.querySelector('.run1'),a=o.firstChild,w=a.offsetWidth;if(!w)return;
+ for(let n=Math.ceil(o.clientWidth/w);n>0;n--){const c=a.cloneNode(true);c.setAttribute('aria-hidden','true');o.append(c)}
+ for(const x of o.children)loop(x,[{transform:'none'},{transform:`translateX(-${w}px)`}],{duration:w*20});
 }
 function viewSpotify(){
- openDlg(`<h2>Spotify ticker</h2>${spNote?`<p class="note" role="status"><b>${spNote}</b></p>`:''}${sp?.refresh?'<p class="note">Signed in. While a hand is being played, the current song shows at the foot of the screen.</p><button class="go" data-a="close">Done</button><button class="line" data-a="spoff">Sign out</button>'
+ openDlg(`<h2>Spotify ticker</h2>${spNote?`<p class="note" role="status"><b>${spNote}</b></p>`:''}${sp?.refresh?`<p class="note">Signed in. While a hand is being played, the current song and the next one run along the foot of the screen.</p>${canQueue()?'':'<p class="note"><b>To show the next song too, Spotify needs you to sign in once more.</b></p><button class="go" data-a="spmore">Sign in again</button>'}<button class="go" data-a="close">Done</button><button class="line" data-a="spoff">Sign out</button>`
  :`<p class="note">In your Spotify developer dashboard, create an app with this Redirect URI, then paste its Client ID here. You only do this once.</p><p class="note" style="overflow-wrap:anywhere;-webkit-user-select:text;user-select:text">${esc(HOME)}</p><div class="f"><label for="spid">Client ID</label><input type="text" id="spid" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(sp?.id||'')}"></div><button class="go" data-a="spin">Sign in to Spotify</button><button class="line" data-a="close">Not now</button>`}`);
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')spPoll()});
@@ -631,7 +643,8 @@ const act={
  menu(){openDlg(viewMenu());return 1},
  spotify(){viewSpotify();return 1},
  spin(){const id=$('#spid').value.trim();if(/^[0-9a-f]{32}$/i.test(id))spSignIn(id);else{spNote='A Client ID is 32 letters and numbers. Please check it.';const v=sp;sp={id:id.slice(0,64)};viewSpotify();sp=v}return 1},
- spoff(){sp={id:sp.id};track=null;spNote='';keepSp();viewSpotify();return 1},
+ spmore(){spSignIn(sp.id);return 1},
+ spoff(){sp={id:sp.id};track=null;upNext='';spNote='';keepSp();viewSpotify();return 1},
  phones(){viewPhones();return 1},
  look(){openDlg(viewLook()+'<button class="go" data-a="close">Done</button>');return 1},
  unlink(){phonesOff();dlg.close()},
