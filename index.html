@@ -87,7 +87,7 @@ button{cursor:pointer;border:0;border-radius:.5rem;padding:.5rem 1rem;font-weigh
 /* avatars, and the table seen from above */
 .av{display:grid;place-items:center;width:var(--z,2.75rem);height:var(--z,2.75rem);border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--glow) 30%,#0a0306),#0a0306);box-shadow:0 0 0 2px var(--tube),0 0 .7rem var(--glow);overflow:hidden;flex:none}
 .av svg{width:68%;height:68%;fill:none;stroke:var(--tube);stroke-linecap:round;stroke-linejoin:round}.av svg .in{fill:#0a0306;stroke:var(--core);stroke-width:.65}.av svg .hot{stroke:var(--core)}.av b,.gc .av b{font:400 calc(var(--z,2.75rem)*.56)/1 "Tilt Neon",var(--hand);color:var(--core);text-shadow:0 0 .12em var(--tube),0 0 .4em var(--glow)}.av img{width:100%;height:100%;object-fit:cover}
-.fb{flex:none;padding:0;min-height:0;border-radius:50%}.bigav{--z:8rem;display:grid;place-items:center;margin:1rem 0}.cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(3.5rem,1fr));gap:.6rem;margin-top:1rem;--z:3.1rem}.cast button{padding:.2rem;display:grid;place-items:center;min-height:0;border-radius:50%;opacity:.7}.cast [aria-pressed=true]{opacity:1;outline:3px solid #fff}
+.fb{flex:none;padding:0;min-height:0;border-radius:50%}.bigav{--z:8rem;display:grid;place-items:center;margin:1rem 0}.bigav canvas{display:block;width:100%;height:100%;border-radius:50%;touch-action:none;cursor:grab}.bigav canvas:active{cursor:grabbing}.zm{display:flex;align-items:center;gap:.75rem;font-weight:700}.zm input{flex:1;min-width:0;height:2.75rem;accent-color:var(--tube)}#mvn{text-align:center;margin-top:0}.cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(3.5rem,1fr));gap:.6rem;margin-top:1rem;--z:3.1rem}.cast button{padding:.2rem;display:grid;place-items:center;min-height:0;border-radius:50%;opacity:.7}.cast [aria-pressed=true]{opacity:1;outline:3px solid #fff}
 .tt{position:relative;width:100%;aspect-ratio:2/1;max-width:26rem;margin:0 auto .75rem;container-type:inline-size;--z:calc(17cqw*var(--av))}.felt .tt{--z:calc(17cqw*var(--av))}
 .top1{position:absolute;inset:15% 11%;border-radius:50%/50%;background:radial-gradient(#12603c55,#0a2a1d 70%,#06170f);box-shadow:0 0 0 3px #5cf09a,0 0 1.2rem #00c853,inset 0 0 1.6rem #00c85380,inset 0 0 0 .5rem #06170f,inset 0 0 0 calc(.5rem + 1.5px) #5cf09a66}
 .mid{position:absolute;inset:0;display:grid;place-items:center}.mid i{grid-area:1/1;width:11cqw;aspect-ratio:5/7;display:grid;place-items:center;border-radius:1.2cqw;background:var(--glass);box-shadow:0 0 0 1.5px var(--tube),0 0 .5rem var(--glow);transform-origin:50% 120%;transform:rotate(var(--r))}.mid svg{width:66%;height:auto}
@@ -117,7 +117,7 @@ input:is([type=text],[type=email],[type=password]),select{width:100%;border:1.5p
 .f{margin-top:1.125rem}.f>label{display:block;font-weight:700;margin-bottom:.375rem}
 input[type=checkbox]{width:1.625rem;height:1.625rem;min-height:0;accent-color:var(--mark)}
 .step{display:flex;align-items:center;flex:none}.step button{width:2.75rem;padding:0;font-size:1.5rem;border:1.5px solid var(--line)}.step output{width:2.5rem;text-align:center;font:700 1.625rem/1 var(--hand)}
-.go{background:#6d0c22;color:#fff;box-shadow:var(--lit);width:100%;padding:.75rem;margin-top:1.5rem;font-size:1.25rem}.go:disabled{opacity:.45}
+.go{display:block;background:#6d0c22;color:#fff;box-shadow:var(--lit);width:100%;padding:.75rem;margin-top:1.5rem;font-size:1.25rem}.go:disabled{opacity:.45}
 .line{border:1.5px solid var(--line);width:100%;margin-top:.625rem}
 .note{color:var(--soft);font-size:.9375rem;margin-top:.5rem}
 .sheet{padding:1.5rem max(1rem,4vw) 3rem}.scroll{overflow-x:auto;margin-top:.75rem}
@@ -157,7 +157,7 @@ h3{font-size:1.3125rem;line-height:1.1;margin:1.25rem 0 0}.gm{display:flex;flex-
 .stt{table-layout:auto;margin-top:.75rem}.stt :is(th,td){padding:.55rem .25rem;border-bottom:1px solid var(--line);text-align:right;min-width:0;width:auto;font-size:1.0625rem}.stt :is(th,td):first-child{text-align:left;width:40%}.stt thead th{font-size:.875rem;font-weight:500;color:var(--soft)}.stt button{padding:.25rem 0;min-height:2.75rem;text-align:left;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:.875rem}.tiles div{border:1px solid var(--line);border-radius:.75rem;padding:.5rem;text-align:center}.tiles b{display:block;font-size:min(1.75rem,7cqw);line-height:1.15}.tiles span{font-size:.875rem;color:var(--soft)}
 .plot{display:block;width:100%;height:auto;margin-top:.25rem}.plot text{font:500 11px var(--hand);fill:var(--soft)}.plot .gl{stroke:var(--line);stroke-width:1}.plot .ln{fill:none;stroke:var(--mark);stroke-width:2;stroke-linejoin:round}.plot .pt{fill:var(--mark);stroke:var(--bg);stroke-width:2}.plot .pt.sel{stroke:var(--ink)}.plot .hit{fill:#0000;cursor:pointer}.plot .end{fill:var(--ink);font-weight:700}
-.sw{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.5rem}.sw :is(button,input){width:3rem;height:3rem;min-height:0;padding:0;border-radius:50%;border:2px solid var(--line);cursor:pointer}.sw [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}.sw input{-webkit-appearance:none;appearance:none;overflow:hidden;background:conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red)}.sw input::-webkit-color-swatch-wrapper{padding:.7rem}.sw input::-webkit-color-swatch{border:2px solid #fff;border-radius:50%}
+.sw{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.5rem}.sw :is(button,input){width:3rem;height:3rem;min-height:0;padding:0;border-radius:50%;border:2px solid var(--line);cursor:pointer}.sw.tints{display:grid;grid-template-columns:repeat(6,1fr);justify-items:center;gap:.6rem .25rem}.sw.tints button{width:min(3rem,10vw);height:min(3rem,10vw)}.sw [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}.sw input{-webkit-appearance:none;appearance:none;overflow:hidden;background:conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red)}.sw input::-webkit-color-swatch-wrapper{padding:.7rem}.sw input::-webkit-color-swatch{border:2px solid #fff;border-radius:50%}
 .vol{width:100%;padding:0;accent-color:var(--mark)}.lk+.row{margin-top:1.25rem}
 @media(orientation:landscape) and (min-width:640px){.cards.suits{grid-template-columns:repeat(5,1fr);max-width:38.75rem}.cards.suits small{font-size:min(1.1875rem,2.5cqw)}.keys{grid-template-columns:repeat(6,1fr)}.k{font-size:min(2rem,4cqw)}.ppl{grid-template-columns:repeat(var(--c3),1fr);--nf:clamp(.875rem,calc(43cqw/var(--c3)/5.2),1.3125rem)}.ppl b{font-size:2.25rem}.hero .num{font-size:min(3.75rem,8cqw);white-space:nowrap}.hero{gap:1rem}.felt:has(.keys){display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr;column-gap:2rem}.felt:has(.keys)>*{width:100%}.felt:has(.keys)>:is(.top,.steps,.off){grid-column:1/-1}.felt:has(.keys)>.hero{grid-area:3/1}.felt:has(.keys)>.ppl{grid-area:4/1;align-self:start}.felt:has(.keys)>.ask1{grid-area:3/2;align-self:end}.felt:has(.keys)>.keys{grid-area:4/2;align-self:start;margin-top:1rem}}
 #qr{max-width:15rem;margin:.75rem auto}#qr svg{display:block;width:100%;height:auto;border-radius:.625rem;box-shadow:var(--lit)}.phl{list-style:none;margin:1rem 0 0;padding:0}.phl li{display:flex;justify-content:space-between;padding:.375rem 0;border-bottom:1px solid var(--line);font-weight:700}.phl span{font-weight:500;color:var(--soft)}
@@ -174,9 +174,9 @@ dialog{border:0;box-shadow:var(--lit);border-radius:.875rem;padding:1.25rem;widt
 #ks header{position:relative;padding:1.25rem max(1rem,4vw) 0}#ks .qm{position:absolute;top:1rem;right:max(1rem,4vw)}#ks canvas{display:block}#ks h2{font-size:clamp(1.75rem,6vw,2.5rem);margin-top:clamp(1rem,3.5vh,2rem)}
 .games{flex:1;min-height:9rem;padding:1rem max(1rem,4vw) 1.5rem;display:grid}.game{position:relative;padding:0;border-radius:1.125rem;overflow:hidden;box-shadow:0 0 0 2px #ff4f73,0 0 22px #ff1f4b80}.game:active{translate:0 3px}.game canvas{position:absolute;inset:0;width:100%;height:100%}
 @keyframes in{from{opacity:0;transform:translateY(.5rem)}}@keyframes pop{from{opacity:0;transform:scale(.7)}}@keyframes lit{from{border-color:#ffffff38}}
-.top .hm{order:9;padding:.5rem min(.7rem,2.4cqw)}.hm svg{display:block;width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+dialog:has(>.hm)>h2:first-child{min-height:2.75rem;padding-right:3.5rem}dialog>.hm{position:absolute;top:.9rem;right:.9rem;min-height:0;width:3rem;height:2.75rem;padding:.5rem .75rem;margin:0}.top .hm{order:9;padding:.5rem min(.7rem,2.4cqw)}.hm svg{display:block;width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 /* on a phone the house sits up beside the names, where there's room */
-@container (max-width:44rem){.top:has(.hm) .brand:has(b) span{order:-3}.top:has(.hm) .brand:has(b) .ng{flex:1 1 0;min-width:max-content}.top .hm{order:-2}.top:has(.hm)::before{content:"";order:-1;flex:0 0 100%;margin-top:-.5rem}}
+@container (max-width:44rem){.top:has(.hm) .brand:has(b) span{order:-3}.top:has(.hm) .brand:has(b) .ng{flex:1 1 0;min-width:max-content}.top:has(.brand b) .hm{order:-2}.top:has(.hm):has(.brand b)::before{content:"";order:-1;flex:0 0 100%;margin-top:-.5rem}}
 .sheet:has(.under) .main{margin-bottom:0}.under{display:block}.under+div{margin-top:2.125rem}th button small{display:block;font-size:.8125rem;font-weight:700;text-decoration:underline}
 
 @font-face{font-family:Caveat;font-weight:500;src:url(caveat-500.woff2) format("woff2")}
@@ -341,10 +341,13 @@ const CAST={
  cocktail:['Cocktail','M3.300 4.500h17.400L12 13.800Z','M12 14v6.500M7.800 21h8.400M6.300 7.500h11.400M15 7.300l3.500-5.500'+dot(12,9.8)],
  dice:['Dice','M4 4h16v16H4Z',ring(8.3,8.3,.5)+ring(15.7,8.3,.5)+ring(12,12,.5)+ring(8.3,15.7,.5)+ring(15.7,15.700,.5)]};
 const FACES=KEY+'-faces';let faces={};
-const goodFace=f=>!!f&&f.c>=0&&f.c<5&&Number.isInteger(f.c)&&(f.k==='i'||f.k==='c'&&Object.hasOwn(CAST,f.v)||f.k==='p'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f.v));
-const faceOf=n=>{const k=pkey(n),h=hash(k),f=Object.hasOwn(faces,k)&&faces[k];return goodFace(f)?f:{k:unnamed(k)?'i':'c',v:Object.keys(CAST)[h%14],c:(h>>>8)%5}}; // everyone starts with a character, always the same one
+// an avatar's colours: the party's five, then more. Add new ones at the end, since a choice is kept by its number
+const TINTS=[['#ff4f73','#ff1f4b','#ffe9ee','Red'],['#3fcbff','#0a9dff','#e9fbff','Blue'],['#ffd24a','#ff9d00','#fff8df','Gold'],['#5cf09a','#00c853','#eafff2','Green'],['#ff6be6','#e000c0','#ffeafb','Pink'],['#ff8a3d','#ff5a00','#fff0e4','Orange'],['#b98aff','#7a2bff','#f3ebff','Purple'],['#38f0dc','#00b8a5','#e6fffb','Turquoise'],['#d2ff4a','#8fd400','#fbffe6','Lime'],['#6f8dff','#2447ff','#ebefff','Royal blue'],['#ffb3a0','#ff6f59','#fff3ef','Peach'],['#f4f6ff','#9fb0e0','#ffffff','White']];
+const JPG=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
+const goodFace=f=>!!f&&f.c>=0&&f.c<TINTS.length&&Number.isInteger(f.c)&&(f.k==='i'||f.k==='c'&&Object.hasOwn(CAST,f.v)||f.k==='p'&&JPG.test(f.v)&&(!f.o||JPG.test(f.o)&&[f.x,f.y,f.z].every(Number.isFinite)));
+const faceOf=n=>{const k=pkey(n),h=hash(k),f=Object.hasOwn(faces,k)&&faces[k];return goodFace(f)?f:{k:unnamed(k)?'i':'c',v:Object.keys(CAST)[h%14],c:unnamed(k)?((+/\d+$/.exec(k)?.[0]||1)-1)%12:(h>>>8)%12}}; // everyone starts with a character, always the same one
 const drawn=(v,id='')=>{const[,a,b]=CAST[v];return`<svg viewBox="0 0 24 24" aria-hidden="true">${[[4.6,.12],[2.9,.25],[1.700,1]].map(([w,o])=>`<path d="${a}" stroke-width="${w}" opacity="${o}"/>`).join('')}<path d="${a}" class="in"/><path d="${b}" stroke-width="1.450"/><path d="${b}" class="hot" stroke-width=".6"/></svg>`};
-const avatar=(n,f=faceOf(n))=>`<span class="av" style="--tube:${PARTY[f.c][0]};--glow:${PARTY[f.c][1]};--core:${PARTY[f.c][2]}">${f.k==='p'?`<img src="${f.v}" alt="">`:f.k==='c'?drawn(f.v):`<b>${esc((/\d+$/.exec(unnamed(pkey(n))?n:'')||[[...String(n).trim()][0]||'?'])[0].toUpperCase())}</b>`}</span>`;
+const avatar=(n,f=faceOf(n))=>`<span class="av" style="--tube:${TINTS[f.c][0]};--glow:${TINTS[f.c][1]};--core:${TINTS[f.c][2]}">${f.k==='p'?`<img src="${f.v}" alt="">`:f.k==='c'?drawn(f.v):`<b>${esc((/\d+$/.exec(unnamed(pkey(n))?n:'')||[[...String(n).trim()][0]||'?'])[0].toUpperCase())}</b>`}</span>`;
 function setFace(n,f){faces[pkey(n)]=f;try{localStorage.setItem(FACES,JSON.stringify(faces));return true}catch{return false}}
 /* the card table from above, in seat order going clockwise, starting at the bottom */
 function tablePic(names,dealer=-1){
@@ -353,15 +356,33 @@ function tablePic(names,dealer=-1){
 let faceFor='',faceBack=null,faceNote='';
 function viewFace(){
  const f=faceOf(faceFor),tab=(k,t)=>`<button data-a="fkind" data-x="${k}" aria-pressed="${f.k===k}">${t}</button>`;
- openDlg(`<h2>${esc(faceFor)}</h2><div class="bigav">${avatar(faceFor)}</div><div class="lk three" style="margin-top:.75rem">${tab('c','Character')}${tab('i','Initial')}${tab('p','Photo')}</div>${f.k==='c'?`<div class="cast">${Object.entries(CAST).map(([k,x])=>`<button data-a="fpick" data-x="${k}" aria-label="${x[0]}" aria-pressed="${f.v===k}">${avatar(faceFor,{...f,v:k})}</button>`).join('')}</div>`:''}${f.k==='p'?'<button class="line" data-a="fkind" data-x="p">Change the photo</button><p class="note">Photos stay on this device. They aren’t backed up or sent to anyone’s phone.</p>':''}<p class="note" id="fn" role="status">${faceNote}</p><div class="f"><label>Colour</label><div class="sw">${PARTY.map((c,i)=>`<button data-a="fcol" data-v="${i}" aria-label="${['Red','Blue','Gold','Green','Pink'][i]}" aria-pressed="${f.c===i}" style="background:${c[0]}"></button>`).join('')}</div></div><button class="go" data-a="fdone">Done</button>`);
+ openDlg(`<h2>${esc(faceFor)}</h2><div class="bigav">${avatar(faceFor)}</div><div class="lk three" style="margin-top:.75rem">${tab('c','Character')}${tab('i','Initial')}${tab('p','Photo')}</div>${f.k==='c'?`<div class="cast">${Object.entries(CAST).map(([k,x])=>`<button data-a="fpick" data-x="${k}" aria-label="${x[0]}" aria-pressed="${f.v===k}">${avatar(faceFor,{...f,v:k})}</button>`).join('')}</div>`:''}${f.k==='p'?'<p class="note" id="mvn">Drag the photo to move it.</p><div class="zm"><label for="zoom">Zoom</label><input type="range" id="zoom" min="1" max="4" step=".01"></div><button class="line" data-a="fkind" data-x="p">Change the photo</button><p class="note">Photos stay on this device. They aren’t backed up or sent to anyone’s phone.</p>':''}<p class="note" id="fn" role="status">${faceNote}</p><div class="f"><label>Colour</label><div class="sw tints">${TINTS.map((c,i)=>`<button data-a="fcol" data-v="${i}" aria-label="${c[3]}" aria-pressed="${f.c===i}" style="background:${c[0]}"></button>`).join('')}</div></div><button class="go" data-a="fdone">Done</button>`);
+ if(f.k==='p')movePhoto(faceFor,f);
 }
-/* a photo is cut to a small square before it is kept */
+/* the photo in the big circle: drag, pinch or slide to choose the part that shows. x and y are the middle of that part, z the zoom */
+const cutPhoto=(m,f,c)=>{const w=m.naturalWidth,h=m.naturalHeight,d=Math.min(w,h)/f.z;f.x=Math.min(1-d/2/w,Math.max(d/2/w,f.x));f.y=Math.min(1-d/2/h,Math.max(d/2/h,f.y));c.getContext('2d').drawImage(m,f.x*w-d/2,f.y*h-d/2,d,d,0,0,c.width,c.height)};
+const sheetOf=n=>{const c=document.createElement('canvas');c.width=c.height=n;return c};
+async function movePhoto(n,f){
+ const m=new Image(),at={x:f.x??.5,y:f.y??.5,z:f.z||1},zoom=$('#zoom'),big=sheetOf(384),on=new Map();zoom.value=at.z;m.src=f.o||f.v;try{await m.decode()}catch{return}
+ const old=dlg.querySelector('.bigav img');if(!old||!zoom.isConnected)return;
+ const show=()=>{cutPhoto(m,at,big);zoom.value=at.z},save=()=>{const c=sheetOf(192);cutPhoto(m,at,c);if(!setFace(n,{...faceOf(n),v:c.toDataURL('image/jpeg',.82),o:f.o||f.v,...at}))$('#fn').textContent='There’s no room left to keep that.'};
+ const move=(dx,dy)=>{const k=Math.min(m.naturalWidth,m.naturalHeight)/at.z;at.x-=dx*k/m.naturalWidth;at.y-=dy*k/m.naturalHeight;show()},gap=()=>{const[a,b]=[...on.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1};
+ const scale=z=>{at.z=Math.min(4,Math.max(1,z));show()};
+ big.tabIndex=0;big.setAttribute('role','img');big.setAttribute('aria-label','Photo. Use the arrow keys to move it');show();old.replaceWith(big);
+ big.onpointerdown=e=>{on.set(e.pointerId,{x:e.clientX,y:e.clientY});big.setPointerCapture(e.pointerId)};
+ big.onpointermove=e=>{const p=on.get(e.pointerId);if(!p)return;const was=on.size===2&&gap(),r=big.clientWidth*on.size,dx=(e.clientX-p.x)/r,dy=(e.clientY-p.y)/r;p.x=e.clientX;p.y=e.clientY;if(was)scale(at.z*gap()/was);move(dx,dy)};
+ big.onpointerup=big.onpointercancel=e=>{if(on.delete(e.pointerId)&&!on.size)save()};
+ big.onkeydown=e=>{const d={ArrowLeft:[-.05,0],ArrowRight:[.05,0],ArrowUp:[0,-.05],ArrowDown:[0,.05]}[e.key];if(d){e.preventDefault();move(...d);save()}};
+ zoom.oninput=()=>scale(+zoom.value);zoom.onchange=save;
+}
+/* a photo is kept small, whole, so that it can be moved again later, along with the part that shows */
 function takePhoto(){
  const i=document.createElement('input');i.type='file';i.accept='image/*';const n=faceFor;
  i.onchange=async()=>{
   faceNote='';
-  try{const u=URL.createObjectURL(i.files[0]),m=new Image();m.src=u;await m.decode();const z=Math.min(m.naturalWidth,m.naturalHeight),c=document.createElement('canvas');c.width=c.height=192;c.getContext('2d').drawImage(m,(m.naturalWidth-z)/2,(m.naturalHeight-z)*.35,z,z,0,0,192,192);URL.revokeObjectURL(u);
-   if(!setFace(n,{...faceOf(n),k:'p',v:c.toDataURL('image/jpeg',.82)}))faceNote='There’s no room left to keep that photo.'}catch{faceNote='That picture couldn’t be opened. Try another.'}
+  try{const u=URL.createObjectURL(i.files[0]),m=new Image();m.src=u;await m.decode();const k=Math.min(1,560/Math.max(m.naturalWidth,m.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(m.naturalWidth*k));c.height=Math.max(1,Math.round(m.naturalHeight*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(m,0,0,c.width,c.height);URL.revokeObjectURL(u);
+   const at={x:.5,y:.4,z:1},v=sheetOf(192),o=c.toDataURL('image/jpeg',.8),q=new Image();q.src=o;await q.decode();cutPhoto(q,at,v);
+   const was=faces[pkey(n)];if(!setFace(n,{k:'p',c:faceOf(n).c,v:v.toDataURL('image/jpeg',.82),o,...at})){faceNote='There’s no room left to keep that photo.';if(was)faces[pkey(n)]=was;else delete faces[pkey(n)]}}catch{faceNote='That picture couldn’t be opened. Try another.'}
   if(faceFor===n&&dlg.open)viewFace();
  };i.click();
 }
@@ -379,7 +400,7 @@ function tables(){
 }
 function viewNew(){
  const t=[...tables().values()],back=saved().length,card1=x=>`<div class="tb"><button class="gc" data-a="tbl" data-x="${esc(x.key)}">${tablePic(x.g.names)}<b>${esc(x.title)}</b><span>${esc(x.g.names.map(n=>n.trim()).join(', '))}</span><small>${pl(x.n,'game')}, last ${esc(new Date(x.g.last).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}))}</small></button><button class="nmb" data-a="tname" data-x="${esc(x.key)}" aria-label="Rename ${esc(x.title)}">Rename</button></div>`;
- return `<section class="felt start"><div class="top">${brand()}${back?'<button data-a="unpick">Back</button>':'<button data-a="home">Menu</button><button data-a="look">Settings</button>'}${mini()}</div>${t.length?`<h1 tabindex="-1">Pick a table</h1><div class="tbs">${t.slice(0,6).map(card1).join('')}</div>${t.length>6?`<details><summary>${pl(t.length-6,'more table')}</summary><div class="tbs">${t.slice(6).map(card1).join('')}</div></details>`:''}<h2 class="or2">Or a new table: how many players?</h2>`:'<h1 tabindex="-1">How many players?</h1>'}<div class="cards">${[2,3,4,5,6,7,8,9,10].map(n=>card('n',n)).join('')}</div>${back||!APP?'':`<h2 class="or2">Played on another device?</h2><div class="lk"><button data-a="online">Online backup</button><button data-a="bring">Bring games in</button></div><p class="sub" id="bkn" role="status">${bkNote}</p>`}</section>`;
+ return `<section class="felt start"><div class="top">${brand()}${back?'':'<button data-a="home">Menu</button><button data-a="look">Settings</button>'}${mini()}${back?homeB:''}</div>${t.length?`<h1 tabindex="-1">Pick a table</h1><div class="tbs">${t.slice(0,6).map(card1).join('')}</div>${t.length>6?`<details><summary>${pl(t.length-6,'more table')}</summary><div class="tbs">${t.slice(6).map(card1).join('')}</div></details>`:''}<h2 class="or2">Or a new table: how many players?</h2>`:'<h1 tabindex="-1">How many players?</h1>'}<div class="cards">${[2,3,4,5,6,7,8,9,10].map(n=>card('n',n)).join('')}</div>${back||!APP?'':`<h2 class="or2">Played on another device?</h2><div class="lk"><button data-a="online">Online backup</button><button data-a="bring">Bring games in</button></div><p class="sub" id="bkn" role="status">${bkNote}</p>`}</section>`;
 }
 function useTable(g){ // same seats and rules as last time, and the deal moves on
  const s=S.setup,h=g.rounds.map(r=>r.h),max=Math.max(...h);
@@ -391,7 +412,7 @@ function viewSetup(){
  const s=S.setup;
  if(!s.n)return s.pick||!saved().length?viewNew():viewHome();
  const idx=Array.from({length:s.n},(_,i)=>i);
- return `<section class="felt"><div class="top">${brand()}<button data-a="n0">Back</button>${mini()}</div>${s.quick?`<h1 tabindex="-1">${esc(tables().get(group(s.names.slice(0,s.n)))?.title||'Same table')}</h1><p class="sub">Same seats and rules as last time. <span id="fd">${esc(firstDeal())}</span></p><div id="tp">${tablePic(Array.from({length:s.n},(_,i)=>nm(i,null)),s.dealer)}</div><button class="main" data-a="start">Start the game</button>`:'<h1 tabindex="-1">Who’s playing?</h1><p class="sub">Go clockwise around the table.</p>'}</section>
+ return `<section class="felt"><div class="top">${brand()}<button data-a="n0">Back</button>${mini()}${homeB}</div>${s.quick?`<h1 tabindex="-1">${esc(tables().get(group(s.names.slice(0,s.n)))?.title||'Same table')}</h1><p class="sub">Same seats and rules as last time. <span id="fd">${esc(firstDeal())}</span></p><div id="tp">${tablePic(Array.from({length:s.n},(_,i)=>nm(i,null)),s.dealer)}</div><button class="main" data-a="start">Start Game</button>`:'<h1 tabindex="-1">Who’s playing?</h1><p class="sub">Go clockwise around the table.</p>'}</section>
  <section class="set">${s.quick?'<h2 style="margin-bottom:1rem">Change anything?</h2>':''}<div id="chips">${chips()}</div>${idx.map(i=>`<div class="row"><button class="fb" data-a="face" data-i="${i}" aria-label="Avatar for player ${i+1}">${avatar(nm(i,null))}</button><input type="text" id="name${i}" data-name="${i}" maxlength="16" autocomplete="off" aria-label="Player ${i+1} name" placeholder="Player ${i+1}" value="${esc(s.names[i]||'')}"></div>`).join('')}
  <div class="f"><label for="dealer">First dealer</label><select id="dealer" data-s="dealer">${idx.map(i=>`<option value="${i}" ${i===s.dealer?'selected':''}>${esc(nm(i,null))}</option>`).join('')}</select></div>
  <div class="f"><label for="pat">Cards per round</label><select id="pat" data-s="pat">${opts(PATTERN,s.pat)}</select></div>
@@ -402,9 +423,9 @@ function viewSetup(){
  ${orderBox('ords',s)}
  <div class="f"><label for="score">Scoring</label><select id="score" data-s="score">${opts(SCORING,s.score)}</select></div>
  <div class="row"><label for="hook">Dealer can’t make the calls add up to the number of tricks</label><input type="checkbox" id="hook" data-s="hook" ${s.hook?'checked':''}></div>
- <button class="go" data-a="start">Build the scoresheet</button><p class="note" id="stn" role="alert"></p></section>`;
+ <button class="go" data-a="start">Start Game</button><p class="note" id="stn" role="alert"></p></section>`;
 }
-const HOUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M5.500 9.800V20h4.700v-5.500h3.600V20h4.700V9.800"/></svg>';
+const HOUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M5.500 9.800V20h4.700v-5.500h3.600V20h4.700V9.800"/></svg>',homeB=`<button class="hm" data-a="leave" aria-label="Home">${HOUSE}</button>`;
 const STEPS=[['trump','Deal'],['bid','Predict'],['play','Play'],['took','Score'],['done','Standings']];
 const plus=p=>(p<0?'−':'+')+Math.abs(p);
 function trumpTile(big){const k=cur().suit;return k?`<div class="trump ${big?'big':''} ${SUIT[k].red?'s':''}" role="img" aria-label="Trumps: ${SUIT[k].name}">${k==='N'?'<b>No trumps</b>':ico(k,1)}</div>`:''}
@@ -415,7 +436,7 @@ function people(kind,now){
 }
 function viewPrompt(){
  const g=S.game,r=cur(),i=who(),d=(g.dealer+g.r)%g.n,at=STEPS.findIndex(x=>x[0]===g.stage);let b='';
- const head=`<div class="top">${brand(`Round ${g.r+1} of ${g.rounds.length}`)}${g.stage==='over'?'':`<button data-a="undo" ${canUndo()?'':'disabled'}>Undo</button>`}${['done','over'].includes(g.stage)?'':'<button data-a="sheet">Scores</button>'}<button data-a="menu">Game</button>${mini()}<button class="hm" data-a="leave" aria-label="Home">${HOUSE}</button></div>${at<0?'':`<ol class="steps">${STEPS.map((x,k)=>`<li class="${k<at?'was':k===at?'now':''}" ${k===at?'aria-current="step"':''}>${x[1]}</li>`).join('')}</ol>`}`;
+ const head=`<div class="top">${brand(`Round ${g.r+1} of ${g.rounds.length}`)}${g.stage==='over'?'':`<button data-a="undo" ${canUndo()?'':'disabled'}>Undo</button>`}${['done','over'].includes(g.stage)?'':'<button data-a="sheet">Scores</button>'}<button data-a="menu">Game</button>${mini()}${homeB}</div>${at<0?'':`<ol class="steps">${STEPS.map((x,k)=>`<li class="${k<at?'was':k===at?'now':''}" ${k===at?'aria-current="step"':''}>${x[1]}</li>`).join('')}</ol>`}`;
  const keys=al=>`<div class="keys">${al.map(x=>`<button class="k ${x.hook?'no':''}" data-a="v" data-v="${x.v}" ${x.ok?'':'disabled'}>${x.v}</button>`).join('')}</div>`;
  if(g.stage==='trump'){
   const cut=r.h*g.n===52;
@@ -440,14 +461,14 @@ function partyNoise(){
  ctx.state==='running'?go():ctx.resume().then(go,()=>{});
 }
 /* a completed game, to look at only: drawn through as(), so the game on the table is left alone */
-const viewPast=()=>`<section class="felt win"><div class="top">${brand(esc(when(past.last)))}<button data-a="unpast">Back</button>${mini()}</div>${champs()}</section>`+viewStandings();
+const viewPast=()=>`<section class="felt win"><div class="top">${brand(esc(when(past.last)))}${S.game?'<button data-a="unpast">Back</button>':''}${mini()}${homeB}</div>${champs()}</section>`+viewStandings();
 const champs=()=>{const t=S.game.names.map((_,k)=>total(k)),top=Math.max(...t);return winner(t.flatMap((x,k)=>x===top?[nm(k)]:[]),top)};
 /* A finished game is locked: no Undo and no fixing on its page. Unlocking makes a copy to work on, and the real scores stay as they were until that is saved */
 let draft=null;const onTable=()=>draft||S.game;
 const early=g=>!!g.prev&&g.rounds.some(r=>!full(r)); // finished before the last round, so it can be carried on with
 function viewDraft(){
  const g=S.game,t=g.names.map((_,k)=>total(k)),rank=t.map((_,k)=>k).sort((x,y)=>t[y]-t[x]);
- return `<section class="felt"><div class="top">${brand('Unlocked')}<button data-a="relock">Cancel</button></div><h1 tabindex="-1">Change scores</h1><p class="sub">Tap Fix beside a round. Nothing changes until you save.</p></section><section class="sheet"><ol class="rank">${rank.map((k,i)=>`<li style="--i:${i}"><span class="p">${t.filter(x=>x>t[k]).length+1}</span>${avatar(nm(k))}<span class="n">${esc(nm(k))}</span><span class="num">${t[k]}</span></li>`).join('')}</ol>
+ return `<section class="felt"><div class="top">${brand('Unlocked')}<button data-a="relock">Cancel</button>${homeB}</div><h1 tabindex="-1">Change scores</h1><p class="sub">Tap Fix beside a round. Nothing changes until you save.</p></section><section class="sheet"><ol class="rank">${rank.map((k,i)=>`<li style="--i:${i}"><span class="p">${t.filter(x=>x>t[k]).length+1}</span>${avatar(nm(k))}<span class="n">${esc(nm(k))}</span><span class="num">${t[k]}</span></li>`).join('')}</ol>
  <button class="main" data-a="dsave">Save changes</button><button class="line under" data-a="relock">Leave it as it was</button>${early(g)?'<button class="line under" data-a="carry">Carry on playing this game</button>':''}${viewSheet()}</section>`;
 }
 function viewStandings(){
@@ -520,9 +541,9 @@ function viewEdit(){
 }
 function viewMenu(){
  const g=S.game;
- return `<h2>Game</h2>${APP?'<button class="go" style="margin-top:.75rem" data-a="phones">Players’ phones</button>':''}<p class="note">Rename players</p>${g.names.map((x,i)=>`<div class="row"><input type="text" id="re${i}" data-re="${i}" maxlength="16" autocomplete="off" aria-label="Player ${i+1} name" value="${esc(x)}"></div>`).join('')}<div class="f"><label for="mode">Trumps</label><select id="mode" data-mode="1">${opts(TRUMP,g.trump||'off')}</select></div>${orderBox('ordg',g)}${cur().suit&&g.stage!=='over'?`<div class="f"><label for="fixs">Trumps this round</label><select id="fixs" data-fix="1">${opts(SUIT,cur().suit)}</select></div>`:''}<button class="line" style="margin-top:1.5rem" data-a="look">Text and sound</button>${APP?'<button class="line" data-a="spotify">Spotify ticker</button>':''}<button class="go" style="margin-top:.6rem" data-a="close">Done</button>${g.stage!=='over'&&g.rounds.some(full)?'<button class="line" data-a="over">Finish early and see the result</button>':''}<button class="line" data-a="games">Your games</button><button class="line" data-a="players">Players</button><button class="line" data-a="stats">Stats</button><button class="line" data-a="new">Start a new game</button><button class="line" data-a="leave">Back to the start screen</button><p class="note">This game is kept under Your games.</p>`;
+ return `<h2>Game</h2>${APP?'<button class="go" style="margin-top:.75rem" data-a="phones">Players’ phones</button>':''}<p class="note">Rename players</p>${g.names.map((x,i)=>`<div class="row"><input type="text" id="re${i}" data-re="${i}" maxlength="16" autocomplete="off" aria-label="Player ${i+1} name" value="${esc(x)}"></div>`).join('')}<div class="f"><label for="mode">Trumps</label><select id="mode" data-mode="1">${opts(TRUMP,g.trump||'off')}</select></div>${orderBox('ordg',g)}${cur().suit&&g.stage!=='over'?`<div class="f"><label for="fixs">Trumps this round</label><select id="fixs" data-fix="1">${opts(SUIT,cur().suit)}</select></div>`:''}<button class="line" style="margin-top:1.5rem" data-a="look">Text and sound</button>${APP?'<button class="line" data-a="spotify">Spotify ticker</button>':''}<button class="go" style="margin-top:.6rem" data-a="close">Done</button>${g.stage!=='over'&&g.rounds.some(full)?'<button class="line" data-a="over">Finish early and see the result</button>':''}<button class="line" data-a="games">Your games</button><button class="line" data-a="players">Players</button><button class="line" data-a="stats">Stats</button><button class="line" data-a="new">Start a new game</button><p class="note">This game is kept under Your games.</p>`;
 }
-function openDlg(h){dlg.innerHTML=h;if(!dlg.open)dlg.showModal()}
+function openDlg(h){dlg.innerHTML=h+(!S.edit&&!draft&&(S.game||past||S.setup.n||S.setup.pick)?homeB:'');if(!dlg.open)dlg.showModal()}
 // <shared look>
 /* ---------- font, text size and tap sounds: each device keeps its own ---------- */
 const FONT={clear:['Clear',"system-ui,-apple-system,'Segoe UI',Roboto,sans-serif"],round:['Rounded',"ui-rounded,'SF Pro Rounded','Arial Rounded MT Bold',Nunito,system-ui,sans-serif"],serif:['Classic',"ui-serif,Georgia,'Times New Roman',serif"],hand:['Handwritten',"Caveat,'Bradley Hand',Noteworthy,cursive"]};
@@ -1097,11 +1118,13 @@ const act={
  all(_,b){glKind=b.dataset.x;openDlg(`<h2>${glKind==='done'?'Completed games':'Resume a game'}</h2><div id="gl">${viewGames()}</div><button class="go" data-a="close">Done</button>`);return 1},
  bkp(){bkNote='';glKind='files';openDlg(`<h2>Backup</h2><div id="gl">${viewGames()}</div><button class="go" data-a="close">Done</button>`);return 1},
  pick(){S.setup.pick=true},
- unpick(){S.setup.pick=false},
  tbl(_,b){const t=tables().get(b.dataset.x);if(!t)return;useTable(t.g)},
  tname(_,b){const t=tables().get(b.dataset.x);if(!t)return 1;openDlg(`<h2>Name this table</h2><p class="note">${esc(t.g.names.join(', '))}</p><div class="f"><label for="tbn">Table name</label><input type="text" id="tbn" maxlength="24" autocomplete="off" value="${t.own?esc(t.title):''}" placeholder="${esc(t.title)}"></div><p class="note">Leave it empty and it gets a made-up name.</p><button class="go" data-a="tsave" data-x="${esc(t.key)}">Save</button><button class="line" data-a="close">Cancel</button>`);return 1},
  tsave(_,b){const t=tables().get(b.dataset.x);if(t)put(t.g.id,{game:{...t.g,table:$('#tbn').value.trim().replace(/\s+/g,' ')}});dlg.close()}, // kept with the table's latest game, so it is backed up too
- leave(){toStart();dlg.close()},
+ leave(){ // one press from anywhere; only unsaved score changes are asked about
+  if(draft&&!dlg.open&&JSON.stringify(draft)!==JSON.stringify(past||S.game)){openDlg('<h2>Save your changes?</h2><p>You’ve changed scores in this game.</p><button class="go" data-a="lsave">Save and go home</button><button class="line" data-a="leave">Go home without saving</button><button class="line" data-a="close">Keep changing</button>');return 1}
+  draft=past=null;toStart();dlg.close()},
+ lsave(){act.dsave();act.leave()},
  unpast(){past=null},
  unlock(){draft=JSON.parse(JSON.stringify(past||S.game))},
  relock(){draft=null},
