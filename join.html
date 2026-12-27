@@ -59,9 +59,13 @@ button{cursor:pointer;border:0;border-radius:.5rem;padding:.5rem 1rem;font-weigh
 .ne{color:var(--tube)}.ne use{fill:none;stroke:currentColor;stroke-linejoin:round}.ne use:nth-of-type(1){stroke-width:5.5;opacity:.1}.ne use:nth-of-type(2){stroke-width:3.6;opacity:.22}.ne use:nth-of-type(3){stroke-width:2.1}.ne use:nth-of-type(4){stroke-width:1.5;stroke:var(--core)}.ne use:nth-of-type(5){stroke-width:.75}.ne use:nth-of-type(6){fill:var(--glass);stroke:none}
 /* who plays the first card: a flickering ring in the other colour, so it stands out from everything round it */
 .made .lead{position:relative}.made .lead::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 3px var(--tube),0 0 .4rem 3px var(--glow),0 0 1.5rem .3rem var(--glow),inset 0 0 1rem var(--glow);pointer-events:none}
-.felt .made .lead small{position:absolute;z-index:1;top:0;left:50%;translate:-50% -72%;padding:.05rem .6rem .1rem;border-radius:1rem;background:#06131c;color:var(--core);box-shadow:0 0 0 1.5px var(--tube);font-size:clamp(.625rem,calc(88cqw/var(--c)/8),1rem);font-weight:700;line-height:1.2}
+.felt .made .lead small:not(.tot){position:absolute;z-index:1;top:0;left:50%;translate:-50% -72%;padding:.05rem .6rem .1rem;border-radius:1rem;background:#06131c;color:var(--core);box-shadow:0 0 0 1.5px var(--tube);font-size:clamp(.625rem,calc(88cqw/var(--c)/8),1rem);font-weight:700;line-height:1.2}
 @media(prefers-reduced-motion:no-preference){.made .lead::after{animation:flick 4.6s linear infinite}.enter h1:not(.vh){animation:on .5s linear}}
 @keyframes flick{0%,38%,46%,72%,81%,100%{opacity:1}40%{opacity:.35}42%{opacity:.9}43.5%{opacity:.25}74%{opacity:.55}76%{opacity:.95}78%{opacity:.3}}@keyframes on{0%{opacity:.1}18%{opacity:.8}30%{opacity:.25}55%{opacity:1}68%{opacity:.6}100%{opacity:1}}
+/* both names in lights, and the round beside or under them */
+.brand{flex:1;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.7rem;row-gap:.1rem;line-height:1.1}.brand span{font-family:"Tilt Neon",var(--hand);font-weight:400;font-size:1.45rem;white-space:nowrap;--glow:#ff1f4b;--tube:#ff4f73;color:#ffe9ee;text-shadow:0 0 .06em #fff,0 0 .22em var(--tube),0 0 .6em var(--glow)}.brand .ng{--glow:#0a9dff;--tube:#3fcbff;color:#e9fbff}.top .brand b{flex:1 0 100%;font-size:1rem}
+@container (max-width:44rem){.top:has(.brand b){flex-wrap:wrap;row-gap:.5rem}.top .brand:has(b){display:contents}.top .brand:has(b) .ng{flex:1 0 calc(100% - 8rem);margin-left:.4rem}.top .brand b{flex:1 1 4.2rem;font-size:min(1rem,4cqw)}.brand span{font-size:min(1.25rem,5.4cqw)}.top .brand+button{margin-left:auto}}
+.felt .ppl .tot{display:inline-block;margin-inline:.35em}.felt>.sofar{max-width:38.75rem;margin-top:1.5rem;font-size:1.25rem}.felt :is(.made,.ppl) .tot{display:block;position:static;padding:0;margin-top:.15rem;background:none;box-shadow:none;translate:none;color:#ffffffb8;font-weight:500;line-height:1.15;white-space:nowrap}.tot u{text-decoration:none;font-weight:700;color:#fff;font-size:1.45em}.felt .made .tot{font-size:clamp(.65rem,calc(88cqw/var(--c)/7.5),min(1.25rem,3dvh))}
 /* the players' code, small enough to sit in the corner of every page; a tap makes it big */
 .top .qm,.qm{flex:none;width:3.25rem;height:3.25rem;min-height:0;padding:0;margin:-.25rem 0 -.25rem .5rem;border-radius:.3rem;overflow:hidden;background:#fff;box-shadow:0 0 0 2px var(--tube),0 0 .8rem var(--glow)}.qm svg{display:block;width:100%;height:100%}.qm:empty{visibility:hidden}@container (max-width:30rem){.top .qm{width:min(2.75rem,12cqw);height:min(2.75rem,12cqw);margin:0 0 0 .3rem}.top b{font-size:min(1rem,3.7cqw)}.top button{padding-inline:min(.75rem,2cqw);font-size:min(1.125rem,4cqw)}}
 svg{fill:currentColor;display:inline-block;overflow:visible}.card.w svg{width:3.5rem;height:3.5rem}
@@ -103,7 +107,7 @@ h3{font-size:1.3125rem;line-height:1.1;margin:1.25rem 0 0}.gm{display:flex;flex-
 .hand .made{display:grid;grid-template-columns:repeat(var(--c),1fr);gap:min(.5rem,1.6cqw);max-width:62.5rem;margin-block:min(.875rem,2dvh) 0}
 .felt .made li{display:block;border:0;text-align:center;border-radius:.75rem;padding:min(.5rem,1dvh) .125rem;background:#00000038}
 .felt .made span{display:block;font-weight:600;font-size:clamp(.7rem,calc(88cqw/var(--c)/5.2),min(1.75rem,4dvh));line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.made b{display:block;font-size:min(3.75rem,13cqw,9dvh);line-height:1}
-.show{position:relative;flex:1 1 0!important;min-height:max(6rem,24dvh);margin-top:min(.875rem,2dvh);background:radial-gradient(circle,color-mix(in srgb,var(--glow) 26%,var(--glass)),var(--glass) 70%);color:var(--tube);border-radius:1.125rem;box-shadow:var(--lit);overflow:hidden;container-type:size}.show>*{position:absolute;inset:0;margin:auto}
+.show{position:relative;flex:1 1 0!important;min-height:max(4.5rem,18dvh);margin-top:min(.875rem,2dvh);background:radial-gradient(circle,color-mix(in srgb,var(--glow) 26%,var(--glass)),var(--glass) 70%);color:var(--tube);border-radius:1.125rem;box-shadow:var(--lit);overflow:hidden;container-type:size}.show>*{position:absolute;inset:0;margin:auto}
 .show svg{width:min(74cqh,66cqw);height:min(74cqh,66cqw)}.show b{color:var(--core);text-shadow:var(--shine);height:max-content;text-align:center;line-height:1;font-size:min(4rem,14cqw)}
 .show .echo{fill:none;stroke:currentColor;stroke-width:.35;opacity:0}.show .rays{inset:-60cqmax;width:220cqmax;height:220cqmax;opacity:.09}
 @media(prefers-reduced-motion:no-preference){.echo{animation:echo 6s linear infinite;animation-delay:calc(var(--i)*-1.5s)}.rays{animation:rays 48s linear infinite}}
@@ -149,7 +153,7 @@ body:has(.tricks)::before{background:#041019}
 /* iPads report a shorter status bar than they draw, so on the Home Screen the ticker starts a little lower than asked */
 :root{--clock:env(safe-area-inset-top)}@media(min-height:500px){:root.home{--clock:max(36px,env(safe-area-inset-top) + 10px)}}
 .air body::before{content:none}.air .felt{padding-top:.875rem}.np{box-sizing:content-box;padding-top:var(--clock);padding-left:max(1rem,4vw,env(safe-area-inset-left));padding-right:max(1rem,4vw,env(safe-area-inset-right))}
-.air .felt.hand{padding-bottom:1rem}.air .show{min-height:max(6rem,24dvh)}
+.air .felt.hand{padding-bottom:1rem}.air .show{min-height:max(4.5rem,16dvh)}
 .air .felt:last-child,.air .felt.hand{min-height:calc(100dvh - var(--np) - var(--clock))}
 /* the menu of games keeps clear of the clock too */
 #ks{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}.air #ks{padding-top:calc(var(--np) + var(--clock))}.menu body::before{content:none}
@@ -179,9 +183,11 @@ const turn=(e,ms,fn)=>loop(e,[{transform:fn(0),easing:'ease-in-out'},{transform:
 /* the big one on the play screen: slow rays, and outlines of the suit rippling out from behind it */
 const RAYS='<svg class="rays" viewBox="-50 -50 100 100" aria-hidden="true"><path d="'+Array.from({length:12},(_,i)=>{const p=a=>(50*Math.cos(a)).toFixed(2)+' '+(50*Math.sin(a)).toFixed(2),a=i*Math.PI/6;return`M0 0 ${p(a)} ${p(a+Math.PI/12)}Z`}).join('')+'"/></svg>';
 const bigTrump=k=>`<div class="show ${SUIT[k].red?'s':''}" role="img" aria-label="Trumps: ${SUIT[k].name}">${RAYS}${k==='N'?'<b>No trumps</b>':[0,1,2,3].map(i=>`<svg class="echo" style="--i:${i}" viewBox="0 0 24 24" aria-hidden="true">${SHAPE[k]}</svg>`).join('')+ico(k,1)}</div>`;
+/* the app's name and the game's, at the top of every page; more is what the page adds, such as the round */
+const brand=(more='')=>`<div class="brand"><span class="nk">Keep Score</span><span class="ng">Oh Shit</span>${more?`<b>${more}</b>`:''}</div>`;
 const overUnder=(bid,h)=>{const d=bid.reduce((a,b)=>a+b,0)-h;return d?`${Math.abs(d)} ${d>0?'over':'under'} called`:'Called exactly'};
 // in playing order, so the first one plays the first card
-const made=l=>`<ul class="made" style="--c:${l.length<7?l.length:Math.ceil(l.length/2)}">${l.map(([n,v],i)=>`<li ${i?'':'class="lead"'}>${i?'':'<small>leads</small>'}<span>${n}</span><b>${v}</b></li>`).join('')}</ul>`;
+const made=l=>`<ul class="made" style="--c:${l.length<7?l.length:Math.ceil(l.length/2)}">${l.map(([n,v,t],i)=>`<li ${i?'':'class="lead"'}>${i?'':'<small>leads</small>'}<span>${n}</span><b>${v}</b><small class="tot">total <u>${t}</u></small></li>`).join('')}</ul>`;
 const MOVE={
  H:e=>loop(e,[{color:'#ff2f58',easing:'ease-in-out'},{color:'#ffb3c2',easing:'ease-in-out'},{color:'#ff2f58'}],{duration:1800}),
  D:e=>turn(e,1600,a=>`perspective(200px) rotateY(${a}deg)`),
@@ -292,16 +298,16 @@ function view(me){
  if(!GOOD)return '<h1>This link isn’t complete</h1><p class="sub">Scan the code on the scorekeeper’s screen again.</p>';
  if(!g)return link==='on'?'<h1>You’re in</h1><p class="sub">The game shows here when the scorekeeper sets it up.</p>':`<h1>Joining the game</h1><p class="sub" role="status">${WHY()}</p>${age()>7000?'<button class="main" data-again>Try again</button>':''}`;
  if(me===null)return `<h1>Who are you?</h1><div class="pick">${g.names.map((n,i)=>`<button data-seat="${i}">${esc(n)}</button>`).join('')}</div>`;
- const N=i=>esc(g.names[i]),top=`<div class="top"><b>${N(me)}, round ${g.r+1} of ${g.of}</b><button data-sheet>Scores</button><button data-text>Settings</button></div>`;
+ const N=i=>esc(g.names[i]),top=`<div class="top">${brand(`${N(me)}, round ${g.r+1} of ${g.of}`)}<button data-sheet>Scores</button><button data-text>Settings</button></div>`;
  if(g.stage==='trump')return `${top}<h1>${g.dealer===me?'You deal':N(g.dealer)+' deals'} ${g.h}</h1><p class="sub">Trumps come next.</p>`;
  if(g.stage==='bid'){
   const turn=g.turn===me,called=g.bid.reduce((a,b)=>a+(b??0),0),no=g.ok.indexOf(false),done=g.order.filter(i=>g.bid[i]!==null).pop();
   return `${top}<div class="hero">${trump()}<div><span class="num">${called} <small>of ${g.h}</small></span><p>tricks called</p></div></div>
-  <ul class="ppl" style="--c:${g.names.length<6?g.names.length:Math.ceil(g.names.length/2)};--c3:${g.names.length>6?4:Math.min(3,g.names.length)}">${g.order.map(i=>`<li class="${i===g.turn?'turn':g.bid[i]===null?'wait':''} ${i===me?'me':''} ${i===done?'new':''}"><span>${N(i)}</span><b>${g.bid[i]===null?(i===g.turn?'?':'–'):g.bid[i]}</b></li>`).join('')}</ul>
+  <ul class="ppl" style="--c:${g.names.length<6?g.names.length:Math.ceil(g.names.length/2)};--c3:${g.names.length>6?4:Math.min(3,g.names.length)}">${g.order.map(i=>`<li class="${i===g.turn?'turn':g.bid[i]===null?'wait':''} ${i===me?'me':''} ${i===done?'new':''}"><span>${N(i)}</span><b>${g.bid[i]===null?(i===g.turn?'?':'–'):g.bid[i]}</b><small class="tot">total <u>${g.total[i]}</u></small></li>`).join('')}</ul>
   <div class="ask1"><h1>${turn?(sent===null?'Your call?':'Sending your call'):g.bid[me]!==null?`You called ${g.bid[me]}`:g.names[g.turn]!==undefined?`${N(g.turn)} is calling`:''}</h1>${turn&&no>=0?`<p class="sub">Dealer can’t say ${no}</p>`:''}</div>
   ${turn&&sent===null?`<div class="keys">${g.ok.slice(0,53).map((ok,v)=>`<button class="k ${ok?'':'no'}" data-call="${v}" ${ok?'':'disabled'}>${v}</button>`).join('')}</div>`:''}`;
  }
- if(g.stage==='play'||g.stage==='took')return `${top}<h1 class="ou">${overUnder(g.bid,g.h)}</h1>${made(g.order.map(i=>[N(i),g.bid[i]]))}${g.suit?bigTrump(g.suit):''}`;
+ if(g.stage==='play'||g.stage==='took')return `${top}<h1 class="ou">${overUnder(g.bid,g.h)}</h1>${made(g.order.map(i=>[N(i),g.bid[i],g.total[i]]))}${g.suit?bigTrump(g.suit):''}`;
  const rank=g.names.map((_,i)=>i).sort((a,b)=>g.total[b]-g.total[a]);
  return `${top}<h1>${g.stage==='over'?'Final scores':'Standings'}</h1><ul class="calls">${rank.map(i=>`<li><span>${N(i)}</span><span>${g.stage==='over'?'':(g.got[i]<0?'−':'+')+Math.abs(g.got[i])}</span><span class="num">${g.total[i]}</span></li>`).join('')}</ul>`;
 }

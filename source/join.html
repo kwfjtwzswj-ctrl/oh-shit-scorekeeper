@@ -41,16 +41,16 @@ function view(me){
  if(!GOOD)return '<h1>This link isn’t complete</h1><p class="sub">Scan the code on the scorekeeper’s screen again.</p>';
  if(!g)return link==='on'?'<h1>You’re in</h1><p class="sub">The game shows here when the scorekeeper sets it up.</p>':`<h1>Joining the game</h1><p class="sub" role="status">${WHY()}</p>${age()>7000?'<button class="main" data-again>Try again</button>':''}`;
  if(me===null)return `<h1>Who are you?</h1><div class="pick">${g.names.map((n,i)=>`<button data-seat="${i}">${esc(n)}</button>`).join('')}</div>`;
- const N=i=>esc(g.names[i]),top=`<div class="top"><b>${N(me)}, round ${g.r+1} of ${g.of}</b><button data-sheet>Scores</button><button data-text>Settings</button></div>`;
+ const N=i=>esc(g.names[i]),top=`<div class="top">${brand(`${N(me)}, round ${g.r+1} of ${g.of}`)}<button data-sheet>Scores</button><button data-text>Settings</button></div>`;
  if(g.stage==='trump')return `${top}<h1>${g.dealer===me?'You deal':N(g.dealer)+' deals'} ${g.h}</h1><p class="sub">Trumps come next.</p>`;
  if(g.stage==='bid'){
   const turn=g.turn===me,called=g.bid.reduce((a,b)=>a+(b??0),0),no=g.ok.indexOf(false),done=g.order.filter(i=>g.bid[i]!==null).pop();
   return `${top}<div class="hero">${trump()}<div><span class="num">${called} <small>of ${g.h}</small></span><p>tricks called</p></div></div>
-  <ul class="ppl" style="--c:${g.names.length<6?g.names.length:Math.ceil(g.names.length/2)};--c3:${g.names.length>6?4:Math.min(3,g.names.length)}">${g.order.map(i=>`<li class="${i===g.turn?'turn':g.bid[i]===null?'wait':''} ${i===me?'me':''} ${i===done?'new':''}"><span>${N(i)}</span><b>${g.bid[i]===null?(i===g.turn?'?':'–'):g.bid[i]}</b></li>`).join('')}</ul>
+  <ul class="ppl" style="--c:${g.names.length<6?g.names.length:Math.ceil(g.names.length/2)};--c3:${g.names.length>6?4:Math.min(3,g.names.length)}">${g.order.map(i=>`<li class="${i===g.turn?'turn':g.bid[i]===null?'wait':''} ${i===me?'me':''} ${i===done?'new':''}"><span>${N(i)}</span><b>${g.bid[i]===null?(i===g.turn?'?':'–'):g.bid[i]}</b><small class="tot">total <u>${g.total[i]}</u></small></li>`).join('')}</ul>
   <div class="ask1"><h1>${turn?(sent===null?'Your call?':'Sending your call'):g.bid[me]!==null?`You called ${g.bid[me]}`:g.names[g.turn]!==undefined?`${N(g.turn)} is calling`:''}</h1>${turn&&no>=0?`<p class="sub">Dealer can’t say ${no}</p>`:''}</div>
   ${turn&&sent===null?`<div class="keys">${g.ok.slice(0,53).map((ok,v)=>`<button class="k ${ok?'':'no'}" data-call="${v}" ${ok?'':'disabled'}>${v}</button>`).join('')}</div>`:''}`;
  }
- if(g.stage==='play'||g.stage==='took')return `${top}<h1 class="ou">${overUnder(g.bid,g.h)}</h1>${made(g.order.map(i=>[N(i),g.bid[i]]))}${g.suit?bigTrump(g.suit):''}`;
+ if(g.stage==='play'||g.stage==='took')return `${top}<h1 class="ou">${overUnder(g.bid,g.h)}</h1>${made(g.order.map(i=>[N(i),g.bid[i],g.total[i]]))}${g.suit?bigTrump(g.suit):''}`;
  const rank=g.names.map((_,i)=>i).sort((a,b)=>g.total[b]-g.total[a]);
  return `${top}<h1>${g.stage==='over'?'Final scores':'Standings'}</h1><ul class="calls">${rank.map(i=>`<li><span>${N(i)}</span><span>${g.stage==='over'?'':(g.got[i]<0?'−':'+')+Math.abs(g.got[i])}</span><span class="num">${g.total[i]}</span></li>`).join('')}</ul>`;
 }

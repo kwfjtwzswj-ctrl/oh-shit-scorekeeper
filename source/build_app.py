@@ -47,7 +47,7 @@ body:has(.tricks)::before{background:#041019}
 /* iPads report a shorter status bar than they draw, so on the Home Screen the ticker starts a little lower than asked */
 :root{--clock:env(safe-area-inset-top)}@media(min-height:500px){:root.home{--clock:max(36px,env(safe-area-inset-top) + 10px)}}
 .air body::before{content:none}.air .felt{padding-top:.875rem}.np{box-sizing:content-box;padding-top:var(--clock);padding-left:max(1rem,4vw,env(safe-area-inset-left));padding-right:max(1rem,4vw,env(safe-area-inset-right))}
-.air .felt.hand{padding-bottom:1rem}.air .show{min-height:max(6rem,24dvh)}
+.air .felt.hand{padding-bottom:1rem}.air .show{min-height:max(4.5rem,16dvh)}
 .air .felt:last-child,.air .felt.hand{min-height:calc(100dvh - var(--np) - var(--clock))}
 /* the menu of games keeps clear of the clock too */
 #ks{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}.air #ks{padding-top:calc(var(--np) + var(--clock))}.menu body::before{content:none}
