@@ -61,7 +61,7 @@ navigator.storage?.persist?.();
 
 join = (here / "join.html").read_text(encoding="utf-8")
 shared = re.findall(r"// <shared [a-z]+>\n(.*?)// </shared>", html, re.S)
-assert len(shared) == 6 and join.count("/*STYLE*/") == join.count("/*SHARED*/") == 1
+assert len(shared) == 7 and join.count("/*STYLE*/") == join.count("/*SHARED*/") == 1
 join = join.replace("/*STYLE*/", re.search(r"<style>(.*?)</style>", html, re.S)[1]).replace("/*SHARED*/", "".join(shared))
 (out / "join.html").write_text(join, encoding="utf-8")
 

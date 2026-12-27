@@ -51,7 +51,7 @@ button{cursor:pointer;border:0;border-radius:.5rem;padding:.5rem 1rem;font-weigh
 .keys{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;margin-top:.625rem;max-width:38.75rem}
 .k{background:var(--glass);color:var(--core);text-shadow:var(--shine);height:3.75rem;padding:0;border-radius:.625rem;box-shadow:var(--lit);font-size:1.875rem;line-height:1}.k:disabled{background:#ffffff0d;color:#ffffff70;box-shadow:none;text-shadow:none}.k.no{text-decoration:line-through}
 .felt .calls li{font-size:1.625rem;padding:.3125rem 0}.felt .calls{margin-top:.75rem}.felt:last-child{min-height:calc(100dvh - var(--np))}.cards.suits{grid-template-columns:repeat(3,1fr);max-width:27.5rem}.felt .calls li .num{font-size:2.4375rem;line-height:.9}
-.rank{list-style:none;margin:0 auto;padding:0}.rank li{display:flex;align-items:baseline;gap:.75rem;padding:.4375rem 0;border-bottom:1px solid var(--line);font-size:1.4375rem;line-height:1.1}.rank .p{width:1.2em;color:var(--soft);font-size:1.25rem}.rank .n{flex:1;font-size:min(1.4375rem,6.2cqw);overflow-wrap:anywhere;font-weight:700}.rank .g{color:var(--soft);font-size:1.25rem}.rank .num{font-size:2.125rem;line-height:.9;min-width:2.2ch;text-align:right}
+.rank{list-style:none;margin:0 auto;padding:0}.rank li{display:flex;align-items:baseline;gap:.75rem;padding:.4375rem 0;border-bottom:1px solid var(--line);font-size:1.4375rem;line-height:1.1}.rank .p{width:1.2em;color:var(--soft);font-size:1.25rem}.rank .n{flex:1;font-size:min(1.4375rem,6.2cqw);overflow-wrap:anywhere;font-weight:700}.rank .g{white-space:nowrap;color:var(--soft);font-size:1.25rem}.rank .num{font-size:2.125rem;line-height:.9;min-width:2.2ch;text-align:right}
 .sheet .main{margin:1.25rem auto 2.125rem;max-width:none}
 /* iPhone haptics: iOS only ticks when a finger lands on a real switch's label, so one sits over each key */
 .hx{position:relative;display:grid}.hx label{position:absolute;inset:0;cursor:pointer;touch-action:manipulation}.hx:active>.k,.hx:active>.card,.hx:active>.main{translate:0 3px}.k:active,.main:active{translate:0 3px}
@@ -67,6 +67,19 @@ button{cursor:pointer;border:0;border-radius:.5rem;padding:.5rem 1rem;font-weigh
 .brand{flex:1;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.7rem;row-gap:.1rem;line-height:1.1}.brand span{font-family:"Tilt Neon",var(--hand);font-weight:400;font-size:1.45rem;white-space:nowrap;--glow:#ff1f4b;--tube:#ff4f73;color:#ffe9ee;text-shadow:0 0 .06em #fff,0 0 .22em var(--tube),0 0 .6em var(--glow)}.brand .ng{--glow:#0a9dff;--tube:#3fcbff;color:#e9fbff}.top .brand b{flex:1 0 100%;font-size:1rem}
 @container (max-width:44rem){.top:has(.brand b){flex-wrap:wrap;row-gap:.5rem}.top .brand:has(b){display:contents}.top .brand:has(b) .ng{flex:1 0 calc(100% - 8rem);margin-left:.4rem}.top .brand b{flex:1 1 4.2rem;font-size:min(1rem,4cqw)}.brand span{font-size:min(1.25rem,5.4cqw)}.top .brand+button{margin-left:auto}}
 .felt .ppl .tot{display:inline-block;margin-inline:.35em}.felt>.sofar{max-width:38.75rem;margin-top:1.5rem;font-size:1.25rem}.felt :is(.made,.ppl) .tot{display:block;position:static;padding:0;margin-top:.15rem;background:none;box-shadow:none;translate:none;color:#ffffffb8;font-weight:500;line-height:1.15;white-space:nowrap}.tot u{text-decoration:none;font-weight:700;color:#fff;font-size:1.45em}.felt .made .tot{font-size:clamp(.65rem,calc(88cqw/var(--c)/7.5),min(1.25rem,3dvh))}
+/* the winner's screen */
+.felt.win{position:relative;min-height:calc(86dvh - var(--np));display:flex;flex-direction:column;overflow:hidden;isolation:isolate;padding-bottom:2.25rem;background:radial-gradient(90% 80% at 50% 52%,#7a0a4a,#38062e 45%,#0a0310)}.felt.win>*{width:100%}
+.win::before,.win::after{content:"";position:absolute;z-index:-1;left:50%;top:54%;width:250vmax;height:250vmax;margin:-125vmax;background:repeating-conic-gradient(#ff1f4b00 0 7deg,#ff2f6e2e 10deg 12deg,#ff1f4b00 15deg 20deg)}.win::after{background:repeating-conic-gradient(#0a9dff00 0 9deg,#1fb4ff26 13deg 15deg,#0a9dff00 19deg 24deg)}
+.felt.win>.sky{position:absolute;z-index:-1;inset:0;width:100%;height:100%;max-width:none;pointer-events:none}
+.champ{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;max-width:none!important}
+.crown{--tube:#ffd24a;--glow:#ff9d00;--core:#fff8df;--glass:#3a2200;width:min(11rem,34cqw,20dvh);height:auto;margin-bottom:-.5rem}
+.tag{font:400 min(3.25rem,12cqw,9dvh)/1.1 "Tilt Neon",var(--hand);color:#fff8df;text-shadow:0 0 .05em #fff,0 0 .2em #ffd24a,0 0 .55em #ff9d00,0 0 1.1em #ff9d00}
+.big{width:100%;font-size:min(11rem,30cqw,calc(34dvh/var(--n)));line-height:1.12}.big span{display:inline-block;white-space:nowrap;font-family:"Bowlby One",Impact,sans-serif;font-weight:400;text-transform:uppercase}
+.big i{display:inline-block;font-style:normal;margin-inline:.012em;color:color-mix(in srgb,var(--tube) 88%,#fff);-webkit-text-stroke:.055em var(--core);paint-order:stroke fill;text-shadow:0 0 .05em var(--tube),0 0 .1em var(--tube),0 0 .28em var(--glow),0 0 .6em var(--glow)}
+.pts{font:400 min(2.5rem,9cqw,7dvh)/1.1 "Tilt Neon",var(--hand);color:#e9fbff;text-shadow:0 0 .2em #3fcbff,0 0 .6em #0a9dff}.pts b{font-size:1.9em;font-weight:400}
+@media(prefers-reduced-motion:no-preference){.win::before{animation:rays 50s linear infinite}.win::after{animation:rays 70s linear infinite reverse}.crown{animation:crown 2.4s ease-in-out 2.1s infinite}.big i{animation:wave 1.900s ease-in-out calc(1.8s + var(--i)*.11s) infinite}.tag{animation:flick 5.3s linear 2s infinite}
+.enter .tag{animation:on .6s linear both,flick 5.3s linear 2s infinite}.enter .big i{animation:slam .42s cubic-bezier(.2,1.500,.4,1) calc(.35s + var(--i)*.09s) both,wave 1.900s ease-in-out calc(1.8s + var(--i)*.11s) infinite}.enter .crown{animation:drop .6s cubic-bezier(.3,1.500,.5,1) 1.2s both,crown 2.4s ease-in-out 2.1s infinite}.enter .pts{animation:in .4s ease-out 1.4s both}.enter .sky{animation:none!important}}
+@keyframes slam{from{opacity:0;transform:scale(3.2) rotate(-14deg)}}@keyframes wave{50%{transform:translateY(-.09em) rotate(2.500deg)}}@keyframes drop{from{opacity:0;transform:translateY(-60dvh) rotate(-40deg)}}@keyframes crown{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg) translateY(-4%)}}
 /* the players' code, small enough to sit in the corner of every page; a tap makes it big */
 .top .qm,.qm{flex:none;width:3.25rem;height:3.25rem;min-height:0;padding:0;margin:-.25rem 0 -.25rem .5rem;border-radius:.3rem;overflow:hidden;background:#fff;box-shadow:0 0 0 2px var(--tube),0 0 .8rem var(--glow)}.qm svg{display:block;width:100%;height:100%}.qm:empty{visibility:hidden}@container (max-width:30rem){.top .qm{width:min(2.75rem,12cqw);height:min(2.75rem,12cqw);margin:0 0 0 .3rem}.top b{font-size:min(1rem,3.7cqw)}.top button{padding-inline:min(.75rem,2cqw);font-size:min(1.125rem,4cqw)}}
 svg{fill:currentColor;display:inline-block;overflow:visible}.card.w svg{width:3.5rem;height:3.5rem}
@@ -132,7 +145,7 @@ dialog{border:0;box-shadow:var(--lit);border-radius:.875rem;padding:1.25rem;widt
 .er{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.25rem .625rem;align-items:center;padding:.625rem 0;border-bottom:1px solid var(--line)}.er b{grid-column:1/-1;overflow-wrap:anywhere}
 .bar{background:#1b1315;color:#fff;padding:.625rem 1rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.bar span{flex:1 1 12.5rem}.bar button{box-shadow:var(--lit)}
 @media(prefers-reduced-motion:no-preference){.card,.k,.main{transition:translate .08s}
-.enter>:not(.top,.steps),.enter+.sheet>*{animation:in .26s ease-out both}.enter+.sheet .rank li{animation:in .26s ease-out both;animation-delay:calc(var(--i)*45ms)}.steps .now{animation:lit .3s ease-out}.ppl .new b{animation:pop .22s ease-out}}
+.enter:not(.win)>:not(.top,.steps),.enter+.sheet>*{animation:in .26s ease-out both}.enter+.sheet .rank li{animation:in .26s ease-out both;animation-delay:calc(var(--i)*45ms)}.steps .now{animation:lit .3s ease-out}.ppl .new b{animation:pop .22s ease-out}}
 /* Keep Score: the neon openings play on #film, over everything; #ks is the menu of games, under the ticker */
 @font-face{font-family:"Bowlby One";src:url(bowlby-one.woff2) format("woff2")}@font-face{font-family:"Tilt Neon";src:url(tilt-neon.woff2) format("woff2")}
 #film{position:fixed;inset:0;width:100%;height:100%;z-index:20;background:#070304;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;outline:0}#film.see{background:none}
@@ -297,14 +310,63 @@ function viewPrompt(){
   const al=allowed(i),s=sum(r.took),only=al.filter(x=>x.ok).length===1;
   b=`<div class="hero"><div><span class="num">${s} <small>of ${r.h}</small></span><p>tricks taken</p></div></div>${people('took',i)}<div class="ask1"><h1 tabindex="-1">${esc(nm(i))} took?</h1>${only?`<p class="sub">Only ${r.h-s} left</p>`:''}</div>${keys(al)}`;
  }else if(g.stage==='done')b=`<h1 class="vh" tabindex="-1">Standings after round ${g.r+1}</h1>`;
- else{const t=g.names.map((_,k)=>total(k)),top=Math.max(...t),w=t.flatMap((x,k)=>x===top?[esc(nm(k))]:[]);b=`<h1 tabindex="-1" style="margin-top:.5rem">${w.join(' and ')} ${w.length>1?'tie':'wins'} on ${top}</h1>`}
- return `<section class="felt ${g.stage==='took'?'tricks':g.stage==='play'?'hand':''}">${head}${b}</section>`;
+ else{const t=g.names.map((_,k)=>total(k)),top=Math.max(...t);b=winner(t.flatMap((x,k)=>x===top?[nm(k)]:[]),top)}
+ return `<section class="felt ${g.stage==='took'?'tricks':g.stage==='play'?'hand':g.stage==='over'?'win':''}">${head}${b}</section>`;
+}
+/* thumps as the name slams in, a big one for the crown, and a low chord under it all. Follows the tap sounds setting */
+function partyNoise(){
+ if(!look.on||!look.v||!ctx||calm())return;
+ const thump=(t,l)=>{tone(t,'sine',150,32,.85,l);tone(t,'triangle',75,28,.5,l*.7);tone(t,'square',420,50,.05,l*.25)};
+ const go=()=>{const t=ctx.currentTime+.05;[.35,.6,.85].forEach((x,i)=>thump(t+x,.6+i*.15));thump(t+1.5,1);for(const f of[65.4,98,130.8,196])tone(t+1.5,'sawtooth',f,f*.995,2.4,.13)};
+ ctx.state==='running'?go():ctx.resume().then(go,()=>{});
 }
 function viewStandings(){
  const g=S.game,r=cur(),over=g.stage==='over',t=g.names.map((_,k)=>total(k)),rank=t.map((_,k)=>k).sort((x,y)=>t[y]-t[x]),d=(g.dealer+g.r)%g.n,last=g.r===g.rounds.length-1;
- return `<section class="sheet"><ol class="rank">${rank.map((k,i)=>`<li style="--i:${i}"><span class="p">${t.filter(x=>x>t[k]).length+1}</span><span class="n">${esc(nm(k))}</span><span class="g">${over?pl(g.rounds.filter(q=>full(q)&&q.bid[k]===q.took[k]).length,'exact round'):plus(pts(r,k))}</span><span class="num">${t[k]}</span></li>`).join('')}</ol>
+ return `<section class="sheet"><ol class="rank">${rank.map((k,i)=>`<li style="--i:${i}"><span class="p">${t.filter(x=>x>t[k]).length+1}</span><span class="n">${esc(nm(k))}</span><span class="g">${over?g.rounds.filter(q=>full(q)&&q.bid[k]===q.took[k]).length+' exact':plus(pts(r,k))}</span><span class="num">${t[k]}</span></li>`).join('')}</ol>
  <button class="main" data-a="${over?'again':last?'over':'next'}">${over?'Play again, same players':last?'See the final result':`${esc(nm((d+1)%g.n))}’s deal... ${pl(g.rounds[g.r+1].h,'card')}`}</button>${viewSheet()}</section>`;
 }
+// <shared party>
+/* ---------- the winner's screen, as over the top as it gets: a crown, the name in giant tubes, fireworks of suits and chasing lights ---------- */
+const PARTY=[['#ff4f73','#ff1f4b','#ffe9ee'],['#3fcbff','#0a9dff','#e9fbff'],['#ffd24a','#ff9d00','#fff8df'],['#5cf09a','#00c853','#eafff2'],['#ff6be6','#e000c0','#ffeafb']];
+const CROWN='<path d="M3.500 19.500 2 7.500l5.700 4.300L12 4l4.300 7.800L22 7.500l-1.500 12Z"/>';
+function winner(names,score){
+ const tie=names.length>1,lines=names.flatMap(n=>n.length>9?n.trim().split(/\s+/):[n]); // a long name takes a line for each word
+ return `<h1 class="vh" tabindex="-1">${names.map(esc).join(' and ')} ${tie?'tie':'wins'} on ${score}</h1><canvas class="sky" aria-hidden="true"></canvas><div class="champ" aria-hidden="true" style="--n:${lines.length}"><svg class="ne crown" viewBox="0 0 24 24"><defs><g id="crown">${CROWN}</g></defs>${'<use href="#crown"/>'.repeat(6)}</svg><div class="tag">${tie?'It’s a tie!':'Winner!'}</div>${lines.map(n=>`<div class="big"><span>${[...n].map((c,i)=>c===' '?' ':`<i style="--i:${i};--tube:${PARTY[i%5][0]};--glow:${PARTY[i%5][1]};--core:${PARTY[i%5][2]}">${esc(c)}</i>`).join('')}</span></div>`).join('')}<div class="pts"><b data-n="${score}">${score}</b> points</div></div>`;
+}
+const pictures=new Map(),picture=(k,f)=>{if(!pictures.has(k)){const c=document.createElement('canvas');c.width=c.height=96;f(c.getContext('2d'));pictures.set(k,c)}return pictures.get(k)};
+const spark=n=>picture('s'+n,x=>{const g=x.createRadialGradient(48,48,0,48,48,48);g.addColorStop(0,'#fff');g.addColorStop(.14,PARTY[n][2]);g.addColorStop(.3,PARTY[n][0]);g.addColorStop(.55,PARTY[n][1]+'55');g.addColorStop(1,PARTY[n][1]+'00');x.fillStyle=g;x.fillRect(0,0,96,96)});
+const OUTLINE={H:'M12 21.5C5 16 2 12.4 2 8.4A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 10 2.4c0 4-3 7.6-10 13.1Z',D:'M12 1.5 20 12l-8 10.5L4 12Z',S:'M12 1.5c4 5.2 9.2 8.2 9.2 12.6a4.5 4.5 0 0 1-8 2.8c.2 2.3.9 4 2.3 5.6h-7c1.4-1.6 2.1-3.3 2.3-5.6a4.5 4.5 0 0 1-8-2.8C2.8 9.7 8 6.7 12 1.5Z',C:'M9.700 14.700A4.600 4.600 0 1 1 7.800 7.900a4.700 4.700 0 1 1 8.400 0A4.600 4.600 0 1 1 14.300 14.700c.2 3.300.9 5.800 2.200 7.800h-9c1.300-2 2-4.500 2.200-7.800Z'};
+const glowSuit=(k,n)=>picture(k+n,x=>{x.translate(18,18);x.scale(2.5,2.5);x.lineJoin='round';const p=new Path2D(OUTLINE[k]);for(const b of[16,8,3]){x.shadowColor=PARTY[n][1];x.shadowBlur=b;x.strokeStyle=PARTY[n][0];x.lineWidth=1.700;x.stroke(p)}x.shadowBlur=0;x.strokeStyle=PARTY[n][2];x.lineWidth=.7;x.stroke(p)});
+let bits=[],rain=null,nextBang=0,partyAt=0;
+const any=n=>Math.floor(Math.random()*n);
+function bang(W,H,now){ // one firework: sparks and a few suits, thrown out and pulled down
+ const x=W*(.08+.84*Math.random()),y=H*(.1+.45*Math.random()),n=any(5),m=any(5),z=Math.min(W,H)*(.32+.25*Math.random());
+ for(let i=0;i<34;i++){const a=i*Math.PI/17+Math.random()*.15,v=z*(i%2?1:.62)*(.9+Math.random()*.2);bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:now,len:1.5+Math.random()*.6,pic:spark(i%2?n:m),size:i%2?26:18})}
+ for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.random(),v=z*.75;bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:now,len:2.1,pic:glowSuit('HSDC'[any(4)],any(5)),size:58,spin:(Math.random()-.5)*6})}
+}
+function paintParty(c,now,still){
+ const r=c.width/c.clientWidth,W=c.clientWidth,H=c.clientHeight,x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,W,H);x.globalCompositeOperation='lighter';
+ rain??=Array.from({length:18},()=>({x:Math.random(),y:Math.random(),v:.035+Math.random()*.06,s:26+Math.random()*44,p:Math.random()*6,w:(Math.random()-.5)*1.600,k:'HSDC'[any(4)],n:any(5)}));
+ for(const d of rain){const y=((d.y+d.v*now)%1)*(H+120)-60;x.save();x.globalAlpha=.42;x.translate(d.x*W+Math.sin(now*.7+d.p)*18,y);x.rotate(Math.sin(now*d.w+d.p));x.drawImage(glowSuit(d.k,d.n),-d.s/2,-d.s/2,d.s,d.s);x.restore()}
+ if(!still){if(now>nextBang){bang(W,H,now);nextBang=now+.45+Math.random()*.75}bits=bits.filter(b=>now-b.t<b.len)}
+ for(const b of bits){const t=now-b.t,k=t/b.len,e=1-Math.exp(-2.600*t),px=b.x+b.vx*e*.62,py=b.y+b.vy*e*.62+H*.09*t*t;x.globalAlpha=(1-k)**1.300;x.save();x.translate(px,py);if(b.spin)x.rotate(b.spin*t);const z=b.size*(1-k*.4);x.drawImage(b.pic,-z/2,-z/2,z,z);x.restore()}
+ // bulbs chasing each other round the edge
+ const gap=Math.max(30,Math.min(W,H)/17),m=11,w=W-m*2,h=H-m*2,all=2*(w+h),count=Math.round(all/gap/3)*3,at=still?0:Math.floor(now*3.200);
+ for(let i=0;i<count;i++){let d=i*all/count,X,Y;if(d<w){X=d;Y=0}else if((d-=w)<h){X=w;Y=d}else if((d-=h)<w){X=w-d;Y=h}else{X=0;Y=h-(d-w)}const on=(i-at)%3===0||(i-at)%3===-3,z=on?30:13;x.globalAlpha=on?1:.4;x.drawImage(spark(Math.floor(i/3)%5),X+m-z/2,Y+m-z/2,z,z)}
+ x.globalAlpha=1;
+}
+function party(fresh){
+ const c=app.querySelector('.sky');if(!c)return;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const fit=()=>{const r=Math.min(1.5,devicePixelRatio||1),w=Math.round(c.clientWidth*r),h=Math.round(c.clientHeight*r);if(w&&h&&(c.width!==w||c.height!==h)){c.width=w;c.height=h;
+  for(const b of app.querySelectorAll('.big')){const s=b.firstElementChild;s.style.fontSize='';const q=b.clientWidth*.94/s.offsetWidth;if(q<1)s.style.fontSize=`${q}em`}return true}};
+ document.fonts?.load('20px "Bowlby One"').then(()=>{c.width=1;fit();if(still)paintParty(c,3,true)},()=>{});
+ if(fresh){bits=[];partyAt=performance.now();nextBang=partyAt/1000+1.500}
+ if(still){fit();c.width&&paintParty(c,3,true);const o=new ResizeObserver(()=>c.isConnected?fit()&&paintParty(c,3,true):o.disconnect());o.observe(c);return}
+ const n=app.querySelector('.pts b'),end=+n.dataset.n;
+ const step=()=>{if(!c.isConnected)return;fit();const now=performance.now();if(c.width>1&&c.clientWidth)paintParty(c,now/1000,false);const k=Math.min(1,Math.max(0,(now-partyAt-1500)/1400)),v=Math.round(end*(1-(1-k)**3));if(n.textContent!==String(v))n.textContent=v;requestAnimationFrame(step)};
+ requestAnimationFrame(step);
+}
+// </shared>
 // <shared square>
 const TICK='<svg class="tick" viewBox="0 0 24 24" role="img" aria-label="exact"><path d="M3.5 13.500c2 1.600 3.600 3.700 5 6.300C11.500 13 15.500 7.500 21.500 3"/></svg>';
 /* one player's round: call b, actual t, scored p, running total n; ask says which of the first two is being entered */
@@ -386,7 +448,7 @@ function render(focus){
  haptics();
  const sc=$('#scr'),c=$('td.cur');
  if(sc){sc.scrollLeft=sx;if(c){const a=c.offsetLeft,b=a+c.offsetWidth;if(a<sc.scrollLeft)sc.scrollLeft=a-8;else if(b>sc.scrollLeft+sc.clientWidth)sc.scrollLeft=b-sc.clientWidth+8}}
- status();animate();if(APP)stayAwake();
+ status();animate();party(moved);if(APP)stayAwake();
  if(focus)$('h1')?.focus({preventScroll:true});
 }
 
@@ -835,7 +897,7 @@ const act={
  took(){S.game.stage='took'},
  suit(_,b){cur().suit=b.dataset.k;S.game.stage='bid'},
  next(){S.game.r++;begin()},
- over(){dlg.close();const g=S.game;g.prev=g.stage;g.stage='over'},
+ over(){dlg.close();const g=S.game;g.prev=g.stage;g.stage='over';partyNoise()},
  again(){const g=S.game;keep(g);S.setup.names=[...g.names];S.setup.dealer=(g.dealer+g.r+1)%g.n;start()},
  edit(v){const r=S.game.rounds[v];S.edit={r:v,bid:[...r.bid],took:[...r.took]};openDlg(viewEdit());return 1},
  es(v,b){const e=S.edit,a=e[b.dataset.k],i=+b.dataset.i;a[i]=Math.min(S.game.rounds[e.r].h,Math.max(0,a[i]+v));const q=`[data-k="${b.dataset.k}"][data-i="${i}"][data-v="${v}"]`,y=dlg.scrollTop;openDlg(viewEdit());dlg.querySelector(q).focus();dlg.scrollTop=y;return 1},
