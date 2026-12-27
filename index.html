@@ -7,60 +7,73 @@
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Keep Score"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#b90f2b"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#070304"><meta name="robots" content="noindex">
 <style>
-:root{--hand:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color-scheme:light dark;
---red:light-dark(#b90f2b,#560a18);--deep:light-dark(#940a20,#3a0610);--bg:light-dark(#fff,#161112);--ink:light-dark(#1b1315,#f6eeee);
---soft:light-dark(#6a5a5d,#b9a8ab);--line:light-dark(#e6dcdd,#3a2d30);--hit:light-dark(#1b1315,#f6eeee);--now:light-dark(#fdeaed,#33161c);--mark:light-dark(#b90f2b,#ff8295)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{--hand:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--sign:var(--hand);color-scheme:dark;
+/* a dark room lit by neon. --glow, --tube and --core are one lit tube: its haze, its colour and its bright middle. Red by default, blue with .ice */
+--glow:#ff1f4b;--tube:#ff4f73;--core:#ffe9ee;--glass:#1d0810;--red:#16050b;--bg:#0d0508;--ink:#f8eff1;--soft:#c6adb4;--line:#5a2836;--now:#2c0a16;--mark:#ff8298;}
+/* said again wherever the colour changes, because these two are worked out where they are set */
+:root,.ice,.tricks,.made .lead,.card:not(.r):not(.w),.card.w:not(.r),.trump:not(.s),.show:not(.s){--lit:0 0 0 2px var(--tube),0 0 1rem color-mix(in srgb,var(--glow) 60%,#0000),inset 0 0 .75rem color-mix(in srgb,var(--glow) 32%,#0000);--shine:0 0 .06em #fff,0 0 .22em var(--tube),0 0 .6em var(--glow)}
+.ice,.tricks,.made .lead,.card:not(.r):not(.w),.card.w:not(.r),.trump:not(.s),.show:not(.s){--glow:#0a9dff;--tube:#3fcbff;--core:#e9fbff;--glass:#06131c}
 /* sizes are in rem so that text size scales them. Not CSS zoom: iPads leave the letters out of it */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 1.125rem/1.25 var(--hand);overflow-x:clip;font-variant-numeric:tabular-nums}
 /* sizes below suit a print font; handwriting has small letters, so it is drawn larger to match */[data-font=hand]{font-size-adjust:.38}
 #app{container-type:inline-size}
-h1,h2,.num{font-family:var(--hand);font-weight:700;line-height:1.05;margin:0}
+h1,h2,.num,.ou,.made b,.ppl b{font-family:var(--sign);font-weight:var(--signw,700);line-height:1.05;margin:0}
+h1,.felt .num,.made b,.ppl b,#ks h2{color:var(--core);text-shadow:var(--shine)}h2,.rank .num,thead .num{color:var(--core);text-shadow:0 0 .5em var(--glow)}
 h1{font-size:clamp(2rem,9cqw,3rem);text-wrap:balance;overflow-wrap:anywhere;outline:0}h2{font-size:1.75rem}p{margin:0}
 button,input,select{font:inherit;color:inherit;min-height:2.75rem;touch-action:manipulation}
 button{cursor:pointer;border:0;border-radius:.5rem;padding:.5rem 1rem;font-weight:700;background:none}
 :focus-visible{outline:3px solid #ffd3da;outline-offset:2px}.sheet :focus-visible,dialog :focus-visible{outline-color:var(--mark)}
-.felt{color:#fff;padding:.875rem max(1rem,4vw) 1.75rem;background:var(--red) repeating-linear-gradient(45deg,#ffffff0b 0 2px,#0000 2px .75rem);background-blend-mode:normal}
-.tricks{background-color:light-dark(#231a1c,#3a2f32)}.tricks .top button{background:#ffffff24}.tricks .sub{color:#f0e6e8}
+.felt{color:#fff;padding:.875rem max(1rem,4vw) 1.75rem;background:radial-gradient(110% 95% at 50% 42%,#4d0718,#26050e 55%,#0d0306)}
+.tricks{background:radial-gradient(110% 95% at 50% 42%,#063049,#051a28 55%,#030a10)}.tricks .sub{color:#d9eef8}
+.felt:not(:last-child){box-shadow:0 2px 0 var(--tube),0 0 1.25rem var(--glow)}
 .felt>*,.sheet>*{max-width:62.5rem;margin-inline:auto}
-.lk{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.5rem}.lk button{border:1.5px solid var(--line);min-height:3.375rem}.lk [aria-pressed=true]{background:#b90f2b;border-color:#b90f2b;color:#fff}
+.lk{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.5rem}.lk button{border:1.5px solid var(--line);min-height:3.375rem}.lk [aria-pressed=true]{background:#5a0a1d;border-color:#0000;color:#fff;box-shadow:var(--lit)}
 .top{display:flex;align-items:center;gap:.25rem;margin-bottom:.875rem}.top b{flex:1;font-size:min(1rem,4.1cqw)}
-.top button{padding:.5rem min(.75rem,2.6cqw);font-size:min(1.125rem,4.3cqw);background:var(--deep);margin-left:.25rem}.top button:disabled{opacity:.45}
+.top button{padding:.5rem min(.75rem,2.6cqw);font-size:min(1.125rem,4.3cqw);background:#0006;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--tube) 75%,#0000);margin-left:.25rem}.top button:disabled{opacity:.45}
 .sub{margin-top:.5rem;font-size:1.125rem;color:#ffe3e7}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(3.875rem,1fr));gap:.625rem;margin-top:1.25rem;max-width:38.75rem}
-.card{position:relative;aspect-ratio:5/7;padding:0;background:#fff;color:#1b1315;border-radius:.5625rem;box-shadow:0 3px 0 #0005;font:700 2.375rem/1 var(--hand)}
-.card.r{color:#c4122f}.card i{position:absolute;left:.375rem;top:.3125rem;font:1rem/1 serif}.card i+i{left:auto;top:auto;right:.375rem;bottom:.3125rem;rotate:180deg}
-.card:active{translate:0 3px;box-shadow:none}
-.card:disabled{background:#ffffff1c;color:#ffffff80;box-shadow:none;cursor:default}.card:disabled i{display:none}
+.card{position:relative;aspect-ratio:5/7;padding:0;background:var(--glass);color:var(--core);text-shadow:var(--shine);border-radius:.5625rem;box-shadow:var(--lit);font:700 2.375rem/1 var(--hand)}
+.card i{color:var(--tube);position:absolute;left:.375rem;top:.3125rem;font:1rem/1 serif}.card i+i{left:auto;top:auto;right:.375rem;bottom:.3125rem;rotate:180deg}
+.card:active{translate:0 3px}
+.card:disabled{background:#ffffff0d;color:#ffffff80;box-shadow:none;text-shadow:none;cursor:default}.card:disabled i{display:none}
 .card.no::after{content:"";position:absolute;left:12%;right:12%;top:50%;height:3px;background:#fff;rotate:-35deg}
 /* read aloud, not shown */.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 [hidden]{display:none!important}
 .steps{display:flex;gap:.3125rem;list-style:none;margin:0 auto;padding:0}.felt .steps li{display:block;flex:1 1 auto;padding-bottom:0;padding-top:.3125rem;border-top:.25rem solid #ffffff38;font-size:min(1rem,4.4cqw);line-height:1.1;text-align:center;color:#ffffffa8}
-.felt .steps .was{border-color:#ffffffb0}.felt .steps .now{border-color:#fff;color:#fff;font-weight:700}
+.felt .steps .was{border-color:color-mix(in srgb,var(--tube) 70%,#0000)}.felt .steps .now{border-color:var(--core);text-shadow:0 0 .5em var(--glow);box-shadow:0 -.5rem .8rem -.4rem var(--glow);color:#fff;font-weight:700}
 .hero{display:flex;align-items:center;gap:1.25rem;margin-top:1rem;max-width:38.75rem}.hero .num{font-size:min(4rem,16cqw);line-height:.9}.hero .num small{font-size:.5em;font-weight:500;color:#ffe3e7}.hero p{font-size:1.25rem;margin-top:.375rem}
-.trump{flex:none;display:grid;place-items:center;width:min(7.375rem,30cqw);aspect-ratio:12/13;background:#fff;color:#1b1315;border-radius:.875rem;box-shadow:0 3px 0 #0005;font-weight:700}.trump.s{color:#c4122f}.trump svg{width:75%;height:auto}.trump b{font-size:1.5625rem;line-height:1;text-align:center}
+.trump{flex:none;display:grid;place-items:center;width:min(7.375rem,30cqw);aspect-ratio:12/13;background:var(--glass);color:var(--core);border-radius:.875rem;box-shadow:var(--lit);font-weight:700}.trump svg{width:75%;height:auto}.trump b{font-size:1.5625rem;line-height:1;text-align:center}
 .trump.big{width:min(13.125rem,44cqw);margin:1rem auto 0}.trump.big svg{width:78%}.trump.big b{font-size:2.4375rem}
 .ppl{display:grid;grid-template-columns:repeat(var(--c),1fr);--w:88cqw;--nf:clamp(.625rem,calc(var(--w)/var(--c)/4.7),1rem);gap:min(.375rem,1.4cqw);list-style:none;margin-block:1rem 0;padding:0;max-width:38.75rem}
 .felt .ppl li{display:block;border:0;position:relative;text-align:center;border-radius:.625rem;padding:.3125rem 3px .375rem;background:#00000038;line-height:1}.felt .ppl span{display:block;font-weight:500;font-size:var(--nf);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ppl b{display:block;font-size:1.875rem;line-height:1}.ppl small{font-size:clamp(.625rem,calc(var(--nf)*.92),.9375rem);color:#ffffffc0}
-.felt .ppl .turn{background:#fff;color:#1b1315}.ppl .turn small{color:#6a5a5d}.ppl .wait b{opacity:.45}
+.felt .ppl .turn{background:color-mix(in srgb,var(--glow) 38%,#0000);box-shadow:var(--lit)}.ppl .wait b{opacity:.45}
 .ask1{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px .875rem;margin-top:1rem;max-width:38.75rem}.ask1 h1{font-size:2.25rem}.ask1 .sub{margin:0;font-size:1.0625rem}
 .keys{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;margin-top:.625rem;max-width:38.75rem}
-.k{background:#fff;color:#1b1315;height:3.75rem;padding:0;border-radius:.625rem;box-shadow:0 3px 0 #0005;font-size:1.875rem;line-height:1}.k:disabled{background:#ffffff1c;color:#ffffff70;box-shadow:none}.k.no{text-decoration:line-through}
+.k{background:var(--glass);color:var(--core);text-shadow:var(--shine);height:3.75rem;padding:0;border-radius:.625rem;box-shadow:var(--lit);font-size:1.875rem;line-height:1}.k:disabled{background:#ffffff0d;color:#ffffff70;box-shadow:none;text-shadow:none}.k.no{text-decoration:line-through}
 .felt .calls li{font-size:1.625rem;padding:.3125rem 0}.felt .calls{margin-top:.75rem}.felt:last-child{min-height:calc(100dvh - var(--np))}.cards.suits{grid-template-columns:repeat(3,1fr);max-width:27.5rem}.felt .calls li .num{font-size:2.4375rem;line-height:.9}
 .rank{list-style:none;margin:0 auto;padding:0}.rank li{display:flex;align-items:baseline;gap:.75rem;padding:.4375rem 0;border-bottom:1px solid var(--line);font-size:1.4375rem;line-height:1.1}.rank .p{width:1.2em;color:var(--soft);font-size:1.25rem}.rank .n{flex:1;font-size:min(1.4375rem,6.2cqw);overflow-wrap:anywhere;font-weight:700}.rank .g{color:var(--soft);font-size:1.25rem}.rank .num{font-size:2.125rem;line-height:.9;min-width:2.2ch;text-align:right}
-.sheet .main{background:#b90f2b;color:#fff;margin:1.25rem auto 2.125rem;max-width:none}
+.sheet .main{margin:1.25rem auto 2.125rem;max-width:none}
 /* iPhone haptics: iOS only ticks when a finger lands on a real switch's label, so one sits over each key */
-.hx{position:relative;display:grid}.hx label{position:absolute;inset:0;cursor:pointer;touch-action:manipulation}.hx:active>.k,.hx:active>.card,.hx:active>.main{translate:0 3px;box-shadow:none}.k:active,.main:active{translate:0 3px;box-shadow:none}
+.hx{position:relative;display:grid}.hx label{position:absolute;inset:0;cursor:pointer;touch-action:manipulation}.hx:active>.k,.hx:active>.card,.hx:active>.main{translate:0 3px}.k:active,.main:active{translate:0 3px}
 #hx{position:fixed;top:0;left:0;opacity:0;pointer-events:none;z-index:-1}
+/* a suit bent out of neon tube: haze first, then tube and bright middle, then dark glass over everything inside the outline */
+.ne{color:var(--tube)}.ne use{fill:none;stroke:currentColor;stroke-linejoin:round}.ne use:nth-of-type(1){stroke-width:5.5;opacity:.1}.ne use:nth-of-type(2){stroke-width:3.6;opacity:.22}.ne use:nth-of-type(3){stroke-width:2.1}.ne use:nth-of-type(4){stroke-width:1.5;stroke:var(--core)}.ne use:nth-of-type(5){stroke-width:.75}.ne use:nth-of-type(6){fill:var(--glass);stroke:none}
+/* who plays the first card: a flickering ring in the other colour, so it stands out from everything round it */
+.made .lead{position:relative}.made .lead::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 3px var(--tube),0 0 .4rem 3px var(--glow),0 0 1.5rem .3rem var(--glow),inset 0 0 1rem var(--glow);pointer-events:none}
+.felt .made .lead small{position:absolute;z-index:1;top:0;left:50%;translate:-50% -72%;padding:.05rem .6rem .1rem;border-radius:1rem;background:#06131c;color:var(--core);box-shadow:0 0 0 1.5px var(--tube);font-size:clamp(.625rem,calc(88cqw/var(--c)/8),1rem);font-weight:700;line-height:1.2}
+@media(prefers-reduced-motion:no-preference){.made .lead::after{animation:flick 4.6s linear infinite}.enter h1:not(.vh){animation:on .5s linear}}
+@keyframes flick{0%,38%,46%,72%,81%,100%{opacity:1}40%{opacity:.35}42%{opacity:.9}43.5%{opacity:.25}74%{opacity:.55}76%{opacity:.95}78%{opacity:.3}}@keyframes on{0%{opacity:.1}18%{opacity:.8}30%{opacity:.25}55%{opacity:1}68%{opacity:.6}100%{opacity:1}}
+/* the players' code, small enough to sit in the corner of every page; a tap makes it big */
+.top .qm,.qm{flex:none;width:3.25rem;height:3.25rem;min-height:0;padding:0;margin:-.25rem 0 -.25rem .5rem;border-radius:.3rem;overflow:hidden;background:#fff;box-shadow:0 0 0 2px var(--tube),0 0 .8rem var(--glow)}.qm svg{display:block;width:100%;height:100%}.qm:empty{visibility:hidden}@container (max-width:30rem){.top .qm{width:min(2.75rem,12cqw);height:min(2.75rem,12cqw);margin:0 0 0 .3rem}.top b{font-size:min(1rem,3.7cqw)}.top button{padding-inline:min(.75rem,2cqw);font-size:min(1.125rem,4cqw)}}
 svg{fill:currentColor;display:inline-block;overflow:visible}.card.w svg{width:3.5rem;height:3.5rem}
 .card.w{font-size:3rem}.card.w small{display:block;font:700 min(1.1875rem,4.6cqw)/1.1 var(--hand);margin-top:.5rem}
 :is(.sheet,dialog) .s{color:var(--mark)}:is(.sheet,dialog) th i{font-style:normal;font-size:1.0625rem;margin-left:.25rem;display:inline-block;text-decoration:none}
-.or{display:flex;align-items:center;gap:.5rem;padding:.375rem 0;border-bottom:1px solid var(--line)}.or b{flex:1}.or .k{width:1.75rem;font-size:1.5rem;text-align:center}.or .s{color:var(--mark)}.or button{width:2.75rem;padding:0;font-size:1.3125rem;border:1.5px solid var(--line)}.or button:disabled{opacity:.3}
-.main{background:#fff;color:#1b1315;margin-top:1.25rem;padding:.75rem 1.5rem;font-size:1.25rem;box-shadow:0 3px 0 #0005;width:100%;max-width:26.25rem;display:block}
+.or{display:flex;align-items:center;gap:.5rem;padding:.375rem 0;border-bottom:1px solid var(--line)}.or b{flex:1}.or .k{width:1.75rem;height:auto;font-size:1.5rem;text-align:center;background:none;box-shadow:none}.or .s{color:var(--mark)}.or button{width:2.75rem;padding:0;font-size:1.3125rem;border:1.5px solid var(--line)}.or button:disabled{opacity:.3}
+.main{background:color-mix(in srgb,var(--glow) 42%,#12040a);color:#fff;text-shadow:0 0 .6em var(--glow);margin-top:1.25rem;padding:.75rem 1.5rem;font-size:1.25rem;box-shadow:var(--lit);width:100%;max-width:26.25rem;display:block}
 .felt ul{list-style:none;padding:0;margin-block:1.125rem 0;max-width:38.75rem}
 .felt li{display:flex;gap:.75rem;align-items:baseline;padding:.5rem 0;border-top:1px solid #ffffff40}.felt li span:first-child{flex:1;overflow-wrap:anywhere;font-weight:600}
 .felt li .num{font-size:1.75rem;min-width:2.2ch;text-align:right}
@@ -70,7 +83,7 @@ input:is([type=text],[type=email],[type=password]),select{width:100%;border:1.5p
 .f{margin-top:1.125rem}.f>label{display:block;font-weight:700;margin-bottom:.375rem}
 input[type=checkbox]{width:1.625rem;height:1.625rem;min-height:0;accent-color:var(--mark)}
 .step{display:flex;align-items:center;flex:none}.step button{width:2.75rem;padding:0;font-size:1.5rem;border:1.5px solid var(--line)}.step output{width:2.5rem;text-align:center;font:700 1.625rem/1 var(--hand)}
-.go{background:#b90f2b;color:#fff;width:100%;padding:.75rem;margin-top:1.5rem;font-size:1.25rem}.go:disabled{opacity:.45}
+.go{background:#6d0c22;color:#fff;box-shadow:var(--lit);width:100%;padding:.75rem;margin-top:1.5rem;font-size:1.25rem}.go:disabled{opacity:.45}
 .line{border:1.5px solid var(--line);width:100%;margin-top:.625rem}
 .note{color:var(--soft);font-size:.9375rem;margin-top:.5rem}
 .sheet{padding:1.5rem max(1rem,4vw) 3rem}.scroll{overflow-x:auto;margin-top:.75rem}
@@ -82,12 +95,12 @@ thead .num{display:block;font-size:min(2.0625rem,7.6cqw);line-height:.9}
 tbody th button{padding:.25rem 0;width:100%;text-align:left;text-decoration:underline;text-underline-offset:3px}
 td{padding:.3125rem 3px}.next th{height:2rem;color:var(--soft);font-weight:500}
 /* one square per person per round: call | actual over scored | running total */
-.sq{position:relative;container-type:inline-size;aspect-ratio:1;width:100%;max-width:7rem;margin:auto;border:2px solid var(--ink);border-radius:.875rem .5625rem .9375rem .5rem/.5625rem .875rem .5rem .9375rem;display:grid;grid-template:1fr 1fr/1fr 1fr;place-items:center}
+.sq{position:relative;container-type:inline-size;aspect-ratio:1;width:100%;max-width:7rem;margin:auto;border:2px solid #ff8ea5;box-shadow:0 0 .6rem #ff1f4b55,inset 0 0 .5rem #ff1f4b33;border-radius:.875rem .5625rem .9375rem .5rem/.5625rem .875rem .5rem .9375rem;display:grid;grid-template:1fr 1fr/1fr 1fr;place-items:center}
 .sq::before{content:"";position:absolute;inset:0;background:var(--soft);opacity:.55;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M49 12c-1 14 1.500 25 .8 38s1.200 24 .4 38M12 49.500c13-1 24 1.300 38 .7s25-1.200 38 .3'/%3E%3C/svg%3E") center/100% 100%;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M49 12c-1 14 1.500 25 .8 38s1.200 24 .4 38M12 49.500c13-1 24 1.300 38 .7s25-1.200 38 .3'/%3E%3C/svg%3E") center/100% 100%}
 .sq span{position:relative;font-weight:700;font-size:27.1cqw;line-height:1;white-space:nowrap}.sq .got{color:var(--soft)}.sq .got{font-size:20.5cqw}.sq .run{font-size:25.4cqw}.sq .run.w{font-size:21.3cqw}.sq .run i{font-style:normal;font-size:22.1cqw;margin-right:.05em}.sq .run.w i{font-size:16.4cqw}
 .sq .run.w{letter-spacing:-.03em}.sq .miss,.sq .ask{color:var(--mark)}.on .sq{background:var(--now)}
-.tick{position:relative;width:36cqw;height:36cqw;fill:none;stroke:light-dark(#12833a,#62d58c);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.key .note .tick{width:1.25rem;height:1.25rem;vertical-align:-3px}
-h3{font-size:1.3125rem;line-height:1.1;margin:1.25rem 0 0}.gm{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.75rem 0;border-bottom:1px solid var(--line)}.gm div{flex:1 0 100%}.gm b,.gm span{display:block;overflow-wrap:anywhere}.gm .note{margin:0}.gm button{border:1.5px solid var(--line)}.gm .open{background:#b90f2b;color:#fff;border-color:#b90f2b}
+.tick{position:relative;width:36cqw;height:36cqw;fill:none;stroke:#5cf09a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.key .note .tick{width:1.25rem;height:1.25rem;vertical-align:-3px}
+h3{font-size:1.3125rem;line-height:1.1;margin:1.25rem 0 0}.gm{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.75rem 0;border-bottom:1px solid var(--line)}.gm div{flex:1 0 100%}.gm b,.gm span{display:block;overflow-wrap:anywhere}.gm .note{margin:0}.gm button{border:1.5px solid var(--line)}.gm .open{background:#5a0a1d;color:#fff;border-color:#0000;box-shadow:var(--lit)}
 .bk{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.25rem}.bk button{flex:1 1 9.375rem;border:1.5px solid var(--line)}
 /* the hand: over or under called, the calls, then the trump filling whatever room is left */
 .felt.hand{min-height:100dvh;display:flex;flex-direction:column}.hand>*{width:100%;flex:none}
@@ -95,14 +108,15 @@ h3{font-size:1.3125rem;line-height:1.1;margin:1.25rem 0 0}.gm{display:flex;flex-
 .hand .made{display:grid;grid-template-columns:repeat(var(--c),1fr);gap:min(.5rem,1.6cqw);max-width:62.5rem;margin-block:min(.875rem,2dvh) 0}
 .felt .made li{display:block;border:0;text-align:center;border-radius:.75rem;padding:min(.5rem,1dvh) .125rem;background:#00000038}
 .felt .made span{display:block;font-weight:600;font-size:clamp(.7rem,calc(88cqw/var(--c)/5.2),min(1.75rem,4dvh));line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.made b{display:block;font-size:min(3.75rem,13cqw,9dvh);line-height:1}
-.show{position:relative;flex:1 1 0!important;min-height:max(6rem,30dvh);margin-top:min(.875rem,2dvh);background:#fff;color:#1b1315;border-radius:1.125rem;box-shadow:0 3px 0 #0005;overflow:hidden;container-type:size}.show>*{position:absolute;inset:0;margin:auto}.show.s{color:#c4122f}
-.show svg{width:min(74cqh,66cqw);height:min(74cqh,66cqw)}.show b{height:max-content;text-align:center;line-height:1;font-size:min(4rem,14cqw)}
-.show .echo{fill:none;stroke:currentColor;stroke-width:.35;opacity:0}.show .rays{inset:-60cqmax;width:220cqmax;height:220cqmax;opacity:.07}
+.show{position:relative;flex:1 1 0!important;min-height:max(6rem,24dvh);margin-top:min(.875rem,2dvh);background:radial-gradient(circle,color-mix(in srgb,var(--glow) 26%,var(--glass)),var(--glass) 70%);color:var(--tube);border-radius:1.125rem;box-shadow:var(--lit);overflow:hidden;container-type:size}.show>*{position:absolute;inset:0;margin:auto}
+.show svg{width:min(74cqh,66cqw);height:min(74cqh,66cqw)}.show b{color:var(--core);text-shadow:var(--shine);height:max-content;text-align:center;line-height:1;font-size:min(4rem,14cqw)}
+.show .echo{fill:none;stroke:currentColor;stroke-width:.35;opacity:0}.show .rays{inset:-60cqmax;width:220cqmax;height:220cqmax;opacity:.09}
 @media(prefers-reduced-motion:no-preference){.echo{animation:echo 6s linear infinite;animation-delay:calc(var(--i)*-1.5s)}.rays{animation:rays 48s linear infinite}}
 .hand .main{margin:min(1.25rem,2dvh) auto 0}@keyframes echo{from{transform:scale(.9);opacity:.55}to{transform:scale(3.4);opacity:0}}@keyframes rays{to{transform:rotate(1turn)}}
 /* the ticker: one line across the top of every screen, always on the move. It sits outside #app, so changing screen doesn't restart it */
 :root{--np:0rem}:root.air{--np:2.1rem}
-.np{position:sticky;top:0;z-index:8;display:flex;align-items:center;justify-content:center;gap:.6rem;height:var(--np);padding-inline:max(1rem,4vw);background:#1b1315;color:var(--tick,#ffe3e7);font-size:min(1.125rem,4.4cqw);line-height:1.6rem;text-decoration:none}
+.np{position:sticky;top:0;z-index:8;display:flex;align-items:center;justify-content:center;gap:.6rem;height:var(--np);padding-inline:max(1rem,4vw);background:#070304;box-shadow:0 1px 0 #ff4f7380,0 0 .8rem #ff1f4b60;color:var(--tick,#ffe3e7);text-shadow:0 0 .5em currentColor;font-size:min(1.125rem,4.4cqw);line-height:1.6rem}
+.np a{flex:1;display:flex;align-items:center;justify-content:center;gap:.6rem;color:inherit;text-decoration:none}#skip{flex:none;align-self:stretch;min-height:0;width:3rem;padding:0;margin-right:-.75rem;display:grid;place-items:center;opacity:.7;touch-action:manipulation}#skip svg{width:1.2rem;height:1.2rem}#skip:active{opacity:1;translate:2px 0}#skip:disabled{opacity:.25}
 .np b{flex:none;font-size:.8em;opacity:.8}.np .run1{flex:1;display:flex;overflow:hidden;white-space:nowrap;-webkit-mask:linear-gradient(90deg,#0000,#000 1.5rem calc(100% - 1.5rem),#0000);mask:linear-gradient(90deg,#0000,#000 1.5rem calc(100% - 1.5rem),#0000)}.np .run1 span{flex:none}.np i{font-style:normal;opacity:.75;margin:0 .4em 0 2.5rem}.np .run1 span::after{content:"";display:inline-block;width:2.5rem}
 .np.still .run1{flex:0 1 auto;display:block;overflow:hidden;text-overflow:ellipsis;text-align:center;-webkit-mask:none;mask:none}.np.still i{margin-left:1rem}.np.still .run1 span::after{content:none}
 .chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem}.chips button{border:1.5px solid var(--line);border-radius:2rem;padding:.4rem 1rem}.pr{display:flex;align-items:center;gap:.5rem;padding:.5rem 0;border-bottom:1px solid var(--line)}.pr div{flex:1}.pr b,.pr span{display:block;overflow-wrap:anywhere}.pr .note{margin:0}.pr button{border:1.5px solid var(--line)}.ask2{border:1.5px solid var(--line);border-radius:.75rem;padding:.75rem;margin-top:1rem}
@@ -112,18 +126,18 @@ h3{font-size:1.3125rem;line-height:1.1;margin:1.25rem 0 0}.gm{display:flex;flex-
 .sw{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.5rem}.sw :is(button,input){width:3rem;height:3rem;min-height:0;padding:0;border-radius:50%;border:2px solid var(--line);cursor:pointer}.sw [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}.sw input{-webkit-appearance:none;appearance:none;overflow:hidden;background:conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red)}.sw input::-webkit-color-swatch-wrapper{padding:.7rem}.sw input::-webkit-color-swatch{border:2px solid #fff;border-radius:50%}
 .vol{width:100%;padding:0;accent-color:var(--mark)}.lk+.row{margin-top:1.25rem}
 @media(orientation:landscape) and (min-width:640px){.cards.suits{grid-template-columns:repeat(5,1fr);max-width:38.75rem}.cards.suits small{font-size:min(1.1875rem,2.5cqw)}.keys{grid-template-columns:repeat(6,1fr)}.k{font-size:min(2rem,4cqw)}.ppl{grid-template-columns:repeat(var(--c3),1fr);--nf:clamp(.875rem,calc(43cqw/var(--c3)/5.2),1.3125rem)}.ppl b{font-size:2.25rem}.hero .num{font-size:min(3.75rem,8cqw);white-space:nowrap}.hero{gap:1rem}.felt:has(.keys){display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr;column-gap:2rem}.felt:has(.keys)>*{width:100%}.felt:has(.keys)>:is(.top,.steps,.off){grid-column:1/-1}.felt:has(.keys)>.hero{grid-area:3/1}.felt:has(.keys)>.ppl{grid-area:4/1;align-self:start}.felt:has(.keys)>.ask1{grid-area:3/2;align-self:end}.felt:has(.keys)>.keys{grid-area:4/2;align-self:start;margin-top:1rem}}
-#qr{max-width:15rem;margin:.75rem auto}#qr svg{display:block;width:100%;height:auto;border-radius:.625rem}.phl{list-style:none;margin:1rem 0 0;padding:0}.phl li{display:flex;justify-content:space-between;padding:.375rem 0;border-bottom:1px solid var(--line);font-weight:700}.phl span{font-weight:500;color:var(--soft)}
+#qr{max-width:15rem;margin:.75rem auto}#qr svg{display:block;width:100%;height:auto;border-radius:.625rem;box-shadow:var(--lit)}.phl{list-style:none;margin:1rem 0 0;padding:0}.phl li{display:flex;justify-content:space-between;padding:.375rem 0;border-bottom:1px solid var(--line);font-weight:700}.phl span{font-weight:500;color:var(--soft)}
 .key{display:flex;gap:.875rem;align-items:center;margin-top:1.25rem}.key .sq{width:7rem;flex:none}.key .sq span{font-size:.9375rem;font-weight:500;color:var(--ink);line-height:.9;text-align:center;white-space:normal}.key .note{margin:0}
-dialog{border:0;border-radius:.875rem;padding:1.25rem;width:min(27.5rem,calc(100vw - 1.5rem));max-height:88dvh;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}
+dialog{border:0;box-shadow:var(--lit);border-radius:.875rem;padding:1.25rem;width:min(27.5rem,calc(100vw - 1.5rem));max-height:88dvh;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#050204c4}
 .er{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.25rem .625rem;align-items:center;padding:.625rem 0;border-bottom:1px solid var(--line)}.er b{grid-column:1/-1;overflow-wrap:anywhere}
-.bar{background:#1b1315;color:#fff;padding:.625rem 1rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.bar span{flex:1 1 12.5rem}.bar button{background:#fff;color:#1b1315}
+.bar{background:#1b1315;color:#fff;padding:.625rem 1rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.bar span{flex:1 1 12.5rem}.bar button{box-shadow:var(--lit)}
 @media(prefers-reduced-motion:no-preference){.card,.k,.main{transition:translate .08s}
 .enter>:not(.top,.steps),.enter+.sheet>*{animation:in .26s ease-out both}.enter+.sheet .rank li{animation:in .26s ease-out both;animation-delay:calc(var(--i)*45ms)}.steps .now{animation:lit .3s ease-out}.ppl .new b{animation:pop .22s ease-out}}
 /* Keep Score: the neon openings play on #film, over everything; #ks is the menu of games, under the ticker */
 @font-face{font-family:"Bowlby One";src:url(bowlby-one.woff2) format("woff2")}@font-face{font-family:"Tilt Neon";src:url(tilt-neon.woff2) format("woff2")}
 #film{position:fixed;inset:0;width:100%;height:100%;z-index:20;background:#070304;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;outline:0}#film.see{background:none}
 #ks{position:fixed;inset:0;z-index:7;overflow:auto;background:#070304;color:#f6eeee;display:flex;flex-direction:column;padding-top:var(--np)}.menu #app{display:none}
-#ks header{padding:1.25rem max(1rem,4vw) 0}#ks canvas{display:block}#ks h2{font-size:clamp(1.75rem,6vw,2.5rem);margin-top:clamp(1rem,3.5vh,2rem)}
+#ks header{position:relative;padding:1.25rem max(1rem,4vw) 0}#ks .qm{position:absolute;top:1rem;right:max(1rem,4vw)}#ks canvas{display:block}#ks h2{font-size:clamp(1.75rem,6vw,2.5rem);margin-top:clamp(1rem,3.5vh,2rem)}
 .games{flex:1;min-height:9rem;padding:1rem max(1rem,4vw) 1.5rem;display:grid}.game{position:relative;padding:0;border-radius:1.125rem;overflow:hidden;box-shadow:0 0 0 2px #ff4f73,0 0 22px #ff1f4b80}.game:active{translate:0 3px}.game canvas{position:absolute;inset:0;width:100%;height:100%}
 @keyframes in{from{opacity:0;transform:translateY(.5rem)}}@keyframes pop{from{opacity:0;transform:scale(.7)}}@keyframes lit{from{border-color:#ffffff38}}
 
@@ -132,7 +146,7 @@ dialog{border:0;border-radius:.875rem;padding:1.25rem;width:min(27.5rem,calc(100
 /* full screen: keep clear of the notch and the home bar */
 html{background:var(--bg)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:calc(env(safe-area-inset-top));background:var(--red);z-index:9}
-body:has(.tricks)::before{background:light-dark(#231a1c,#3a2f32)}
+body:has(.tricks)::before{background:#041019}
 .felt{padding-top:calc(.875rem + env(safe-area-inset-top))}
 .felt,.set,.sheet{padding-left:max(1rem,4vw,env(safe-area-inset-left));padding-right:max(1rem,4vw,env(safe-area-inset-right))}
 .set,.sheet{padding-bottom:calc(3rem + env(safe-area-inset-bottom))}
@@ -146,7 +160,7 @@ body:has(.tricks)::before{background:light-dark(#231a1c,#3a2f32)}
 #ks{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}.air #ks{padding-top:calc(var(--np) + var(--clock))}.menu body::before{content:none}
 button{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 </style></head><body>
-<canvas id="film" role="button" tabindex="0" aria-label="Tap to start"></canvas><div id="bar"></div><a class="np" id="np" target="_blank" rel="noopener" hidden></a><main id="app"></main><section id="ks" aria-label="Keep Score" hidden><header><canvas id="logo" role="img" aria-label="Keep Score"></canvas><h2 tabindex="-1">Choose a game</h2></header><div class="games"><button class="game" id="ohshit" aria-label="Oh Shit"><canvas id="poster"></canvas></button></div></section><dialog id="dlg" aria-label="Game options"></dialog>
+<canvas id="film" role="button" tabindex="0" aria-label="Tap to start"></canvas><div id="bar"></div><div class="np" id="np" hidden><a id="npl" target="_blank" rel="noopener"></a><button id="skip" data-a="skip" aria-label="Skip to the next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.2v13.6L15 12ZM16.500 5h2.500v14h-2.500Z"/></svg></button></div><main id="app"></main><section id="ks" aria-label="Keep Score" hidden><header><canvas id="logo" role="img" aria-label="Keep Score"></canvas><h2 tabindex="-1">Choose a game</h2><span id="ksq"></span></header><div class="games"><button class="game" id="ohshit" aria-label="Oh Shit"><canvas id="poster"></canvas></button></div></section><dialog id="dlg" aria-label="Game options"></dialog>
 <script src="openings.js"></script>
 <script>
 {
@@ -238,7 +252,8 @@ const SHAPE={
  D:'<path d="M12 1.5 20 12l-8 10.5L4 12Z"/>',
  S:'<path d="M12 1.5c4 5.2 9.2 8.2 9.2 12.6a4.5 4.5 0 0 1-8 2.8c.2 2.3.9 4 2.3 5.6h-7c1.4-1.6 2.1-3.3 2.3-5.6a4.5 4.5 0 0 1-8-2.8C2.800 9.700 8 6.700 12 1.500Z"/>',
  C:'<circle cx="12" cy="6.500" r="4.700"/><circle cx="6.700" cy="13.800" r="4.700"/><circle cx="17.300" cy="13.800" r="4.700"/><path d="M10 9h4l1 5h-1.800c.2 3.600.9 6.400 2.300 8.500h-7c1.400-2.100 2.100-4.900 2.300-8.500H9Z"/>'};
-const ico=(k,move)=>`<svg viewBox="0 0 24 24" aria-hidden="true" ${move?`data-move="${k}"`:''}>${SHAPE[k]}</svg>`;
+let tubes=0;
+const ico=(k,move)=>{const id='t'+k+ ++tubes;return`<svg class="ne" viewBox="0 0 24 24" aria-hidden="true" ${move?`data-move="${k}"`:''}><defs><g id="${id}">${SHAPE[k]}</g></defs>${`<use href="#${id}"/>`.repeat(6)}</svg>`};
 /* How the round's trump moves. startTime 0 keeps the motion in step when the screen redraws. */
 const loop=(e,k,o)=>{e.animate(k,{iterations:Infinity,...o}).startTime=0};
 const PAUSE=1000; // rest between turns, ms
@@ -247,9 +262,10 @@ const turn=(e,ms,fn)=>loop(e,[{transform:fn(0),easing:'ease-in-out'},{transform:
 const RAYS='<svg class="rays" viewBox="-50 -50 100 100" aria-hidden="true"><path d="'+Array.from({length:12},(_,i)=>{const p=a=>(50*Math.cos(a)).toFixed(2)+' '+(50*Math.sin(a)).toFixed(2),a=i*Math.PI/6;return`M0 0 ${p(a)} ${p(a+Math.PI/12)}Z`}).join('')+'"/></svg>';
 const bigTrump=k=>`<div class="show ${SUIT[k].red?'s':''}" role="img" aria-label="Trumps: ${SUIT[k].name}">${RAYS}${k==='N'?'<b>No trumps</b>':[0,1,2,3].map(i=>`<svg class="echo" style="--i:${i}" viewBox="0 0 24 24" aria-hidden="true">${SHAPE[k]}</svg>`).join('')+ico(k,1)}</div>`;
 const overUnder=(bid,h)=>{const d=bid.reduce((a,b)=>a+b,0)-h;return d?`${Math.abs(d)} ${d>0?'over':'under'} called`:'Called exactly'};
-const made=l=>`<ul class="made" style="--c:${l.length<7?l.length:Math.ceil(l.length/2)}">${l.map(([n,v])=>`<li><span>${n}</span><b>${v}</b></li>`).join('')}</ul>`;
+// in playing order, so the first one plays the first card
+const made=l=>`<ul class="made" style="--c:${l.length<7?l.length:Math.ceil(l.length/2)}">${l.map(([n,v],i)=>`<li ${i?'':'class="lead"'}>${i?'':'<small>leads</small>'}<span>${n}</span><b>${v}</b></li>`).join('')}</ul>`;
 const MOVE={
- H:e=>loop(e,[{color:'#c4122f',easing:'ease-in-out'},{color:'#ffa3b2',easing:'ease-in-out'},{color:'#c4122f'}],{duration:1800}),
+ H:e=>loop(e,[{color:'#ff2f58',easing:'ease-in-out'},{color:'#ffb3c2',easing:'ease-in-out'},{color:'#ff2f58'}],{duration:1800}),
  D:e=>turn(e,1600,a=>`perspective(200px) rotateY(${a}deg)`),
  S:e=>turn(e,900,a=>`perspective(200px) rotateX(${a}deg)`),
  C:e=>turn(e,2000,a=>`rotate(${a}deg)`)
@@ -259,9 +275,9 @@ const animate=()=>{if(!matchMedia('(prefers-reduced-motion:reduce)').matches)app
 
 function viewSetup(){
  const s=S.setup;
- if(!s.n)return `<section class="felt" ${saved().length||APP?'':'style="min-height:100dvh"'}><div class="top"><b>Oh Shit</b><button data-a="home">Games</button><button data-a="look">Settings</button></div><h1 tabindex="-1">How many players?</h1><div class="cards">${[2,3,4,5,6,7,8,9,10].map(n=>card('n',n)).join('')}</div></section>${saved().length||APP?`<section class="set">${players().size?'<div class="lk" style="margin-top:0;margin-bottom:1.5rem"><button data-a="stats">Stats</button><button data-a="players">Players</button></div>':''}<h2>Your games</h2><div id="gl">${viewGames()}</div></section>`:''}`;
+ if(!s.n)return `<section class="felt" ${saved().length||APP?'':'style="min-height:100dvh"'}><div class="top"><b>Oh Shit</b><button data-a="home">Games</button><button data-a="look">Settings</button>${mini()}</div><h1 tabindex="-1">How many players?</h1><div class="cards">${[2,3,4,5,6,7,8,9,10].map(n=>card('n',n)).join('')}</div></section>${saved().length||APP?`<section class="set">${players().size?'<div class="lk" style="margin-top:0;margin-bottom:1.5rem"><button data-a="stats">Stats</button><button data-a="players">Players</button></div>':''}<h2>Your games</h2><div id="gl">${viewGames()}</div></section>`:''}`;
  const idx=Array.from({length:s.n},(_,i)=>i);
- return `<section class="felt"><div class="top"><b>Oh Shit</b><button data-a="n0">Back</button></div><h1 tabindex="-1">Who’s playing?</h1><p class="sub">Go clockwise around the table.</p></section>
+ return `<section class="felt"><div class="top"><b>Oh Shit</b><button data-a="n0">Back</button>${mini()}</div><h1 tabindex="-1">Who’s playing?</h1><p class="sub">Go clockwise around the table.</p></section>
  <section class="set"><div id="chips">${chips()}</div>${idx.map(i=>`<div class="row"><input type="text" id="name${i}" data-name="${i}" maxlength="16" autocomplete="off" aria-label="Player ${i+1} name" placeholder="Player ${i+1}" value="${esc(s.names[i]||'')}"></div>`).join('')}
  <div class="f"><label for="dealer">First dealer</label><select id="dealer" data-s="dealer">${idx.map(i=>`<option value="${i}" ${i===s.dealer?'selected':''}>${esc(nm(i,null))}</option>`).join('')}</select></div>
  <div class="f"><label for="pat">Cards per round</label><select id="pat" data-s="pat">${opts(PATTERN,s.pat)}</select></div>
@@ -284,7 +300,7 @@ function people(kind,now){
 }
 function viewPrompt(){
  const g=S.game,r=cur(),i=who(),d=(g.dealer+g.r)%g.n,at=STEPS.findIndex(x=>x[0]===g.stage);let b='';
- const head=`<div class="top"><b>Round ${g.r+1} of ${g.rounds.length}</b><button data-a="undo" ${canUndo()?'':'disabled'}>Undo</button>${['done','over'].includes(g.stage)?'':'<button data-a="sheet">Scores</button>'}<button data-a="menu">Game</button></div>${at<0?'':`<ol class="steps">${STEPS.map((x,k)=>`<li class="${k<at?'was':k===at?'now':''}" ${k===at?'aria-current="step"':''}>${x[1]}</li>`).join('')}</ol>`}`;
+ const head=`<div class="top"><b>Round ${g.r+1} of ${g.rounds.length}</b><button data-a="undo" ${canUndo()?'':'disabled'}>Undo</button>${['done','over'].includes(g.stage)?'':'<button data-a="sheet">Scores</button>'}<button data-a="menu">Game</button>${mini()}</div>${at<0?'':`<ol class="steps">${STEPS.map((x,k)=>`<li class="${k<at?'was':k===at?'now':''}" ${k===at?'aria-current="step"':''}>${x[1]}</li>`).join('')}</ol>`}`;
  const keys=al=>`<div class="keys">${al.map(x=>`<button class="k ${x.hook?'no':''}" data-a="v" data-v="${x.v}" ${x.ok?'':'disabled'}>${x.v}</button>`).join('')}</div>`;
  if(g.stage==='trump'){
   const cut=r.h*g.n===52;
@@ -329,7 +345,7 @@ function viewEdit(){
 }
 function viewMenu(){
  const g=S.game;
- return `<h2>Game</h2>${APP?'<button class="go" style="margin-top:.75rem" data-a="phones">Players’ phones</button>':''}<p class="note">Rename players</p>${g.names.map((x,i)=>`<div class="row"><input type="text" id="re${i}" data-re="${i}" maxlength="16" autocomplete="off" aria-label="Player ${i+1} name" value="${esc(x)}"></div>`).join('')}<div class="f"><label for="mode">Trumps</label><select id="mode" data-mode="1">${opts(TRUMP,g.trump||'off')}</select></div>${orderBox('ordg',g)}${cur().suit&&g.stage!=='over'?`<div class="f"><label for="fixs">Trumps this round</label><select id="fixs" data-fix="1">${opts(SUIT,cur().suit)}</select></div>`:''}<button class="line" style="margin-top:1.5rem" data-a="look">Text and sound</button>${APP?'<button class="line" data-a="spotify">Spotify ticker</button>':''}<button class="go" style="margin-top:.6rem" data-a="close">Done</button>${g.stage!=='over'&&g.rounds.some(full)?'<button class="line" data-a="over">Finish early and see the result</button>':''}<button class="line" data-a="games">Your games</button><button class="line" <button class="line" data-a="games">Your games</button><button class="line" data-a="players">Players</button><button class="line" data-a="stats">Stats</button> class="line" data-a="new">Start a new game</button><p class="note">This game is kept under Your games.</p>`;
+ return `<h2>Game</h2>${APP?'<button class="go" style="margin-top:.75rem" data-a="phones">Players’ phones</button>':''}<p class="note">Rename players</p>${g.names.map((x,i)=>`<div class="row"><input type="text" id="re${i}" data-re="${i}" maxlength="16" autocomplete="off" aria-label="Player ${i+1} name" value="${esc(x)}"></div>`).join('')}<div class="f"><label for="mode">Trumps</label><select id="mode" data-mode="1">${opts(TRUMP,g.trump||'off')}</select></div>${orderBox('ordg',g)}${cur().suit&&g.stage!=='over'?`<div class="f"><label for="fixs">Trumps this round</label><select id="fixs" data-fix="1">${opts(SUIT,cur().suit)}</select></div>`:''}<button class="line" style="margin-top:1.5rem" data-a="look">Text and sound</button>${APP?'<button class="line" data-a="spotify">Spotify ticker</button>':''}<button class="go" style="margin-top:.6rem" data-a="close">Done</button>${g.stage!=='over'&&g.rounds.some(full)?'<button class="line" data-a="over">Finish early and see the result</button>':''}<button class="line" data-a="games">Your games</button><button class="line" data-a="players">Players</button><button class="line" data-a="stats">Stats</button><button class="line" data-a="new">Start a new game</button><p class="note">This game is kept under Your games.</p>`;
 }
 function openDlg(h){dlg.innerHTML=h;if(!dlg.open)dlg.showModal()}
 // <shared look>
@@ -360,7 +376,7 @@ let look={f:'clear',z:'l',on:true,s:'click',v:60,c:'#ffe3e7'};
 try{const x=JSON.parse(localStorage.getItem('ohshit-look'));if(x&&x.f in FONT&&x.z in SIZE)look={...look,f:x.f,z:x.z,on:x.on!==false,s:x.s in SOUND?x.s:'click',v:x.v>=0&&x.v<=100?+x.v:60,c:/^#[0-9a-f]{6}$/i.test(x.c)?x.c:'#ffe3e7'}}catch{}
 function dress(){ // a tablet sits further away than a phone, so everything there is a quarter bigger again
  const z=SIZE[look.z][1]*(Math.min(innerWidth,innerHeight)>=600?1.25:1),h=document.documentElement;
- h.style.setProperty('--hand',FONT[look.f][1]);h.style.fontSize=16*z+'px';h.dataset.font=look.f;h.style.setProperty('--tick',look.c);
+ h.style.setProperty('--hand',FONT[look.f][1]);h.style.setProperty('--sign',look.f==='clear'?'"Tilt Neon",'+FONT.clear[1]:FONT[look.f][1]);h.style.setProperty('--signw',look.f==='clear'?400:700);h.style.fontSize=16*z+'px';h.dataset.font=look.f;h.style.setProperty('--tick',look.c);
 }
 const viewLook=()=>`<h2>Text and sound</h2><p class="note">Font</p><div class="lk">${Object.entries(FONT).map(([k,x])=>`<button data-look="f" data-to="${k}" aria-pressed="${look.f===k}" style="font-family:${x[1].replace(/"/g,'')}">${x[0]}</button>`).join('')}</div><p class="note">Size</p><div class="lk">${Object.entries(SIZE).map(([k,x])=>`<button data-look="z" data-to="${k}" aria-pressed="${look.z===k}">${x[0]}</button>`).join('')}</div>
 <div class="row"><label for="snd">Tap sounds</label><input type="checkbox" id="snd" ${look.on?'checked':''}></div>${look.on?`<div class="lk">${Object.entries(SOUND).map(([k,x])=>`<button data-look="s" data-to="${k}" aria-pressed="${look.s===k}">${x[0]}</button>`).join('')}</div><div class="f"><label for="vol">Volume</label><input type="range" class="vol" id="vol" min="0" max="100" step="5" value="${look.v}"></div>`:''}`;
@@ -387,7 +403,7 @@ function render(focus){
  haptics();
  const sc=$('#scr'),c=$('td.cur');
  if(sc){sc.scrollLeft=sx;if(c){const a=c.offsetLeft,b=a+c.offsetWidth;if(a<sc.scrollLeft)sc.scrollLeft=a-8;else if(b>sc.scrollLeft+sc.clientWidth)sc.scrollLeft=b-sc.clientWidth+8}}
- status();animate();
+ status();animate();if(APP)stayAwake();
  if(focus)$('h1')?.focus({preventScroll:true});
 }
 
@@ -615,7 +631,7 @@ addEventListener('online',()=>bkSoon(1500));
 document.addEventListener('visibilitychange',()=>{if(!bk?.refresh)return;if(document.visibilityState==='visible'){if(Date.now()-(bk.last||0)>60000)heads=null;bkSoon(1500)}else bkSync()});
 
 /* ---------- Spotify ticker (app build only) ----------
-   Uses the owner's own Spotify developer app; its client ID and the sign-in stay on this device. Reads the current song, nothing else. */
+   Uses the owner's own Spotify developer app; its client ID and the sign-in stay on this device. Reads the current song and the next, and can skip to it. */
 const SPKEY=KEY+'-spotify',HOME=location.origin+location.pathname.replace(/index[.]html$/,'');
 let track=null,upNext='',upWhy='',upAt=0,spTimer=null,spWait=0,spNote='',spSaid='',spBusy=null;
 const keepSp=()=>{try{sp?localStorage.setItem(SPKEY,JSON.stringify(sp)):localStorage.removeItem(SPKEY)}catch{}};
@@ -623,7 +639,7 @@ const url64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/[+]/g,'-
 async function spSignIn(id){
  const verifier=url64(crypto.getRandomValues(new Uint8Array(64))),state=url64(crypto.getRandomValues(new Uint8Array(16)));
  sp={...(sp?.id===id?sp:{}),id,verifier,state};keepSp(); // an existing sign-in carries on if this one is cancelled
- location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:id,response_type:'code',redirect_uri:HOME,state,scope:'user-read-currently-playing user-read-playback-state',code_challenge_method:'S256',code_challenge:url64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)))});
+ location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:id,response_type:'code',redirect_uri:HOME,state,scope:'user-read-currently-playing user-read-playback-state user-modify-playback-state',code_challenge_method:'S256',code_challenge:url64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)))});
 }
 /* resolves true with a fresh token in sp, false if Spotify refused; throws if there is no signal */
 async function spToken(body){
@@ -643,6 +659,25 @@ async function spBack(){ // coming back from Spotify's sign-in page
 }
 const title=i=>[i.name,(i.artists||[]).map(a=>a.name).join(', ')||i.show?.name].filter(Boolean).join(' · ');
 const canQueue=()=>/user-read-playback-state/.test(sp?.scope||''); // sign-ins from before the ticker showed the next song lack this
+const canSkip=()=>/user-modify-playback-state/.test(sp?.scope||''); // nor do sign-ins from before the skip button have this
+let skipping=false;
+async function skip(){
+ if(skipping)return;if(!canSkip())return viewSpotify();
+ skipping=true;$('#skip').disabled=true;let why='';
+ try{
+  if(Date.now()>sp.until&&!await(spBusy??=spToken({grant_type:'refresh_token',refresh_token:sp.refresh}).finally(()=>{spBusy=null})))why=spNote;
+  else{
+   const r=await fetch('https://api.spotify.com/v1/me/player/next',{method:'POST',headers:{Authorization:'Bearer '+sp.access}});
+   if(r.status===401){sp.until=0;why='Spotify didn’t take that. Please try once more.'}
+   else if(r.status===429)why='Spotify is asking for a short break. Try again in a minute.';
+   else if(r.status===404)why='Spotify can’t find what’s playing. Press play in Spotify, then try again.';
+   else if(!r.ok){const m=String((await r.json().catch(()=>({}))).error?.message||'').slice(0,120);why=`Spotify wouldn’t skip${m?`. It said: “${m}”`:'.'}`}
+  }
+ }catch{why='No answer from Spotify. Check the signal and try again.'}
+ if(why){spNote=why;viewSpotify()}
+ else{const was=track?.t;for(let n=0;n<4&&track?.t===was;n++){await new Promise(r=>setTimeout(r,700));await spPoll()}} // Spotify takes a moment to move on
+ skipping=false;$('#skip').disabled=false;
+}
 async function spPoll(){
  clearTimeout(spTimer);if(!sp?.refresh||document.visibilityState!=='visible')return;
  let next=10000;
@@ -675,13 +710,13 @@ const upBlocked=()=>!canQueue()||upWhy==='no';
 const upLine=()=>!canQueue()?'':upWhy==='no'?`Spotify won’t share the next song${spSaid?`. It said: “${spSaid}”`:'.'}`:!track?'Play something to see it here.':upNext?`Next: ${upNext}`:upWhy==='none'?'Next: nothing lined up in Spotify.':'Looking for the next song…';
 function showTrack(){
  if($('#spq'))$('#spq').textContent=upLine();
- const e=$('#np'),on=!!track&&!!sp?.refresh;e.hidden=!on;document.documentElement.classList.toggle('air',on);if(!on)return;
+ const on=!!track&&!!sp?.refresh,e=$('#npl');$('#np').hidden=!on;document.documentElement.classList.toggle('air',on);if(!on)return;
  const next=!canQueue()?'tap here to switch this on':upWhy==='no'?'not shared, tap for why':upNext||(upWhy==='none'?'nothing lined up':''),key=track.t+'|'+next;if(e.dataset.t===key)return;e.dataset.t=key;
  // a tap opens the song in Spotify, or the settings when the next song needs sorting out
  if(upBlocked()){e.removeAttribute('href');e.dataset.a='spotify';e.setAttribute('role','button');e.tabIndex=0}
  else{delete e.dataset.a;e.removeAttribute('role');e.removeAttribute('tabindex');if(/^https:[/][/]open[.]spotify[.]com[/]/.test(track.url))e.href=track.url;else e.removeAttribute('href')}
  e.innerHTML=`<b>Spotify</b><span class="run1"><span>${esc(track.t)}${next?`<i>Next:</i>${esc(next)}`:''}</span></span>`;
- const still=matchMedia('(prefers-reduced-motion:reduce)').matches;e.classList.toggle('still',still);if(still)return;
+ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;$('#np').classList.toggle('still',still);if(still)return;
  // enough copies to fill the line, all sliding left by exactly one copy, so the join never shows
  const o=e.querySelector('.run1'),a=o.firstChild,w=a.offsetWidth;if(!w)return;
  for(let n=Math.ceil(o.clientWidth/w);n>0;n--){const c=a.cloneNode(true);c.setAttribute('aria-hidden','true');o.append(c)}
@@ -691,7 +726,7 @@ const INKS={'#ffe3e7':'Blush','#ffffff':'White','#ffd24a':'Gold','#1ed760':'Gree
 const inks=()=>`<div class="f"><label>Text colour</label><div class="sw">${Object.entries(INKS).map(([c,n])=>`<button data-a="ink" data-x="${c}" aria-label="${n}" aria-pressed="${look.c===c}" style="background:${c}"></button>`).join('')}<input type="color" id="ink" aria-label="Pick any colour" value="${look.c}" aria-pressed="${!(look.c in INKS)}"></div></div>`;
 function setInk(c){look.c=c;keepLook();dress();dlg.querySelectorAll('.sw [data-x]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.x===c));$('#ink').setAttribute('aria-pressed',!(c in INKS));if($('#ink').value!==c)$('#ink').value=c}
 function viewSpotify(){
- openDlg(`<h2>Spotify ticker</h2>${spNote?`<p class="note" role="status"><b>${spNote}</b></p>`:''}${sp?.refresh?`<p class="note">Signed in. While music is playing, the current song and the next one run along the top of the screen.</p><p class="note" id="spq" role="status">${esc(upLine())}</p>${canQueue()&&upWhy!=='no'?'':'<p class="note"><b>To show the next song, please sign in to Spotify once more.</b></p><button class="go" data-a="spmore">Sign in again</button>'}${inks()}<button class="go" data-a="close">Done</button><button class="line" data-a="spoff">Sign out</button>`
+ openDlg(`<h2>Spotify ticker</h2>${spNote?`<p class="note" role="status"><b>${spNote}</b></p>`:''}${sp?.refresh?`<p class="note">Signed in. While music is playing, the current song and the next one run along the top of the screen.</p><p class="note" id="spq" role="status">${esc(upLine())}</p>${canQueue()&&canSkip()&&upWhy!=='no'?'':`<p class="note"><b>To ${canQueue()&&upWhy!=='no'?'use the skip button':'show the next song and skip to it'}, please sign in to Spotify once more.</b></p><button class="go" data-a="spmore">Sign in again</button>`}${inks()}<button class="go" data-a="close">Done</button><button class="line" data-a="spoff">Sign out</button>`
  :`<p class="note">In your Spotify developer dashboard, create an app with this Redirect URI, then paste its Client ID here. You only do this once.</p><p class="note" style="overflow-wrap:anywhere;-webkit-user-select:text;user-select:text">${esc(HOME)}</p><div class="f"><label for="spid">Client ID</label><input type="text" id="spid" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(sp?.id||'')}"></div><button class="go" data-a="spin">Sign in to Spotify</button><button class="line" data-a="close">Not now</button>`}`);
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')spPoll()});
@@ -766,7 +801,7 @@ function lineOff(){for(const c of relays.values())c.close();relays.clear();const
 function myToken(){let t=null;try{t=localStorage.getItem(PKEY+'-token');if(!t)localStorage.setItem(PKEY+'-token',t=rnd(20))}catch{}return t||rnd(20)} // lets this device take its place back at once after a restart
 async function phonesOn(){
  peerWant=true;try{localStorage.setItem(PKEY,'1')}catch{}
- stayAwake();lineOn();
+ stayAwake();lineOn();drawMini();
  if(peer&&!peer.destroyed){if(peer.disconnected)peer.reconnect();return}
  peerNote='Getting ready…';showPhones();
  try{await need('peerjs.min.js')}catch{peerNote='That needs signal. Trying again…';showPhones();setTimeout(()=>peerWant&&phonesOn(),5000);return}
@@ -777,8 +812,15 @@ async function phonesOn(){
  p.on('disconnected',()=>{if(peerWant&&!p.destroyed)setTimeout(()=>{if(p.disconnected&&!p.destroyed&&peerWant)p.reconnect()},2000)});
  p.on('error',e=>{if(e.type==='peer-unavailable')return;peerNote='Can’t link up just now. Trying again…';showPhones();if(p.destroyed||e.type==='unavailable-id'){p.destroy();if(peer===p)peer=null;setTimeout(()=>peerWant&&phonesOn(),4000)}});
 }
-function phonesOff(){lineOff();peerWant=false;peerNote='';try{localStorage.removeItem(PKEY)}catch{}const p=peer;peer=null;setTimeout(()=>p?.destroy(),400);phones.clear();lock?.release?.().catch(()=>{});lock=null}
-async function stayAwake(){if(peerWant&&document.visibilityState==='visible')try{lock=await navigator.wakeLock?.request('screen')}catch{}}
+function phonesOff(){lineOff();peerWant=false;peerNote='';try{localStorage.setItem(PKEY,'0')}catch{}const p=peer;peer=null;setTimeout(()=>p?.destroy(),400);phones.clear();lock?.release?.().catch(()=>{});lock=null;drawMini()}
+async function stayAwake(){if(peerWant&&S.game&&!lock?.held&&document.visibilityState==='visible')try{const l=await navigator.wakeLock?.request('screen');if(l){lock=l;l.held=true;l.addEventListener('release',()=>{l.held=false})}}catch{}}
+/* the little code on every page. Drawn once, then reused each time the page is */
+let small='';
+const mini=()=>APP&&peerWant?`<button class="qm" data-a="phones" aria-label="Join on a phone: make the code bigger">${small}</button>`:'';
+async function drawMini(){
+ if(peerWant&&!small)try{await need('qrcode.js');const q=qrcode(0,'L');q.addData(joinUrl());q.make();small=q.createSvgTag({scalable:true,margin:2})}catch{}
+ $('#ksq').innerHTML=mini();const e=app.querySelector('.qm'),t=app.querySelector('.top');if(e)peerWant?e.innerHTML=small:e.remove();else t?.insertAdjacentHTML('beforeend',mini());
+}
 const here=()=>{const seats=new Set([...phones.values()].map(x=>x.seat));return S.game?S.game.names.map((_,i)=>`<li>${esc(nm(i))}<span>${seats.has(i)?'joined':'not yet'}</span></li>`).join(''):''};
 function showPhones(){const e=$('#phl');if(e){e.innerHTML=here();$('#phn').textContent=!line?.open&&peerNote||'Ready. Scan this with each player’s camera.'}}
 async function viewPhones(){
@@ -818,6 +860,7 @@ const act={
  menu(){openDlg(viewMenu());return 1},
  spotify(){viewSpotify();return 1},
  spin(){const id=$('#spid').value.trim();if(/^[0-9a-f]{32}$/i.test(id))spSignIn(id);else{spNote='A Client ID is 32 letters and numbers. Please check it.';const v=sp;sp={id:id.slice(0,64)};viewSpotify();sp=v}return 1},
+ skip(){skip();return 1},
  spmore(){spSignIn(sp.id);return 1},
  ink(_,b){setInk(b.dataset.x);return 1},
  spoff(){sp={id:sp.id};track=null;upNext=upWhy='';spNote='';keepSp();showTrack();viewSpotify();return 1},
@@ -932,11 +975,11 @@ function boot(d){
  if(d&&d.S&&d.S.at>=S.at)S=old(d.S);
  if(APP)try{sp=JSON.parse(localStorage.getItem(SPKEY))}catch{}
  if(navigator.standalone||matchMedia('(display-mode:standalone)').matches)document.documentElement.classList.add('home');
- bootAt=S.at;render();if(APP){try{bk=JSON.parse(localStorage.getItem(BK))}catch{}bkSoon(1000);spBack();spPoll();const again=()=>{$('#np').dataset.t='';showTrack()};addEventListener('resize',again);addEventListener('relook',again);matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change',again);document.fonts?.ready.then(again)}
+ bootAt=S.at;render();if(APP){try{bk=JSON.parse(localStorage.getItem(BK))}catch{}bkSoon(1000);spBack();spPoll();const again=()=>{$('#npl').dataset.t='';showTrack()};addEventListener('resize',again);addEventListener('relook',again);matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change',again);document.fonts?.ready.then(again)}
  if(S.edit&&S.game)openDlg(viewEdit());
  enterApp(back);
  if(window.claude?.use)connect();
- try{if(APP&&localStorage.getItem(PKEY))phonesOn()}catch{}
+ if(APP){let off=false;try{off=localStorage.getItem(PKEY)==='0'}catch{}if(!off)phonesOn()} // on unless it was turned off, so the code on every page always works
 }
 const hot=window.claude?.hot;hot?.snapshot(()=>({S}));
 hot?.ready?hot.ready(boot):boot(hot?.data??{});

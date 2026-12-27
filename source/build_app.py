@@ -31,7 +31,7 @@ html, n = re.subn(r'<link href="https://fonts\.googleapis[^>]*>', """<link rel="
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Keep Score"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#b90f2b"><meta name="robots" content="noindex">""", html)
+<meta name="theme-color" content="#070304"><meta name="robots" content="noindex">""", html)
 assert n == 1
 swap("</style>", """
 @font-face{font-family:Caveat;font-weight:500;src:url(caveat-500.woff2) format("woff2")}
@@ -39,7 +39,7 @@ swap("</style>", """
 /* full screen: keep clear of the notch and the home bar */
 html{background:var(--bg)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:calc(env(safe-area-inset-top));background:var(--red);z-index:9}
-body:has(.tricks)::before{background:light-dark(#231a1c,#3a2f32)}
+body:has(.tricks)::before{background:#041019}
 .felt{padding-top:calc(.875rem + env(safe-area-inset-top))}
 .felt,.set,.sheet{padding-left:max(1rem,4vw,env(safe-area-inset-left));padding-right:max(1rem,4vw,env(safe-area-inset-right))}
 .set,.sheet{padding-bottom:calc(3rem + env(safe-area-inset-bottom))}
@@ -74,7 +74,7 @@ for size in (180, 192, 512):
 
 (out / "manifest.webmanifest").write_text(json.dumps({
     "id": "./", "name": "Keep Score", "short_name": "Keep Score", "start_url": "./", "scope": "./",
-    "display": "standalone", "background_color": "#070304", "theme_color": "#b90f2b",
+    "display": "standalone", "background_color": "#070304", "theme_color": "#070304",
     "icons": [{"src": f"icon-{s}.png", "sizes": f"{s}x{s}", "type": "image/png", "purpose": p}
               for s in (192, 512) for p in ("any", "maskable")],
 }, indent=1))
