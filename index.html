@@ -126,14 +126,18 @@ th,td{text-align:center;padding:0;min-width:3.25rem}
 th:first-child{min-width:2.875rem;width:2.875rem;text-align:left;font-size:1.125rem}
 thead th{padding:.25rem 0 .375rem;vertical-align:bottom;border-bottom:2px solid var(--ink)}thead .nm{display:block;max-width:100%;padding:0 2px;margin:auto;font-size:min(1.125rem,4.2cqw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 thead .num{display:block;font-size:min(2.0625rem,7.6cqw);line-height:.9}
-tbody th button{padding:.25rem 0;width:100%;text-align:left;text-decoration:underline;text-underline-offset:3px}
+tbody th button{padding:0;min-height:0;background:none;box-shadow:none}
 td{padding:.3125rem 3px}.next th{height:2rem;color:var(--soft);font-weight:500}
 /* one square per person per round: call | actual over scored | running total */
-.sq{position:relative;container-type:inline-size;aspect-ratio:1;width:100%;max-width:7rem;margin:auto;border:2px solid #ff8ea5;box-shadow:0 0 .6rem #ff1f4b55,inset 0 0 .5rem #ff1f4b33;border-radius:.875rem .5625rem .9375rem .5rem/.5625rem .875rem .5rem .9375rem;display:grid;grid-template:1fr 1fr/1fr 1fr;place-items:center}
-.sq::before{content:"";position:absolute;inset:0;background:var(--soft);opacity:.55;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M49 12c-1 14 1.500 25 .8 38s1.200 24 .4 38M12 49.500c13-1 24 1.300 38 .7s25-1.200 38 .3'/%3E%3C/svg%3E") center/100% 100%;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M49 12c-1 14 1.500 25 .8 38s1.200 24 .4 38M12 49.500c13-1 24 1.300 38 .7s25-1.200 38 .3'/%3E%3C/svg%3E") center/100% 100%}
-.sq span{position:relative;font-weight:700;font-size:27.1cqw;line-height:1;white-space:nowrap}.sq .got{color:var(--soft)}.sq .got{font-size:20.5cqw}.sq .run{font-size:25.4cqw}.sq .run.w{font-size:21.3cqw}.sq .run i{font-style:normal;font-size:22.1cqw;margin-right:.05em}.sq .run.w i{font-size:16.4cqw}
-.sq .run.w{letter-spacing:-.03em}.sq .miss,.sq .ask{color:var(--mark)}.on .sq{background:var(--now)}
-.tick{position:relative;width:36cqw;height:36cqw;fill:none;stroke:#5cf09a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.sq{--a:#ff8ea5;--g:#ff1f4b;position:relative;container-type:size;aspect-ratio:1;width:100%;max-width:8rem;margin:auto;border-radius:.8rem;display:grid;grid-template:1fr 1fr/1fr 1fr;place-items:center;background:linear-gradient(color-mix(in srgb,var(--g) 20%,#0a0306) 50%,#0a0306 50%);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--a) 60%,#0000)}
+.sq.hit{--a:#5cf09a;--g:#00c853;box-shadow:inset 0 0 0 2px var(--a),0 0 .7rem #00c85366,inset 0 0 .8rem #00c85340}.sq.open{--a:#3fcbff;--g:#0a9dff}
+.sq::before,.sq::after{content:"";position:absolute;background:var(--a);opacity:.45}.sq::before{left:12%;right:12%;top:calc(50% - .5px);height:1px}.sq::after{top:12%;bottom:12%;left:calc(50% - .5px);width:1px}
+.sq span{position:relative;font:var(--signw,700) 31cqmin/1 var(--sign);white-space:nowrap}.sq .got{color:var(--soft);font-size:23cqmin}.sq.hit .got{color:var(--a)}.sq .run{color:#fff;font-size:33cqmin;text-shadow:0 0 .06em #fff,0 0 .3em var(--a),0 0 .7em var(--g)}.sq .run.w{font-size:25cqmin;letter-spacing:-.03em}
+.sq .miss,.sq .ask{color:var(--a)}
+.tick{position:relative;width:34cqmin;height:34cqmin;fill:none;stroke:#5cf09a;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 .2rem #00c853)}
+.hc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;width:2.6rem;height:3.6rem;border-radius:.5rem;background:var(--glass);box-shadow:var(--lit);color:var(--core);font:var(--signw,700) 1.4rem/1 var(--sign);text-shadow:var(--shine)}.hc .ne{width:1.35rem;height:1.35rem}
+#app .scroll,dialog .scroll{padding-left:.6rem;margin-left:-.6rem}thead th:first-child{font-size:.9375rem;padding-left:.1rem}@media(max-width:44rem){:is(table:not(.few),dialog table) .hc{width:2.3rem;height:2.9rem;font-size:1.15rem;gap:.05rem}:is(table:not(.few),dialog table) .hc .ne{width:1.1rem;height:1.1rem}}
+@container (min-width:44rem){.few .sq{aspect-ratio:1.55;max-width:11rem}.few .hc{width:3.4rem;height:4.7rem;font-size:1.9rem}.few .hc .ne{width:1.8rem;height:1.8rem}.few :is(th:first-child){width:4.25rem}}
 h3{font-size:1.3125rem;line-height:1.1;margin:1.25rem 0 0}.gm{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.75rem 0;border-bottom:1px solid var(--line)}.gm div{flex:1 0 100%}.gm b,.gm span{display:block;overflow-wrap:anywhere}.gm .note{margin:0}.gm button{border:1.5px solid var(--line)}.gm .open{background:#5a0a1d;color:#fff;border-color:#0000;box-shadow:var(--lit)}
 .bk{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.25rem}.bk button{flex:1 1 9.375rem;border:1.5px solid var(--line)}
 /* the hand: over or under called, the calls, then the trump filling whatever room is left */
@@ -523,16 +527,18 @@ const TICK='<svg class="tick" viewBox="0 0 24 24" role="img" aria-label="exact">
 /* one player's round: call b, actual t, scored p, running total n; ask says which of the first two is being entered */
 function box(b,t,p,n,ask){
  const f=t!==null&&p!==null,m=f&&b!==t?'miss':'',v=(x,k)=>x!==null?`<span class="${m}">${x}</span>`:`<span class="ask">${ask===k?'?':''}</span>`,neg=x=>String(x).replace('-','−');
- return `<div class="sq">${v(b,'bid')}${f&&!m?TICK:v(t,'took')}<span class="got">${f?(p<0?'':'+')+neg(p):''}</span><span class="run ${String(n).length>2?'w':''}">${f?`<i>=</i>${neg(n)}`:''}</span></div>`;
+ return `<div class="sq ${f?m||'hit':'open'}">${v(b,'bid')}${f&&!m?TICK:v(t,'took')}<span class="got">${f?(p<0?'':'+')+neg(p):''}</span><span class="run ${String(n).length>2?'w':''}">${f?neg(n):''}</span></div>`;
 }
+/* a round's card in the first column: how many cards, and trumps */
+const handCard=(h,k)=>`<span class="hc ${k&&!SUIT[k].red?'ice':''}" ${k?`title="${SUIT[k].name}"`:''}>${h}${k==='N'?'<span>–</span>':k?ico(k):''}</span>`;
 // </shared>
 const square=(r,i,k,now)=>full(r)?box(r.bid[i],r.took[i],pts(r,i),total(i,k)):box(r.bid[i],r.took[i],null,0,now?S.game.stage:'');
 const shown=()=>{const g=S.game;return g.rounds.map((r,k)=>k).filter(k=>full(g.rounds[k])||k===g.r&&g.stage!=='over'&&begun({rounds:[g.rounds[k]]})).reverse()}; // rounds on the scoreboard, latest first
 function viewSheet(){
- const g=S.game,P=Array.from({length:g.n},(_,i)=>i),w=who(),ic=k=>{const x=suitOf(k);return x?`<i title="${SUIT[x].name}" class="${SUIT[x].red?'s':''}">${SUIT[x].c}</i>`:''};
+ const g=S.game,P=Array.from({length:g.n},(_,i)=>i),w=who(),hc=k=>handCard(g.rounds[k].h,suitOf(k));
  const locked=g.stage==='over'&&g!==draft,rows=shown(),left=g.rounds.length-1-g.r;
- return `<div><h2>Scoreboard</h2><div class="scroll" id="scr" tabindex="0" role="region" aria-label="Scoresheet"><table style="min-width:${(46+52*g.n)/16}rem"><thead><tr><th scope="col">Cards</th>${P.map(i=>`<th scope="col"><span class="nm">${esc(nm(i))}</span><span class="num">${total(i)}</span></th>`).join('')}</tr></thead><tbody>${
- rows.map(k=>{const r=g.rounds[k],on=k===g.r&&g.stage!=='over',f=full(r);return `<tr class="${on?'on':''}"><th scope="row">${f&&!locked?`<button data-a="edit" data-v="${k}" aria-label="Fix round ${k+1}">${r.h}${ic(k)}${g===draft?'<small>Fix</small>':''}</button>`:r.h+ic(k)}</th>${P.map(i=>`<td class="${on&&w===i?'cur':''}">${square(r,i,k,on&&w===i)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>
+ return `<div><h2>Scoreboard</h2><div class="scroll" id="scr" tabindex="0" role="region" aria-label="Scoresheet"><table class="${g.n<6?'few':''}" style="min-width:${(46+52*g.n)/16}rem"><thead><tr><th scope="col">Cards</th>${P.map(i=>`<th scope="col"><span class="nm">${esc(nm(i))}</span><span class="num">${total(i)}</span></th>`).join('')}</tr></thead><tbody>${
+ rows.map(k=>{const r=g.rounds[k],on=k===g.r&&g.stage!=='over',f=full(r);return `<tr class="${on?'on':''}"><th scope="row">${f&&!locked?`<button data-a="edit" data-v="${k}" aria-label="Fix round ${k+1}">${hc(k)}${g===draft?'<small>Fix</small>':''}</button>`:hc(k)}</th>${P.map(i=>`<td class="${on&&w===i?'cur':''}">${square(r,i,k,on&&w===i)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>
  <p class="note">${rows.length?'Latest round first.':'Nothing scored yet.'}${left&&g.stage!=='over'?` ${pl(left,'round')} to go after this one.`:''}</p><p class="note" id="sv"></p></div>`;
 }
 function viewEdit(){
