@@ -51,7 +51,7 @@ button{cursor:pointer;border:0;border-radius:.5rem;padding:.5rem 1rem;font-weigh
 .keys{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;margin-top:.625rem;max-width:38.75rem}
 .k{background:var(--glass);color:var(--core);text-shadow:var(--shine);height:3.75rem;padding:0;border-radius:.625rem;box-shadow:var(--lit);font-size:1.875rem;line-height:1}.k:disabled{background:#ffffff0d;color:#ffffff70;box-shadow:none;text-shadow:none}.k.no{text-decoration:line-through}
 .felt .calls li{font-size:1.625rem;padding:.3125rem 0}.felt .calls{margin-top:.75rem}.felt:last-child{min-height:calc(100dvh - var(--np))}.cards.suits{grid-template-columns:repeat(3,1fr);max-width:27.5rem}.felt .calls li .num{font-size:2.4375rem;line-height:.9}
-.rank{list-style:none;margin:0 auto;padding:0}.rank li{display:flex;align-items:baseline;gap:.75rem;padding:.4375rem 0;border-bottom:1px solid var(--line);font-size:1.4375rem;line-height:1.1}.rank .p{width:1.2em;color:var(--soft);font-size:1.25rem}.rank .n{flex:1;font-size:min(1.4375rem,6.2cqw);overflow-wrap:anywhere;font-weight:700}.rank .g{white-space:nowrap;color:var(--soft);font-size:1.25rem}.rank .num{font-size:2.125rem;line-height:.9;min-width:2.2ch;text-align:right}
+.rank{list-style:none;margin:0 auto;padding:0}.rank .av{--z:2.3rem}.rank li{display:flex;align-items:center;gap:.75rem;padding:.4375rem 0;border-bottom:1px solid var(--line);font-size:1.4375rem;line-height:1.1}.rank .p{width:1.2em;color:var(--soft);font-size:1.25rem}.rank .n{flex:1;font-size:min(1.4375rem,6.2cqw);overflow-wrap:anywhere;font-weight:700}.rank .g{white-space:nowrap;color:var(--soft);font-size:1.25rem}.rank .num{font-size:2.125rem;line-height:.9;min-width:2.2ch;text-align:right}
 .sheet .main{margin:1.25rem auto 2.125rem;max-width:none}
 /* iPhone haptics: iOS only ticks when a finger lands on a real switch's label, so one sits over each key */
 .hx{position:relative;display:grid}.hx label{position:absolute;inset:0;cursor:pointer;touch-action:manipulation}.hx:active>.k,.hx:active>.card,.hx:active>.main{translate:0 3px}.k:active,.main:active{translate:0 3px}
@@ -80,15 +80,23 @@ button{cursor:pointer;border:0;border-radius:.5rem;padding:.5rem 1rem;font-weigh
 @media(prefers-reduced-motion:no-preference){.win::before{animation:rays 50s linear infinite}.win::after{animation:rays 70s linear infinite reverse}.crown{animation:crown 2.4s ease-in-out 2.1s infinite}.big i{animation:wave 1.900s ease-in-out calc(1.8s + var(--i)*.11s) infinite}.tag{animation:flick 5.3s linear 2s infinite}
 .enter .tag{animation:on .6s linear both,flick 5.3s linear 2s infinite}.enter .big i{animation:slam .42s cubic-bezier(.2,1.500,.4,1) calc(.35s + var(--i)*.09s) both,wave 1.900s ease-in-out calc(1.8s + var(--i)*.11s) infinite}.enter .crown{animation:drop .6s cubic-bezier(.3,1.500,.5,1) 1.2s both,crown 2.4s ease-in-out 2.1s infinite}.enter .pts{animation:in .4s ease-out 1.4s both}.enter .sky{animation:none!important}}
 @keyframes slam{from{opacity:0;transform:scale(3.2) rotate(-14deg)}}@keyframes wave{50%{transform:translateY(-.09em) rotate(2.500deg)}}@keyframes drop{from{opacity:0;transform:translateY(-60dvh) rotate(-40deg)}}@keyframes crown{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg) translateY(-4%)}}
+/* avatars, and the table seen from above */
+.av{display:grid;place-items:center;width:var(--z,2.75rem);height:var(--z,2.75rem);border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--glow) 30%,#0a0306),#0a0306);box-shadow:0 0 0 2px var(--tube),0 0 .7rem var(--glow);overflow:hidden;flex:none}
+.av svg{width:68%;height:68%;fill:none;stroke:var(--tube);stroke-linecap:round;stroke-linejoin:round}.av svg .in{fill:#0a0306;stroke:var(--core);stroke-width:.65}.av svg .hot{stroke:var(--core)}.av b,.gc .av b{font:400 calc(var(--z,2.75rem)*.56)/1 "Tilt Neon",var(--hand);color:var(--core);text-shadow:0 0 .12em var(--tube),0 0 .4em var(--glow)}.av img{width:100%;height:100%;object-fit:cover}
+.fb{flex:none;padding:0;min-height:0;border-radius:50%}.bigav{--z:8rem;display:grid;place-items:center;margin:1rem 0}.cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(3.5rem,1fr));gap:.6rem;margin-top:1rem;--z:3.1rem}.cast button{padding:.2rem;display:grid;place-items:center;min-height:0;border-radius:50%;opacity:.7}.cast [aria-pressed=true]{opacity:1;outline:3px solid #fff}
+.tt{position:relative;width:100%;aspect-ratio:2/1;max-width:26rem;margin:0 auto .75rem;container-type:inline-size;--z:calc(17cqw*var(--av))}.felt .tt{--z:calc(17cqw*var(--av))}
+.top1{position:absolute;inset:15% 11%;border-radius:50%/50%;background:radial-gradient(#12603c55,#0a2a1d 70%,#06170f);box-shadow:0 0 0 3px #5cf09a,0 0 1.2rem #00c853,inset 0 0 1.6rem #00c85380,inset 0 0 0 .5rem #06170f,inset 0 0 0 calc(.5rem + 1.5px) #5cf09a66}
+.mid{position:absolute;inset:0;display:grid;place-items:center}.mid i{grid-area:1/1;width:11cqw;aspect-ratio:5/7;display:grid;place-items:center;border-radius:1.2cqw;background:var(--glass);box-shadow:0 0 0 1.5px var(--tube),0 0 .5rem var(--glow);transform-origin:50% 120%;transform:rotate(var(--r))}.mid svg{width:66%;height:auto}
+.seat{position:absolute;translate:-50% -50%}.seat em{position:absolute;right:-18%;bottom:-10%;width:5.5cqw;height:5.5cqw;display:grid;place-items:center;border-radius:50%;background:#fff8df;color:#3a2200;font:700 3.6cqw/1 var(--hand);box-shadow:0 0 .5rem #ff9d00}
 /* the start screen and the tables */
 .gc{display:block;width:100%;text-align:left;padding:.75rem 1rem;border-radius:.75rem;background:var(--glass);box-shadow:var(--lit);line-height:1.2}.gc>*{display:block;overflow-wrap:anywhere}.gc b{font-size:1.1875rem}.gc span{margin-top:.15rem;font-weight:500}.gc small{margin-top:.25rem;font-size:.9375rem;font-weight:500;color:var(--soft)}.gc:active{translate:0 3px}
 .felt .newg{max-width:62.5rem;font:400 min(2.75rem,10cqw)/1.1 "Tilt Neon",var(--hand);padding:1.25rem;text-shadow:var(--shine)}
 .cols{display:grid;gap:1.75rem;margin-top:1.75rem}.col{display:flex;flex-direction:column;gap:.8rem}.col:nth-child(2){--glow:#0a9dff;--tube:#3fcbff;--core:#e9fbff;--glass:#06131c}.col .sub{margin:0;color:var(--soft)}
 .more{align-self:flex-start;min-height:2.5rem;padding:.25rem .25rem;text-decoration:underline;text-underline-offset:4px;color:var(--soft)}
-.lk.three{grid-template-columns:repeat(auto-fit,minmax(6rem,1fr));margin-top:1.75rem}.felt .lk button{background:#0006;border-color:color-mix(in srgb,var(--tube) 55%,#0000)}
-.tbs{display:grid;gap:.9rem;margin-top:1rem}.tb{position:relative}.tb .gc{height:100%;padding-right:6.5rem}.nmb{position:absolute;right:.4rem;top:50%;translate:0 -50%;padding:.25rem .6rem;font-size:.9375rem;font-weight:500;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
+.lk.three{grid-template-columns:repeat(auto-fit,minmax(5rem,1fr));margin-top:1.75rem}.lk.three button{padding-inline:.2rem;font-size:min(1.0625rem,3.8vw)}#tp{padding-top:1.5rem}.felt .lk button{background:#0006;border-color:color-mix(in srgb,var(--tube) 55%,#0000)}
+.tbs{display:grid;gap:.9rem;margin-top:1rem}.tb{position:relative}.tb .gc{height:100%;padding-bottom:2.75rem;text-align:center}.gc>.tt{display:block}.nmb{position:absolute;left:50%;bottom:.2rem;translate:-50% 0;padding:.25rem .6rem;font-size:.9375rem;font-weight:500;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
 .or2{margin-top:1.75rem}.start details{margin-top:1rem}.start summary{cursor:pointer;padding:.6rem 0;font-weight:700}.felt.start>*{max-width:62.5rem}
-@container (min-width:40rem){.cols,.tbs{grid-template-columns:1fr 1fr}}
+@container (min-width:40rem){.cols,.tbs{grid-template-columns:1fr 1fr}}@container (min-width:44rem){.tbs{grid-template-columns:1fr 1fr 1fr}}
 /* the players' code, small enough to sit in the corner of every page; a tap makes it big */
 .top .qm,.qm{flex:none;width:3.25rem;height:3.25rem;min-height:0;padding:0;margin:-.25rem 0 -.25rem .5rem;border-radius:.3rem;overflow:hidden;background:#fff;box-shadow:0 0 0 2px var(--tube),0 0 .8rem var(--glow)}.qm svg{display:block;width:100%;height:100%}.qm:empty{visibility:hidden}@container (max-width:30rem){.top .qm{width:min(2.75rem,12cqw);height:min(2.75rem,12cqw);margin:0 0 0 .3rem}.top b{font-size:min(1rem,3.7cqw)}.top button{padding-inline:min(.75rem,2cqw);font-size:min(1.125rem,4cqw)}}
 svg{fill:currentColor;display:inline-block;overflow:visible}.card.w svg{width:3.5rem;height:3.5rem}
@@ -141,7 +149,7 @@ h3{font-size:1.3125rem;line-height:1.1;margin:1.25rem 0 0}.gm{display:flex;flex-
 .np a{flex:1;display:flex;align-items:center;justify-content:center;gap:.6rem;color:inherit;text-decoration:none}#skip,#pause{flex:none;align-self:stretch;min-height:0;width:3rem;padding:0;color:inherit;display:grid;place-items:center;opacity:.7;touch-action:manipulation}#skip svg,#pause svg{width:1.2rem;height:1.2rem}#skip:active,#pause:active{opacity:1}#skip{margin-right:-.75rem}#skip:disabled,#pause:disabled{opacity:.25}
 .np b{flex:none;font-size:.8em;opacity:.8}.np .run1{flex:1;display:flex;overflow:hidden;white-space:nowrap;-webkit-mask:linear-gradient(90deg,#0000,#000 1.5rem calc(100% - 1.5rem),#0000);mask:linear-gradient(90deg,#0000,#000 1.5rem calc(100% - 1.5rem),#0000)}.np .run1 span{flex:none}.np i{font-style:normal;opacity:.75;margin:0 .4em 0 2.5rem}.np .run1 span::after{content:"";display:inline-block;width:2.5rem}
 .np.still .run1{flex:0 1 auto;display:block;overflow:hidden;text-overflow:ellipsis;text-align:center;-webkit-mask:none;mask:none}.np.still i{margin-left:1rem}.np.still .run1 span::after{content:none}
-.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem}.chips button{border:1.5px solid var(--line);border-radius:2rem;padding:.4rem 1rem}.pr{display:flex;align-items:center;gap:.5rem;padding:.5rem 0;border-bottom:1px solid var(--line)}.pr div{flex:1}.pr b,.pr span{display:block;overflow-wrap:anywhere}.pr .note{margin:0}.pr button{border:1.5px solid var(--line)}.ask2{border:1.5px solid var(--line);border-radius:.75rem;padding:.75rem;margin-top:1rem}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem}.chips button{border:1.5px solid var(--line);border-radius:2rem;padding:.4rem 1rem}.pr{display:flex;align-items:center;gap:.5rem;padding:.5rem 0;border-bottom:1px solid var(--line)}.pr div{flex:1}.pr b,.pr span{display:block;overflow-wrap:anywhere}.pr .note{margin:0}.pr .av{display:grid}.pr button:not(.fb){border:1.5px solid var(--line)}.ask2{border:1.5px solid var(--line);border-radius:.75rem;padding:.75rem;margin-top:1rem}
 .stt{table-layout:auto;margin-top:.75rem}.stt :is(th,td){padding:.55rem .25rem;border-bottom:1px solid var(--line);text-align:right;min-width:0;width:auto;font-size:1.0625rem}.stt :is(th,td):first-child{text-align:left;width:40%}.stt thead th{font-size:.875rem;font-weight:500;color:var(--soft)}.stt button{padding:.25rem 0;min-height:2.75rem;text-align:left;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:.875rem}.tiles div{border:1px solid var(--line);border-radius:.75rem;padding:.5rem;text-align:center}.tiles b{display:block;font-size:min(1.75rem,7cqw);line-height:1.15}.tiles span{font-size:.875rem;color:var(--soft)}
 .plot{display:block;width:100%;height:auto;margin-top:.25rem}.plot text{font:500 11px var(--hand);fill:var(--soft)}.plot .gl{stroke:var(--line);stroke-width:1}.plot .ln{fill:none;stroke:var(--mark);stroke-width:2;stroke-linejoin:round}.plot .pt{fill:var(--mark);stroke:var(--bg);stroke-width:2}.plot .pt.sel{stroke:var(--ink)}.plot .hit{fill:#0000;cursor:pointer}.plot .end{fill:var(--ink);font-weight:700}
@@ -286,6 +294,49 @@ function viewHome(){
  col=(kind,h,none,a)=>`<div class="col"><h2>${h}</h2>${a.slice(0,2).map(g=>`<button class="gc" data-a="open" data-id="${esc(g.id)}"><b>${kind==='done'?esc(gist(g)):who(g)}</b><span>${kind==='done'?who(g):esc(gist(g))}</span><small>${named(g)?esc(named(g))+' · ':''}${esc(when(g.last))}</small></button>`).join('')||`<p class="sub">${none}</p>`}${a.length?`<button class="more" data-a="all" data-x="${kind}">${a.length>2?`See all ${a.length}`:'See or delete'}</button>`:''}</div>`;
  return `<section class="felt start"><div class="top">${brand()}<button data-a="home">Menu</button><button data-a="look">Settings</button>${mini()}</div><h1 class="vh" tabindex="-1">Oh Shit</h1><button class="main newg" data-a="pick">New game</button><div class="cols">${col('part','Resume a game','No games part-played.',all.filter(g=>g.stage!=='over'))}${col('done','Completed games','None finished yet.',all.filter(g=>g.stage==='over'))}</div>${row3()}</section>`;
 }
+/* ---------- avatars: a neon character, an initial or a photo. Kept on this device only: not backed up, not sent to phones ---------- */
+/* each character: the outline, then the lines drawn over it */
+const dot=(x,y)=>`M${x} ${y}h.01`,ring=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
+const CAST={
+ fox:['Fox','M3 3.500 8.300 7h7.400L21 3.500l-.8 9.500L12 21.500 3.800 13Z',dot(8.6,12)+dot(15.4,12)+'M4 13.200l5 2.300 3 6 3-6 5-2.300M11.200 18.500h1.600'],
+ cat:['Cat','M4 3.500 8.500 7h7L20 3.500V14a8 7.500 0 0 1-16 0Z','M8.600 11.300v1.600M15.400 11.300v1.600M10.800 15.500l1.200 1 1.200-1M12 16.500v1.300M1.500 13.500l4 .8M22.500 13.500l-4 .8M2 17l3.800-.6M22 17l-3.800-.6'],
+ bear:['Bear','M5.300 8.800a2.900 2.900 0 1 1 3.900-3.900 9 9 0 0 1 5.600 0 2.900 2.900 0 1 1 3.900 3.900 8.300 8.300 0 1 1-13.400 0Z',dot(8.8,11.8)+dot(15.2,11.8)+'M10.700 15.200h2.600L12 16.700ZM12 16.700v1.300'],
+ owl:['Owl','M4.500 3.500 8.300 5.300h7.400l3.800-1.800V14a7.500 7.500 0 0 1-15 0Z',ring(8.7,10.3,2.5)+ring(15.3,10.3,2.5)+dot(8.7,10.3)+dot(15.3,10.3)+'M11 13.300h2l-1 1.900ZM9.500 18l1.200.8M14.500 18l-1.200.8'],
+ octopus:['Octopus','M5 14v-4a7 7 0 0 1 14 0v4l2 5.200-3.300-1.500-1.200 3.500-2.400-2.500L12 21.700l-2.100-3-2.400 2.500-1.200-3.500L3 19.200Z',dot(9.3,10.5)+dot(14.7,10.5)+'M10.300 13.500a1.800 1.500 0 0 0 3.400 0'],
+ skull:['Skull','M12 2.500A8.500 8.500 0 0 0 3.500 11c0 3 1.400 5 3.500 6.200v4.300h10v-4.300c2.100-1.200 3.500-3.200 3.500-6.200A8.500 8.500 0 0 0 12 2.500Z',ring(8.6,11.2,1.9)+ring(15.4,11.2,1.9)+'M12 14.300l-.8 1.600h1.600ZM10.200 19v2.500M13.800 19v2.500'],
+ ghost:['Ghost','M4.500 21.500V10.300a7.500 7.500 0 0 1 15 0v11.200L17 19.300l-2.500 2.200-2.500-2.200-2.500 2.200L7 19.300Z','M9.300 9.500v1.500M14.700 9.500v1.500'+ring(12,14.6,1.4)],
+ alien:['Alien','M12 2.300c5 0 8.300 3.200 8.300 7.700 0 5.300-4.800 11.700-8.300 11.700S3.700 15.300 3.700 10c0-4.500 3.300-7.700 8.300-7.700Z','M6.500 10.300c2.300 0 3.900 1.400 4.200 3.700-2.300.1-4.100-1.300-4.200-3.700ZM17.500 10.300c-2.300 0-3.900 1.400-4.200 3.700 2.300.1 4.100-1.300 4.200-3.700ZM11 18.300h2'],
+ robot:['Robot','M4.800 7.500h14.400v12.800H4.800Z','M12 7.300V4.500'+dot(12,3)+'M2.300 11.500v4.500M21.700 11.500v4.500'+ring(8.8,12,1.3)+ring(15.2,12,1.3)+'M8.500 16.800h7M10.800 16.800v0M13.200 16.800v0'],
+ crown:['Crown','M3.500 19.500 2 7.500l5.700 4.300L12 4l4.300 7.800L22 7.500l-1.500 12Z','M5.500 16.200h13'+dot(12,12.6)],
+ rocket:['Rocket','M12 1.800c3.700 2.700 5.200 6 5.200 9.700l3 4v4.300l-3.700-2.300H7.500l-3.700 2.300v-4.300l3-4c0-3.700 1.500-7 5.200-9.700Z',ring(12,9.8,1.9)+'M10 19.800v2M12 19.800v3M14 19.800v2'],
+ bolt:['Lightning','M13.800 1.800 4.300 13.700h6L8.800 22.200 19.700 9.900h-6.500Z',''],
+ cocktail:['Cocktail','M3.300 4.500h17.400L12 13.800Z','M12 14v6.500M7.800 21h8.400M6.300 7.500h11.400M15 7.300l3.500-5.500'+dot(12,9.8)],
+ dice:['Dice','M4 4h16v16H4Z',ring(8.3,8.3,.5)+ring(15.7,8.3,.5)+ring(12,12,.5)+ring(8.3,15.7,.5)+ring(15.7,15.700,.5)]};
+const FACES=KEY+'-faces';let faces={};
+const goodFace=f=>!!f&&f.c>=0&&f.c<5&&Number.isInteger(f.c)&&(f.k==='i'||f.k==='c'&&Object.hasOwn(CAST,f.v)||f.k==='p'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f.v));
+const faceOf=n=>{const k=pkey(n),h=hash(k),f=Object.hasOwn(faces,k)&&faces[k];return goodFace(f)?f:{k:unnamed(k)?'i':'c',v:Object.keys(CAST)[h%14],c:(h>>>8)%5}}; // everyone starts with a character, always the same one
+const drawn=(v,id='')=>{const[,a,b]=CAST[v];return`<svg viewBox="0 0 24 24" aria-hidden="true">${[[4.6,.12],[2.9,.25],[1.700,1]].map(([w,o])=>`<path d="${a}" stroke-width="${w}" opacity="${o}"/>`).join('')}<path d="${a}" class="in"/><path d="${b}" stroke-width="1.450"/><path d="${b}" class="hot" stroke-width=".6"/></svg>`};
+const avatar=(n,f=faceOf(n))=>`<span class="av" style="--tube:${PARTY[f.c][0]};--glow:${PARTY[f.c][1]};--core:${PARTY[f.c][2]}">${f.k==='p'?`<img src="${f.v}" alt="">`:f.k==='c'?drawn(f.v):`<b>${esc((/\d+$/.exec(unnamed(pkey(n))?n:'')||[[...String(n).trim()][0]||'?'])[0].toUpperCase())}</b>`}</span>`;
+function setFace(n,f){faces[pkey(n)]=f;try{localStorage.setItem(FACES,JSON.stringify(faces));return true}catch{return false}}
+/* the card table from above, in seat order going clockwise, starting at the bottom */
+function tablePic(names,dealer=-1){
+ const n=names.length;return`<div class="tt" aria-hidden="true" style="--av:${n<6?1:n<9?.86:.74}"><div class="top1"></div><div class="mid">${['H','S','D'].map((k,i)=>`<i class="${SUIT[k].red?'':'ice'}" style="--r:${(i-1)*16}deg">${ico(k)}</i>`).join('')}</div>${names.map((x,i)=>{const a=Math.PI/2+i*2*Math.PI/n;return`<div class="seat" style="left:${(50+42*Math.cos(a)).toFixed(1)}%;top:${(50+37*Math.sin(a)).toFixed(1)}%">${avatar(x)}${i===dealer?'<em>D</em>':''}</div>`}).join('')}</div>`;
+}
+let faceFor='',faceBack=null,faceNote='';
+function viewFace(){
+ const f=faceOf(faceFor),tab=(k,t)=>`<button data-a="fkind" data-x="${k}" aria-pressed="${f.k===k}">${t}</button>`;
+ openDlg(`<h2>${esc(faceFor)}</h2><div class="bigav">${avatar(faceFor)}</div><div class="lk three" style="margin-top:.75rem">${tab('c','Character')}${tab('i','Initial')}${tab('p','Photo')}</div>${f.k==='c'?`<div class="cast">${Object.entries(CAST).map(([k,x])=>`<button data-a="fpick" data-x="${k}" aria-label="${x[0]}" aria-pressed="${f.v===k}">${avatar(faceFor,{...f,v:k})}</button>`).join('')}</div>`:''}${f.k==='p'?'<button class="line" data-a="fkind" data-x="p">Change the photo</button><p class="note">Photos stay on this device. They aren’t backed up or sent to anyone’s phone.</p>':''}<p class="note" id="fn" role="status">${faceNote}</p><div class="f"><label>Colour</label><div class="sw">${PARTY.map((c,i)=>`<button data-a="fcol" data-v="${i}" aria-label="${['Red','Blue','Gold','Green','Pink'][i]}" aria-pressed="${f.c===i}" style="background:${c[0]}"></button>`).join('')}</div></div><button class="go" data-a="fdone">Done</button>`);
+}
+/* a photo is cut to a small square before it is kept */
+function takePhoto(){
+ const i=document.createElement('input');i.type='file';i.accept='image/*';const n=faceFor;
+ i.onchange=async()=>{
+  faceNote='';
+  try{const u=URL.createObjectURL(i.files[0]),m=new Image();m.src=u;await m.decode();const z=Math.min(m.naturalWidth,m.naturalHeight),c=document.createElement('canvas');c.width=c.height=192;c.getContext('2d').drawImage(m,(m.naturalWidth-z)/2,(m.naturalHeight-z)*.35,z,z,0,0,192,192);URL.revokeObjectURL(u);
+   if(!setFace(n,{...faceOf(n),k:'p',v:c.toDataURL('image/jpeg',.82)}))faceNote='There’s no room left to keep that photo.'}catch{faceNote='That picture couldn’t be opened. Try another.'}
+  if(faceFor===n&&dlg.open)viewFace();
+ };i.click();
+}
 /* tables: a group that has played together before, worked out from the games. Whatever the seats, the same people are the same table */
 const group=names=>{const k=names.map(pkey);return k.some(unnamed)||new Set(k).size<k.length?'':k.sort().join('|')};
 /* a table nobody has named gets one of these, always the same one for the same people */
@@ -299,20 +350,21 @@ function tables(){
  return m;
 }
 function viewNew(){
- const t=[...tables().values()],back=saved().length,card1=x=>`<div class="tb"><button class="gc" data-a="tbl" data-x="${esc(x.key)}"><b>${esc(x.title)}</b><span>${esc(x.g.names.map(n=>n.trim()).join(', '))}</span><small>${pl(x.n,'game')}, last played ${esc(new Date(x.g.last).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}))}</small></button><button class="nmb" data-a="tname" data-x="${esc(x.key)}" aria-label="Rename ${esc(x.title)}">Rename</button></div>`;
+ const t=[...tables().values()],back=saved().length,card1=x=>`<div class="tb"><button class="gc" data-a="tbl" data-x="${esc(x.key)}">${tablePic(x.g.names)}<b>${esc(x.title)}</b><span>${esc(x.g.names.map(n=>n.trim()).join(', '))}</span><small>${pl(x.n,'game')}, last ${esc(new Date(x.g.last).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}))}</small></button><button class="nmb" data-a="tname" data-x="${esc(x.key)}" aria-label="Rename ${esc(x.title)}">Rename</button></div>`;
  return `<section class="felt start"><div class="top">${brand()}${back?'<button data-a="unpick">Back</button>':'<button data-a="home">Menu</button><button data-a="look">Settings</button>'}${mini()}</div>${t.length?`<h1 tabindex="-1">Pick a table</h1><div class="tbs">${t.slice(0,6).map(card1).join('')}</div>${t.length>6?`<details><summary>${pl(t.length-6,'more table')}</summary><div class="tbs">${t.slice(6).map(card1).join('')}</div></details>`:''}<h2 class="or2">Or a new table: how many players?</h2>`:'<h1 tabindex="-1">How many players?</h1>'}<div class="cards">${[2,3,4,5,6,7,8,9,10].map(n=>card('n',n)).join('')}</div>${back||!APP?'':`<h2 class="or2">Played on another device?</h2><div class="lk"><button data-a="online">Online backup</button><button data-a="bring">Bring games in</button></div><p class="sub" id="bkn" role="status">${bkNote}</p>`}</section>`;
 }
 function useTable(g){ // same seats and rules as last time, and the deal moves on
  const s=S.setup,h=g.rounds.map(r=>r.h),max=Math.max(...h);
  Object.assign(s,{n:g.n,names:[...g.names],dealer:(g.dealer+(g.rounds[g.r]&&begun({rounds:[g.rounds[g.r]]})?g.r+1:g.r))%g.n,max,pat:Object.keys(PATTERN).find(p=>PATTERN[p].f(max).join()===h.join())||s.pat,score:g.score,hook:!!g.hook,trump:g.trump||'off',nt:!!g.nt,quick:true});if(g.order)s.order=[...g.order];
 }
+const reseat=()=>{if($('#fd')){$('#fd').textContent=firstDeal();$('#tp').innerHTML=tablePic(Array.from({length:S.setup.n},(_,i)=>nm(i,null)),S.setup.dealer)}for(const b of app.querySelectorAll('[data-a=face][data-i]'))b.innerHTML=avatar(nm(+b.dataset.i,null))};
 const firstDeal=()=>`${nm(S.setup.dealer,null)} deals first.`;
 function viewSetup(){
  const s=S.setup;
  if(!s.n)return s.pick||!saved().length?viewNew():viewHome();
  const idx=Array.from({length:s.n},(_,i)=>i);
- return `<section class="felt"><div class="top">${brand()}<button data-a="n0">Back</button>${mini()}</div>${s.quick?`<h1 tabindex="-1">${esc(tables().get(group(s.names.slice(0,s.n)))?.title||'Same table')}</h1><p class="sub">Same seats and rules as last time. <span id="fd">${esc(firstDeal())}</span></p><button class="main" data-a="start">Start the game</button>`:'<h1 tabindex="-1">Who’s playing?</h1><p class="sub">Go clockwise around the table.</p>'}</section>
- <section class="set">${s.quick?'<h2 style="margin-bottom:1rem">Change anything?</h2>':''}<div id="chips">${chips()}</div>${idx.map(i=>`<div class="row"><input type="text" id="name${i}" data-name="${i}" maxlength="16" autocomplete="off" aria-label="Player ${i+1} name" placeholder="Player ${i+1}" value="${esc(s.names[i]||'')}"></div>`).join('')}
+ return `<section class="felt"><div class="top">${brand()}<button data-a="n0">Back</button>${mini()}</div>${s.quick?`<h1 tabindex="-1">${esc(tables().get(group(s.names.slice(0,s.n)))?.title||'Same table')}</h1><p class="sub">Same seats and rules as last time. <span id="fd">${esc(firstDeal())}</span></p><div id="tp">${tablePic(Array.from({length:s.n},(_,i)=>nm(i,null)),s.dealer)}</div><button class="main" data-a="start">Start the game</button>`:'<h1 tabindex="-1">Who’s playing?</h1><p class="sub">Go clockwise around the table.</p>'}</section>
+ <section class="set">${s.quick?'<h2 style="margin-bottom:1rem">Change anything?</h2>':''}<div id="chips">${chips()}</div>${idx.map(i=>`<div class="row"><button class="fb" data-a="face" data-i="${i}" aria-label="Avatar for player ${i+1}">${avatar(nm(i,null))}</button><input type="text" id="name${i}" data-name="${i}" maxlength="16" autocomplete="off" aria-label="Player ${i+1} name" placeholder="Player ${i+1}" value="${esc(s.names[i]||'')}"></div>`).join('')}
  <div class="f"><label for="dealer">First dealer</label><select id="dealer" data-s="dealer">${idx.map(i=>`<option value="${i}" ${i===s.dealer?'selected':''}>${esc(nm(i,null))}</option>`).join('')}</select></div>
  <div class="f"><label for="pat">Cards per round</label><select id="pat" data-s="pat">${opts(PATTERN,s.pat)}</select></div>
  <div class="row"><span>Biggest hand</span><div class="step"><button data-a="max" data-v="-1" aria-label="Fewer cards">−</button><output id="maxo">${s.max}</output><button data-a="max" data-v="1" aria-label="More cards">+</button></div></div>
@@ -360,7 +412,7 @@ function partyNoise(){
 }
 function viewStandings(){
  const g=S.game,r=cur(),over=g.stage==='over',t=g.names.map((_,k)=>total(k)),rank=t.map((_,k)=>k).sort((x,y)=>t[y]-t[x]),d=(g.dealer+g.r)%g.n,last=g.r===g.rounds.length-1;
- return `<section class="sheet"><ol class="rank">${rank.map((k,i)=>`<li style="--i:${i}"><span class="p">${t.filter(x=>x>t[k]).length+1}</span><span class="n">${esc(nm(k))}</span><span class="g">${over?g.rounds.filter(q=>full(q)&&q.bid[k]===q.took[k]).length+' exact':plus(pts(r,k))}</span><span class="num">${t[k]}</span></li>`).join('')}</ol>
+ return `<section class="sheet"><ol class="rank">${rank.map((k,i)=>`<li style="--i:${i}"><span class="p">${t.filter(x=>x>t[k]).length+1}</span>${avatar(nm(k))}<span class="n">${esc(nm(k))}</span><span class="g">${over?g.rounds.filter(q=>full(q)&&q.bid[k]===q.took[k]).length+' exact':plus(pts(r,k))}</span><span class="num">${t[k]}</span></li>`).join('')}</ol>
  <button class="main" data-a="${over?'again':last?'over':'next'}">${over?'Play again, same players':last?'See the final result':`${esc(nm((d+1)%g.n))}’s deal... ${pl(g.rounds[g.r+1].h,'card')}`}</button>${viewSheet()}</section>`;
 }
 // <shared party>
@@ -534,6 +586,7 @@ function players(){ // key -> {name as last written, number of games}
 }
 function renamePlayer(from,to){ // in every game at once, so their history stays together
  const fix=a=>a.map(x=>pkey(x)===from?to:x);
+ if(pkey(to)!==from&&Object.hasOwn(faces,from)){if(!Object.hasOwn(faces,pkey(to)))faces[pkey(to)]=faces[from];delete faces[from];try{localStorage.setItem(FACES,JSON.stringify(faces))}catch{}}
  for(const[id,v]of Object.entries(lib))if(v.game?.names.some(x=>pkey(x)===from))put(id,{game:{...v.game,names:fix(v.game.names)}});
  if(S.game)S.game.names=fix(S.game.names);S.setup.names=fix(S.setup.names);save();
 }
@@ -549,7 +602,7 @@ let plNote='';
 function viewPlayers(){
  const m=players(),q=alike(),two=q?.map(k=>m.get(k)).sort((a,b)=>b.n-a.n);
  openDlg(`<h2>Players</h2>${plNote?`<p class="note" role="status">${esc(plNote)}</p>`:''}${two?`<div class="ask2"><b>Are ${esc(two[0].name)} and ${esc(two[1].name)} the same person?</b><div class="chips"><button data-a="plsame" data-x="${esc(two[1].name)}" data-y="${esc(two[0].name)}">Yes, use ${esc(two[0].name)}</button><button data-a="plapart" data-x="${esc(two[0].name)}" data-y="${esc(two[1].name)}">No, two people</button></div></div>`:''}
- ${m.size?[...m.values()].sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name)).map(p=>`<div class="pr"><div><b>${esc(p.name)}</b><span class="note">${pl(p.n,'game')}</span></div><button data-a="plname" data-x="${esc(p.name)}">Rename</button></div>`).join(''):'<p class="note">No one yet. Anyone you play with is kept here.</p>'}<button class="go" data-a="close">Done</button>`);plNote='';
+ ${m.size?[...m.values()].sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name)).map(p=>`<div class="pr"><button class="fb" data-a="face" data-x="${esc(p.name)}" aria-label="Avatar for ${esc(p.name)}">${avatar(p.name)}</button><div><b>${esc(p.name)}</b><span class="note">${pl(p.n,'game')}</span></div><button data-a="plname" data-x="${esc(p.name)}">Rename</button></div>`).join(''):'<p class="note">No one yet. Anyone you play with is kept here.</p>'}<button class="go" data-a="close">Done</button>`);plNote='';
 }
 function chips(){const s=S.setup,on=new Set(Array.from({length:s.n},(_,i)=>pkey(s.names[i]))),l=[...players()].filter(([k])=>!on.has(k)).sort((a,b)=>b[1].n-a[1].n);
  return `${l.length&&on.has('')?`<p class="note">Tap a player to fill the next empty seat.</p>`:''}<div class="chips">${on.has('')?l.map(([,p])=>`<button data-a="seat" data-x="${esc(p.name)}">${esc(p.name)}</button>`).join(''):''}${[...on].some(Boolean)?'<button data-a="unseat">Empty the seats</button>':''}</div>`}
@@ -965,6 +1018,11 @@ const act={
   renamePlayer(from,to);viewPlayers();return 1},
  plsame(_,b){renamePlayer(pkey(b.dataset.x),b.dataset.y);plNote=`All of ${b.dataset.x}’s games are now under ${b.dataset.y}.`;viewPlayers();return 1},
  plapart(_,b){apart.push([pkey(b.dataset.x),pkey(b.dataset.y)].sort().join('|'));try{localStorage.setItem(KEY+'-apart',JSON.stringify(apart))}catch{}viewPlayers();return 1},
+ face(_,b){const n=b.dataset.x??S.setup.names[b.dataset.i]??'';faceNote='';if(unnamed(pkey(n))){$('#name'+b.dataset.i)?.focus();return 1}faceFor=n.trim();faceBack=b.dataset.x?viewPlayers:null;viewFace();return 1}, // needs a name first
+ fkind(_,b){const f=faceOf(faceFor),k=b.dataset.x;faceNote='';if(k==='p'){takePhoto();return 1}setFace(faceFor,{k,c:f.c,v:k==='c'?Object.keys(CAST)[hash(pkey(faceFor))%14]:''});viewFace();return 1},
+ fpick(_,b){setFace(faceFor,{...faceOf(faceFor),k:'c',v:b.dataset.x});const y=dlg.scrollTop;viewFace();dlg.scrollTop=y;return 1},
+ fcol(v){setFace(faceFor,{...faceOf(faceFor),c:v});const y=dlg.scrollTop;viewFace();dlg.scrollTop=y;return 1},
+ fdone(){if(faceBack)faceBack();else dlg.close();return 1},
  stats(){viewStats();return 1},
  online(){viewOnline();return 1},
  bkin(){bkSignIn();return 1},
@@ -1004,7 +1062,7 @@ document.addEventListener('click',e=>{
 function tap(b){
  if(!b.isConnected)return;
  const a=b.dataset.a;
- if(!['max','es','ord'].includes(a)){const t=Date.now();if(t-lastTap<300)return;lastTap=t} // stops a double tap filling in the next player
+ if(!['max','es','ord','fpick','fcol'].includes(a)){const t=Date.now();if(t-lastTap<300)return;lastTap=t} // stops a double tap filling in the next player
  const stay=act[a](+b.dataset.v,b);
  if(S.game&&['v','suit','undo','took','next','over','esave'].includes(a))S.game.last=Date.now();
  save();
@@ -1013,11 +1071,11 @@ function tap(b){
 document.addEventListener('input',e=>{
  if(e.target.id==='ink')return setInk(e.target.value);
  const d=e.target.dataset;
- if(d.name!==undefined){S.setup.names[d.name]=e.target.value;$('#dealer').options[d.name].textContent=nm(+d.name,null);$('#chips').innerHTML=chips();if($('#fd'))$('#fd').textContent=firstDeal()}
+ if(d.name!==undefined){S.setup.names[d.name]=e.target.value;$('#dealer').options[d.name].textContent=nm(+d.name,null);$('#chips').innerHTML=chips();reseat()}
  else if(d.re!==undefined)S.game.names[d.re]=e.target.value;
  else if(d.mode){setMode(e.target.value);$('#ordg').hidden=e.target.value!=='seq'}
  else if(d.fix)cur().suit=e.target.value;
- else if(d.s){S.setup[d.s]=e.target.type==='checkbox'?e.target.checked:d.s==='dealer'?+e.target.value:e.target.value;if(d.s==='dealer'&&$('#fd'))$('#fd').textContent=firstDeal();if(d.s==='trump'){$('#ntr').hidden=!['random','seq'].includes(e.target.value);$('#ords').hidden=e.target.value!=='seq'}if(d.s==='nt')redraw();if(d.s==='pat')$('#rc').textContent=pl(PATTERN[S.setup.pat].f(S.setup.max).length,'round')}
+ else if(d.s){S.setup[d.s]=e.target.type==='checkbox'?e.target.checked:d.s==='dealer'?+e.target.value:e.target.value;if(d.s==='dealer')reseat();if(d.s==='trump'){$('#ntr').hidden=!['random','seq'].includes(e.target.value);$('#ords').hidden=e.target.value!=='seq'}if(d.s==='nt')redraw();if(d.s==='pat')$('#rc').textContent=pl(PATTERN[S.setup.pat].f(S.setup.max).length,'round')}
  else return;save();
 });
 dlg.addEventListener('close',()=>{S.edit=null;render()});
@@ -1067,7 +1125,7 @@ function enterApp(back){
 
 function boot(d){
  const back=/[?&]state=/.test(location.search);
- try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S=old(l);lib=JSON.parse(localStorage.getItem(KEY+'-games')||'{}');localStorage.setItem(KEY+'-t','1');localOK=true}catch{}
+ try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l)S=old(l);lib=JSON.parse(localStorage.getItem(KEY+'-games')||'{}');try{faces=JSON.parse(localStorage.getItem(FACES))||{}}catch{}localStorage.setItem(KEY+'-t','1');localOK=true}catch{}
  if(d&&d.S&&d.S.at>=S.at)S=old(d.S);
  if(APP)try{sp=JSON.parse(localStorage.getItem(SPKEY))}catch{}
  if(navigator.standalone||matchMedia('(display-mode:standalone)').matches)document.documentElement.classList.add('home');
