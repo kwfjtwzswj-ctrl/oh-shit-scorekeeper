@@ -169,6 +169,10 @@ dialog{border:0;box-shadow:var(--lit);border-radius:.875rem;padding:1.25rem;widt
 #ks header{position:relative;padding:1.25rem max(1rem,4vw) 0}#ks .qm{position:absolute;top:1rem;right:max(1rem,4vw)}#ks canvas{display:block}#ks h2{font-size:clamp(1.75rem,6vw,2.5rem);margin-top:clamp(1rem,3.5vh,2rem)}
 .games{flex:1;min-height:9rem;padding:1rem max(1rem,4vw) 1.5rem;display:grid}.game{position:relative;padding:0;border-radius:1.125rem;overflow:hidden;box-shadow:0 0 0 2px #ff4f73,0 0 22px #ff1f4b80}.game:active{translate:0 3px}.game canvas{position:absolute;inset:0;width:100%;height:100%}
 @keyframes in{from{opacity:0;transform:translateY(.5rem)}}@keyframes pop{from{opacity:0;transform:scale(.7)}}@keyframes lit{from{border-color:#ffffff38}}
+.top .hm{order:9;padding:.5rem min(.7rem,2.4cqw)}.hm svg{display:block;width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+/* on a phone the house sits up beside the names, where there's room */
+@container (max-width:44rem){.top:has(.hm) .brand:has(b) span{order:-3}.top:has(.hm) .brand:has(b) .ng{flex:1 1 0;min-width:max-content}.top .hm{order:-2}.top:has(.hm)::before{content:"";order:-1;flex:0 0 100%;margin-top:-.5rem}}
+.sheet:has(.hm2) .main{margin-bottom:0}.hm2{display:block;margin-bottom:2.125rem}
 
 @font-face{font-family:Caveat;font-weight:500;src:url(caveat-500.woff2) format("woff2")}
 @font-face{font-family:Caveat;font-weight:700;src:url(caveat-700.woff2) format("woff2")}

@@ -170,6 +170,10 @@ dialog{border:0;box-shadow:var(--lit);border-radius:.875rem;padding:1.25rem;widt
 #ks header{position:relative;padding:1.25rem max(1rem,4vw) 0}#ks .qm{position:absolute;top:1rem;right:max(1rem,4vw)}#ks canvas{display:block}#ks h2{font-size:clamp(1.75rem,6vw,2.5rem);margin-top:clamp(1rem,3.5vh,2rem)}
 .games{flex:1;min-height:9rem;padding:1rem max(1rem,4vw) 1.5rem;display:grid}.game{position:relative;padding:0;border-radius:1.125rem;overflow:hidden;box-shadow:0 0 0 2px #ff4f73,0 0 22px #ff1f4b80}.game:active{translate:0 3px}.game canvas{position:absolute;inset:0;width:100%;height:100%}
 @keyframes in{from{opacity:0;transform:translateY(.5rem)}}@keyframes pop{from{opacity:0;transform:scale(.7)}}@keyframes lit{from{border-color:#ffffff38}}
+.top .hm{order:9;padding:.5rem min(.7rem,2.4cqw)}.hm svg{display:block;width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+/* on a phone the house sits up beside the names, where there's room */
+@container (max-width:44rem){.top:has(.hm) .brand:has(b) span{order:-3}.top:has(.hm) .brand:has(b) .ng{flex:1 1 0;min-width:max-content}.top .hm{order:-2}.top:has(.hm)::before{content:"";order:-1;flex:0 0 100%;margin-top:-.5rem}}
+.sheet:has(.hm2) .main{margin-bottom:0}.hm2{display:block;margin-bottom:2.125rem}
 </style></head><body>
 <canvas id="film" role="button" tabindex="0" aria-label="Tap to start"></canvas><div id="bar"></div><div class="np" id="np" hidden><a id="npl" target="_blank" rel="noopener"></a><button id="pause" data-a="pause"></button><button id="skip" data-a="skip" aria-label="Skip to the next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.2v13.6L15 12ZM16.500 5h2.500v14h-2.500Z"/></svg></button></div><main id="app"></main><section id="ks" aria-label="Keep Score" hidden><header><canvas id="logo" role="img" aria-label="Keep Score"></canvas><h2 tabindex="-1">Choose a game</h2><span id="ksq"></span></header><div class="games"><button class="game" id="ohshit" aria-label="Oh Shit"><canvas id="poster"></canvas></button></div></section><dialog id="dlg" aria-label="Game options"></dialog>
 <script src="openings.js"></script>
@@ -202,6 +206,7 @@ const pl=(n,w)=>n+' '+w+(n===1?'':'s'), sum=a=>a.reduce((x,y)=>x+(y??0),0);
 let S={at:0,setup:{n:null,names:[],dealer:0,max:10,pat:'du',score:'std',hook:true,trump:'ask',nt:false},game:null,edit:null};
 const nm=(i,g=S.game)=>((g?g.names:S.setup.names)[i]||'').trim()||'Player '+(i+1);
 const cur=()=>S.game.rounds[S.game.r];
+let past=null; // a completed game being looked back at. Never S.game, so nothing on its page can change it and phones don't see it
 const order=(r=S.game.r)=>{const g=S.game,n=g.n,d=(g.dealer+r)%n;return Array.from({length:n},(_,i)=>(d+1+i)%n)};
 const full=r=>r.took.every(x=>x!==null);
 const pts=(r,i)=>full(r)?SCORING[S.game.score].f(r.bid[i],r.took[i]):0;
@@ -376,6 +381,7 @@ function viewSetup(){
  <div class="row"><label for="hook">Dealer can’t make the calls add up to the number of tricks</label><input type="checkbox" id="hook" data-s="hook" ${s.hook?'checked':''}></div>
  <button class="go" data-a="start">Build the scoresheet</button><p class="note" id="stn" role="alert"></p></section>`;
 }
+const HOUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M5.500 9.800V20h4.700v-5.500h3.600V20h4.700V9.800"/></svg>';
 const STEPS=[['trump','Deal'],['bid','Predict'],['play','Play'],['took','Score'],['done','Standings']];
 const plus=p=>(p<0?'−':'+')+Math.abs(p);
 function trumpTile(big){const k=cur().suit;return k?`<div class="trump ${big?'big':''} ${SUIT[k].red?'s':''}" role="img" aria-label="Trumps: ${SUIT[k].name}">${k==='N'?'<b>No trumps</b>':ico(k,1)}</div>`:''}
@@ -386,7 +392,7 @@ function people(kind,now){
 }
 function viewPrompt(){
  const g=S.game,r=cur(),i=who(),d=(g.dealer+g.r)%g.n,at=STEPS.findIndex(x=>x[0]===g.stage);let b='';
- const head=`<div class="top">${brand(`Round ${g.r+1} of ${g.rounds.length}`)}<button data-a="undo" ${canUndo()?'':'disabled'}>Undo</button>${['done','over'].includes(g.stage)?'':'<button data-a="sheet">Scores</button>'}<button data-a="menu">Game</button>${mini()}</div>${at<0?'':`<ol class="steps">${STEPS.map((x,k)=>`<li class="${k<at?'was':k===at?'now':''}" ${k===at?'aria-current="step"':''}>${x[1]}</li>`).join('')}</ol>`}`;
+ const head=`<div class="top">${brand(`Round ${g.r+1} of ${g.rounds.length}`)}<button data-a="undo" ${canUndo()?'':'disabled'}>Undo</button>${['done','over'].includes(g.stage)?'':'<button data-a="sheet">Scores</button>'}<button data-a="menu">Game</button>${mini()}<button class="hm" data-a="leave" aria-label="Home">${HOUSE}</button></div>${at<0?'':`<ol class="steps">${STEPS.map((x,k)=>`<li class="${k<at?'was':k===at?'now':''}" ${k===at?'aria-current="step"':''}>${x[1]}</li>`).join('')}</ol>`}`;
  const keys=al=>`<div class="keys">${al.map(x=>`<button class="k ${x.hook?'no':''}" data-a="v" data-v="${x.v}" ${x.ok?'':'disabled'}>${x.v}</button>`).join('')}</div>`;
  if(g.stage==='trump'){
   const cut=r.h*g.n===52;
@@ -400,7 +406,7 @@ function viewPrompt(){
   const al=allowed(i),s=sum(r.took),only=al.filter(x=>x.ok).length===1;
   b=`<div class="hero"><div><span class="num">${s} <small>of ${r.h}</small></span><p>tricks taken</p></div></div>${people('took',i)}<div class="ask1"><h1 tabindex="-1">${esc(nm(i))} took?</h1>${only?`<p class="sub">Only ${r.h-s} left</p>`:''}</div>${keys(al)}`;
  }else if(g.stage==='done')b=`<h1 class="vh" tabindex="-1">Standings after round ${g.r+1}</h1>`;
- else{const t=g.names.map((_,k)=>total(k)),top=Math.max(...t);b=winner(t.flatMap((x,k)=>x===top?[nm(k)]:[]),top)}
+ else b=champs();
  return `<section class="felt ${g.stage==='took'?'tricks':g.stage==='play'?'hand':g.stage==='over'?'win':''}">${head}${b}</section>`;
 }
 /* thumps as the name slams in, a big one for the crown, and a low chord under it all. Follows the tap sounds setting */
@@ -410,10 +416,13 @@ function partyNoise(){
  const go=()=>{const t=ctx.currentTime+.05;[.35,.6,.85].forEach((x,i)=>thump(t+x,.6+i*.15));thump(t+1.5,1);for(const f of[65.4,98,130.8,196])tone(t+1.5,'sawtooth',f,f*.995,2.4,.13)};
  ctx.state==='running'?go():ctx.resume().then(go,()=>{});
 }
+/* a completed game, to look at only: drawn through as(), so the game on the table is left alone */
+const viewPast=()=>`<section class="felt win"><div class="top">${brand(esc(when(past.last)))}<button data-a="unpast">Back</button>${mini()}</div>${champs()}</section>`+viewStandings();
+const champs=()=>{const t=S.game.names.map((_,k)=>total(k)),top=Math.max(...t);return winner(t.flatMap((x,k)=>x===top?[nm(k)]:[]),top)};
 function viewStandings(){
  const g=S.game,r=cur(),over=g.stage==='over',t=g.names.map((_,k)=>total(k)),rank=t.map((_,k)=>k).sort((x,y)=>t[y]-t[x]),d=(g.dealer+g.r)%g.n,last=g.r===g.rounds.length-1;
  return `<section class="sheet"><ol class="rank">${rank.map((k,i)=>`<li style="--i:${i}"><span class="p">${t.filter(x=>x>t[k]).length+1}</span>${avatar(nm(k))}<span class="n">${esc(nm(k))}</span><span class="g">${over?g.rounds.filter(q=>full(q)&&q.bid[k]===q.took[k]).length+' exact':plus(pts(r,k))}</span><span class="num">${t[k]}</span></li>`).join('')}</ol>
- <button class="main" data-a="${over?'again':last?'over':'next'}">${over?'Play again, same players':last?'See the final result':`${esc(nm((d+1)%g.n))}’s deal... ${pl(g.rounds[g.r+1].h,'card')}`}</button>${viewSheet()}</section>`;
+ <button class="main" data-a="${g===past?'rematch':over?'again':last?'over':'next'}">${over?'Play again, same players':last?'See the final result':`${esc(nm((d+1)%g.n))}’s deal... ${pl(g.rounds[g.r+1].h,'card')}`}</button>${over&&g!==past?'<button class="line hm2" data-a="leave">Home</button>':''}${viewSheet()}</section>`;
 }
 // <shared party>
 /* ---------- the winner's screen, as over the top as it gets: a crown, the name in giant tubes, fireworks of suits and chasing lights ---------- */
@@ -471,8 +480,8 @@ function viewSheet(){
  const g=S.game,P=Array.from({length:g.n},(_,i)=>i),w=who(),ic=k=>{const x=suitOf(k);return x?`<i title="${SUIT[x].name}" class="${SUIT[x].red?'s':''}">${SUIT[x].c}</i>`:''};
  const rows=shown(),left=g.rounds.length-1-g.r;
  return `<div><h2>Scoreboard</h2><div class="scroll" id="scr" tabindex="0" role="region" aria-label="Scoresheet"><table style="min-width:${(46+52*g.n)/16}rem"><thead><tr><th scope="col">Cards</th>${P.map(i=>`<th scope="col"><span class="nm">${esc(nm(i))}</span><span class="num">${total(i)}</span></th>`).join('')}</tr></thead><tbody>${
- rows.map(k=>{const r=g.rounds[k],on=k===g.r&&g.stage!=='over',f=full(r);return `<tr class="${on?'on':''}"><th scope="row">${f?`<button data-a="edit" data-v="${k}" aria-label="Fix round ${k+1}">${r.h}${ic(k)}</button>`:r.h+ic(k)}</th>${P.map(i=>`<td class="${on&&w===i?'cur':''}">${square(r,i,k,on&&w===i)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>
- <p class="note">${rows.length?'Latest round first.':'Nothing scored yet.'}${left&&g.stage!=='over'?` ${pl(left,'round')} to go after this one.`:''}</p><div class="key"><div class="sq"><span>call</span><span>actual</span><span>scored</span><span>running score</span></div><p class="note">${TICK} means the call was exact. Red means it was missed. Tap a finished round’s card count to fix it.</p></div><p class="note" id="sv"></p></div>`;
+ rows.map(k=>{const r=g.rounds[k],on=k===g.r&&g.stage!=='over',f=full(r);return `<tr class="${on?'on':''}"><th scope="row">${f&&g!==past?`<button data-a="edit" data-v="${k}" aria-label="Fix round ${k+1}">${r.h}${ic(k)}</button>`:r.h+ic(k)}</th>${P.map(i=>`<td class="${on&&w===i?'cur':''}">${square(r,i,k,on&&w===i)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>
+ <p class="note">${rows.length?'Latest round first.':'Nothing scored yet.'}${left&&g.stage!=='over'?` ${pl(left,'round')} to go after this one.`:''}</p><div class="key"><div class="sq"><span>call</span><span>actual</span><span>scored</span><span>running score</span></div><p class="note">${TICK} means the call was exact. Red means it was missed.${g===past?'':' Tap a finished round’s card count to fix it.'}</p></div><p class="note" id="sv"></p></div>`;
 }
 function viewEdit(){
  const e=S.edit,g=S.game,h=g.rounds[e.r].h,t=sum(e.took),st=(k,i)=>`<div class="step"><button data-a="es" data-k="${k}" data-i="${i}" data-v="-1" aria-label="${esc(nm(i))} ${k==='bid'?'called':'actual'} down">−</button><output>${e[k][i]}</output><button data-a="es" data-k="${k}" data-i="${i}" data-v="1" aria-label="${esc(nm(i))} ${k==='bid'?'called':'actual'} up">+</button></div>`;
@@ -531,8 +540,8 @@ function haptics(){
 let lastView='',sp=null; // sp: this device's Spotify sign-in
 function render(focus){
  const sx=$('#scr')?.scrollLeft||0;
- app.innerHTML=S.game?viewPrompt()+(['done','over'].includes(S.game.stage)?viewStandings():''):viewSetup();
- const view=S.game?S.game.id+S.game.r+S.game.stage:'setup'+S.setup.n+!!S.setup.pick,moved=view!==lastView;lastView=view;
+ app.innerHTML=past?as(past,viewPast):S.game?viewPrompt()+(['done','over'].includes(S.game.stage)?viewStandings():''):viewSetup();
+ const view=past?'past'+past.id:S.game?S.game.id+S.game.r+S.game.stage:'setup'+S.setup.n+!!S.setup.pick,moved=view!==lastView;lastView=view;
  if(moved){app.firstElementChild.classList.add('enter');if(focus)scrollTo(0,0)}
  if(!focus)app.querySelectorAll('.new').forEach(e=>e.classList.remove('new'));
  haptics();
@@ -551,6 +560,12 @@ const begun=g=>!!g&&g.rounds.some(r=>r.bid.some(x=>x!==null));
 const as=(g,f)=>{const k=S.game;S.game=g;try{return f()}finally{S.game=k}};
 function put(id,v){lib[id]={at:Date.now(),...v};unsent.add(id);storeLib();pushLib();if(APP)bkSoon()}
 const keep=g=>{if(begun(g))put(g.id,{game:JSON.parse(JSON.stringify(g))})};
+/* off the table and into the kept games, even before the first call, so a stray tap on Home never loses the names and rules */
+function putAway(){if(S.game)put(S.game.id,{game:JSON.parse(JSON.stringify(S.game))});S.game=null}
+function toStart(){putAway();S.setup.n=null;S.setup.pick=false;S.edit=null}
+/* a game that finished hours ago has had its moment: open on the start screen, not on its winner */
+function settle(){if(S.game?.stage!=='over'||Date.now()-S.game.last<3*3600e3)return false;toStart();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}return true}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&settle()){if(dlg.open)dlg.close();else render();tellAll()}});
 function storeLib(){try{localStorage.setItem(KEY+'-games',JSON.stringify(lib))}catch{}}
 async function pushLib(){
  if(!books||!libReady||libBusy)return;libBusy=true;
@@ -694,7 +709,7 @@ async function connect(){
   let seen=false;
   cloud.onSnapshot(s=>{
    if(s.metadata?.fromCache)return;
-   const d=s.exists?s.data():null,take=o=>{if(S.game&&S.game.id!==o.game?.id)keep(S.game);S=o;S.edit=null;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}if(dlg.open)dlg.close();render()};
+   const d=s.exists?s.data():null,take=o=>{if(S.game&&S.game.id!==o.game?.id)keep(S.game);S=o;S.edit=null;settle();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}if(dlg.open)dlg.close();render()};
    try{
     if(seen){if(!offer&&d&&d.at>S.at)take(old(JSON.parse(d.json)));return} // moved on from another device
     seen=ready=true;
@@ -1038,7 +1053,7 @@ const act={
  backup(){backup();return 1},
  bring(){pick();return 1},
  games(){bkNote='';glKind='';openDlg(`<h2>Your games</h2><div id="gl">${viewGames()}</div><button class="go" data-a="close">Back to this game</button>`);return 1},
- open(_,b){const v=lib[b.dataset.id];if(!v?.game)return;keep(S.game);S.game=JSON.parse(JSON.stringify(v.game));S.edit=null;dlg.close()},
+ open(_,b){const v=lib[b.dataset.id];if(!v?.game)return;if(v.game.stage==='over'){past=v.game;S.edit=null;dlg.close();return}keep(S.game);S.game=JSON.parse(JSON.stringify(v.game));S.edit=null;dlg.close()},
  del(_,b){const g=lib[b.dataset.id]?.game;if(!g)return 1;openDlg(`<h2>Delete this game?</h2><p>${esc(g.names.map((_,i)=>nm(i,g)).join(', '))}<br>${esc(gist(g))}</p><p class="note">Its scoresheet can’t be brought back.</p><button class="go" data-a="del2" data-id="${esc(g.id)}">Delete it</button><button class="line" data-a="close">Keep it</button>`);return 1},
  del2(_,b){put(b.dataset.id,{del:true});dlg.close()},
  all(_,b){glKind=b.dataset.x;openDlg(`<h2>${glKind==='done'?'Completed games':'Resume a game'}</h2><div id="gl">${viewGames()}</div><button class="go" data-a="close">Done</button>`);return 1},
@@ -1048,7 +1063,9 @@ const act={
  tbl(_,b){const t=tables().get(b.dataset.x);if(!t)return;useTable(t.g)},
  tname(_,b){const t=tables().get(b.dataset.x);if(!t)return 1;openDlg(`<h2>Name this table</h2><p class="note">${esc(t.g.names.join(', '))}</p><div class="f"><label for="tbn">Table name</label><input type="text" id="tbn" maxlength="24" autocomplete="off" value="${t.own?esc(t.title):''}" placeholder="${esc(t.title)}"></div><p class="note">Leave it empty and it gets a made-up name.</p><button class="go" data-a="tsave" data-x="${esc(t.key)}">Save</button><button class="line" data-a="close">Cancel</button>`);return 1},
  tsave(_,b){const t=tables().get(b.dataset.x);if(t)put(t.g.id,{game:{...t.g,table:$('#tbn').value.trim().replace(/\s+/g,' ')}});dlg.close()}, // kept with the table's latest game, so it is backed up too
- leave(){keep(S.game);S.game=null;S.setup.n=null;S.setup.pick=false;dlg.close()},
+ leave(){toStart();dlg.close()},
+ unpast(){past=null},
+ rematch(){useTable(past);S.setup.pick=true;if(S.game)putAway();past=null},
  new(){keep(S.game);S.setup.names=[...S.game.names];S.setup.n=null;S.setup.pick=true;S.game=null;dlg.close()},
  resume(){keep(S.game);S=offer;S.edit=null;offer=null;bar()},
  drop(){keep(offer.game);offer=null;bar()}
@@ -1129,7 +1146,7 @@ function boot(d){
  if(d&&d.S&&d.S.at>=S.at)S=old(d.S);
  if(APP)try{sp=JSON.parse(localStorage.getItem(SPKEY))}catch{}
  if(navigator.standalone||matchMedia('(display-mode:standalone)').matches)document.documentElement.classList.add('home');
- bootAt=S.at;render();if(APP){try{bk=JSON.parse(localStorage.getItem(BK))}catch{}bkSoon(1000);spBack();spPoll();const again=()=>{$('#npl').dataset.t='';showTrack()};addEventListener('resize',again);addEventListener('relook',again);matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change',again);document.fonts?.ready.then(again)}
+ bootAt=S.at;settle();render();if(APP){try{bk=JSON.parse(localStorage.getItem(BK))}catch{}bkSoon(1000);spBack();spPoll();const again=()=>{$('#npl').dataset.t='';showTrack()};addEventListener('resize',again);addEventListener('relook',again);matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change',again);document.fonts?.ready.then(again)}
  if(S.edit&&S.game)openDlg(viewEdit());
  enterApp(back);
  if(window.claude?.use)connect();
