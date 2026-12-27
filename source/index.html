@@ -173,7 +173,7 @@ dialog{border:0;box-shadow:var(--lit);border-radius:.875rem;padding:1.25rem;widt
 .top .hm{order:9;padding:.5rem min(.7rem,2.4cqw)}.hm svg{display:block;width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 /* on a phone the house sits up beside the names, where there's room */
 @container (max-width:44rem){.top:has(.hm) .brand:has(b) span{order:-3}.top:has(.hm) .brand:has(b) .ng{flex:1 1 0;min-width:max-content}.top .hm{order:-2}.top:has(.hm)::before{content:"";order:-1;flex:0 0 100%;margin-top:-.5rem}}
-.sheet:has(.hm2) .main{margin-bottom:0}.hm2{display:block;margin-bottom:2.125rem}
+.sheet:has(.under) .main{margin-bottom:0}.under{display:block}.under+div{margin-top:2.125rem}th button small{display:block;font-size:.8125rem;font-weight:700;text-decoration:underline}
 </style></head><body>
 <canvas id="film" role="button" tabindex="0" aria-label="Tap to start"></canvas><div id="bar"></div><div class="np" id="np" hidden><a id="npl" target="_blank" rel="noopener"></a><button id="pause" data-a="pause"></button><button id="skip" data-a="skip" aria-label="Skip to the next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.2v13.6L15 12ZM16.500 5h2.500v14h-2.500Z"/></svg></button></div><main id="app"></main><section id="ks" aria-label="Keep Score" hidden><header><canvas id="logo" role="img" aria-label="Keep Score"></canvas><h2 tabindex="-1">Choose a game</h2><span id="ksq"></span></header><div class="games"><button class="game" id="ohshit" aria-label="Oh Shit"><canvas id="poster"></canvas></button></div></section><dialog id="dlg" aria-label="Game options"></dialog>
 <script src="openings.js"></script>
@@ -392,7 +392,7 @@ function people(kind,now){
 }
 function viewPrompt(){
  const g=S.game,r=cur(),i=who(),d=(g.dealer+g.r)%g.n,at=STEPS.findIndex(x=>x[0]===g.stage);let b='';
- const head=`<div class="top">${brand(`Round ${g.r+1} of ${g.rounds.length}`)}<button data-a="undo" ${canUndo()?'':'disabled'}>Undo</button>${['done','over'].includes(g.stage)?'':'<button data-a="sheet">Scores</button>'}<button data-a="menu">Game</button>${mini()}<button class="hm" data-a="leave" aria-label="Home">${HOUSE}</button></div>${at<0?'':`<ol class="steps">${STEPS.map((x,k)=>`<li class="${k<at?'was':k===at?'now':''}" ${k===at?'aria-current="step"':''}>${x[1]}</li>`).join('')}</ol>`}`;
+ const head=`<div class="top">${brand(`Round ${g.r+1} of ${g.rounds.length}`)}${g.stage==='over'?'':`<button data-a="undo" ${canUndo()?'':'disabled'}>Undo</button>`}${['done','over'].includes(g.stage)?'':'<button data-a="sheet">Scores</button>'}<button data-a="menu">Game</button>${mini()}<button class="hm" data-a="leave" aria-label="Home">${HOUSE}</button></div>${at<0?'':`<ol class="steps">${STEPS.map((x,k)=>`<li class="${k<at?'was':k===at?'now':''}" ${k===at?'aria-current="step"':''}>${x[1]}</li>`).join('')}</ol>`}`;
  const keys=al=>`<div class="keys">${al.map(x=>`<button class="k ${x.hook?'no':''}" data-a="v" data-v="${x.v}" ${x.ok?'':'disabled'}>${x.v}</button>`).join('')}</div>`;
  if(g.stage==='trump'){
   const cut=r.h*g.n===52;
@@ -419,10 +419,18 @@ function partyNoise(){
 /* a completed game, to look at only: drawn through as(), so the game on the table is left alone */
 const viewPast=()=>`<section class="felt win"><div class="top">${brand(esc(when(past.last)))}<button data-a="unpast">Back</button>${mini()}</div>${champs()}</section>`+viewStandings();
 const champs=()=>{const t=S.game.names.map((_,k)=>total(k)),top=Math.max(...t);return winner(t.flatMap((x,k)=>x===top?[nm(k)]:[]),top)};
+/* A finished game is locked: no Undo and no fixing on its page. Unlocking makes a copy to work on, and the real scores stay as they were until that is saved */
+let draft=null;const onTable=()=>draft||S.game;
+const early=g=>!!g.prev&&g.rounds.some(r=>!full(r)); // finished before the last round, so it can be carried on with
+function viewDraft(){
+ const g=S.game,t=g.names.map((_,k)=>total(k)),rank=t.map((_,k)=>k).sort((x,y)=>t[y]-t[x]);
+ return `<section class="felt"><div class="top">${brand('Unlocked')}<button data-a="relock">Cancel</button></div><h1 tabindex="-1">Change scores</h1><p class="sub">Tap Fix beside a round. Nothing changes until you save.</p></section><section class="sheet"><ol class="rank">${rank.map((k,i)=>`<li style="--i:${i}"><span class="p">${t.filter(x=>x>t[k]).length+1}</span>${avatar(nm(k))}<span class="n">${esc(nm(k))}</span><span class="num">${t[k]}</span></li>`).join('')}</ol>
+ <button class="main" data-a="dsave">Save changes</button><button class="line under" data-a="relock">Leave it as it was</button>${early(g)?'<button class="line under" data-a="carry">Carry on playing this game</button>':''}${viewSheet()}</section>`;
+}
 function viewStandings(){
  const g=S.game,r=cur(),over=g.stage==='over',t=g.names.map((_,k)=>total(k)),rank=t.map((_,k)=>k).sort((x,y)=>t[y]-t[x]),d=(g.dealer+g.r)%g.n,last=g.r===g.rounds.length-1;
  return `<section class="sheet"><ol class="rank">${rank.map((k,i)=>`<li style="--i:${i}"><span class="p">${t.filter(x=>x>t[k]).length+1}</span>${avatar(nm(k))}<span class="n">${esc(nm(k))}</span><span class="g">${over?g.rounds.filter(q=>full(q)&&q.bid[k]===q.took[k]).length+' exact':plus(pts(r,k))}</span><span class="num">${t[k]}</span></li>`).join('')}</ol>
- <button class="main" data-a="${g===past?'rematch':over?'again':last?'over':'next'}">${over?'Play again, same players':last?'See the final result':`${esc(nm((d+1)%g.n))}’s deal... ${pl(g.rounds[g.r+1].h,'card')}`}</button>${over&&g!==past?'<button class="line hm2" data-a="leave">Home</button>':''}${viewSheet()}</section>`;
+ <button class="main" data-a="${g===past?'rematch':over?'again':last?'over':'next'}">${over?'Play again, same players':last?'See the final result':`${esc(nm((d+1)%g.n))}’s deal... ${pl(g.rounds[g.r+1].h,'card')}`}</button>${over&&g!==past?'<button class="line under hm2" data-a="leave">Home</button>':''}${over?'<button class="line under" data-a="unlock">Unlock and change scores</button>':''}${viewSheet()}</section>`;
 }
 // <shared party>
 /* ---------- the winner's screen, as over the top as it gets: a crown, the name in giant tubes, fireworks of suits and chasing lights ---------- */
@@ -478,10 +486,10 @@ const square=(r,i,k,now)=>full(r)?box(r.bid[i],r.took[i],pts(r,i),total(i,k)):bo
 const shown=()=>{const g=S.game;return g.rounds.map((r,k)=>k).filter(k=>full(g.rounds[k])||k===g.r&&g.stage!=='over'&&begun({rounds:[g.rounds[k]]})).reverse()}; // rounds on the scoreboard, latest first
 function viewSheet(){
  const g=S.game,P=Array.from({length:g.n},(_,i)=>i),w=who(),ic=k=>{const x=suitOf(k);return x?`<i title="${SUIT[x].name}" class="${SUIT[x].red?'s':''}">${SUIT[x].c}</i>`:''};
- const rows=shown(),left=g.rounds.length-1-g.r;
+ const locked=g.stage==='over'&&g!==draft,rows=shown(),left=g.rounds.length-1-g.r;
  return `<div><h2>Scoreboard</h2><div class="scroll" id="scr" tabindex="0" role="region" aria-label="Scoresheet"><table style="min-width:${(46+52*g.n)/16}rem"><thead><tr><th scope="col">Cards</th>${P.map(i=>`<th scope="col"><span class="nm">${esc(nm(i))}</span><span class="num">${total(i)}</span></th>`).join('')}</tr></thead><tbody>${
- rows.map(k=>{const r=g.rounds[k],on=k===g.r&&g.stage!=='over',f=full(r);return `<tr class="${on?'on':''}"><th scope="row">${f&&g!==past?`<button data-a="edit" data-v="${k}" aria-label="Fix round ${k+1}">${r.h}${ic(k)}</button>`:r.h+ic(k)}</th>${P.map(i=>`<td class="${on&&w===i?'cur':''}">${square(r,i,k,on&&w===i)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>
- <p class="note">${rows.length?'Latest round first.':'Nothing scored yet.'}${left&&g.stage!=='over'?` ${pl(left,'round')} to go after this one.`:''}</p><div class="key"><div class="sq"><span>call</span><span>actual</span><span>scored</span><span>running score</span></div><p class="note">${TICK} means the call was exact. Red means it was missed.${g===past?'':' Tap a finished round’s card count to fix it.'}</p></div><p class="note" id="sv"></p></div>`;
+ rows.map(k=>{const r=g.rounds[k],on=k===g.r&&g.stage!=='over',f=full(r);return `<tr class="${on?'on':''}"><th scope="row">${f&&!locked?`<button data-a="edit" data-v="${k}" aria-label="Fix round ${k+1}">${r.h}${ic(k)}${g===draft?'<small>Fix</small>':''}</button>`:r.h+ic(k)}</th>${P.map(i=>`<td class="${on&&w===i?'cur':''}">${square(r,i,k,on&&w===i)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>
+ <p class="note">${rows.length?'Latest round first.':'Nothing scored yet.'}${left&&g.stage!=='over'?` ${pl(left,'round')} to go after this one.`:''}</p><div class="key"><div class="sq"><span>call</span><span>actual</span><span>scored</span><span>running score</span></div><p class="note">${TICK} means the call was exact. Red means it was missed.${locked||g===draft?'':' Tap a finished round’s card count to fix it.'}</p></div><p class="note" id="sv"></p></div>`;
 }
 function viewEdit(){
  const e=S.edit,g=S.game,h=g.rounds[e.r].h,t=sum(e.took),st=(k,i)=>`<div class="step"><button data-a="es" data-k="${k}" data-i="${i}" data-v="-1" aria-label="${esc(nm(i))} ${k==='bid'?'called':'actual'} down">−</button><output>${e[k][i]}</output><button data-a="es" data-k="${k}" data-i="${i}" data-v="1" aria-label="${esc(nm(i))} ${k==='bid'?'called':'actual'} up">+</button></div>`;
@@ -529,6 +537,13 @@ function setLook(b){look[b.dataset.look]=b.dataset.to;keepLook();dress();dispatc
 dress();addEventListener('resize',dress);
 // </shared>
 // <shared feel>
+/* ---------- a tap anywhere outside a pop-up closes it, unless that would lose something typed or changed ---------- */
+function tapAway(unsaved=()=>false){
+ const out=e=>{const r=dlg.getBoundingClientRect();return e.target===dlg&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};
+ let from=false,openAt=0;new MutationObserver(()=>{if(dlg.open)openAt=Date.now()}).observe(dlg,{attributeFilter:['open']});
+ dlg.addEventListener('pointerdown',e=>{from=out(e)}); // a drag that only ends outside doesn't count, nor the second half of a double tap
+ dlg.addEventListener('click',e=>{if(from&&out(e)&&Date.now()-openAt>350&&!unsaved()){play();dlg.close()}});
+}
 /* ---------- feel: a tick on each tap ---------- */
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1;
 function haptics(){
@@ -540,8 +555,8 @@ function haptics(){
 let lastView='',sp=null; // sp: this device's Spotify sign-in
 function render(focus){
  const sx=$('#scr')?.scrollLeft||0;
- app.innerHTML=past?as(past,viewPast):S.game?viewPrompt()+(['done','over'].includes(S.game.stage)?viewStandings():''):viewSetup();
- const view=past?'past'+past.id:S.game?S.game.id+S.game.r+S.game.stage:'setup'+S.setup.n+!!S.setup.pick,moved=view!==lastView;lastView=view;
+ app.innerHTML=draft?as(draft,viewDraft):past?as(past,viewPast):S.game?viewPrompt()+(['done','over'].includes(S.game.stage)?viewStandings():''):viewSetup();
+ const view=draft?'draft':past?'past'+past.id:S.game?S.game.id+S.game.r+S.game.stage:'setup'+S.setup.n+!!S.setup.pick,moved=view!==lastView;lastView=view;
  if(moved){app.firstElementChild.classList.add('enter');if(focus)scrollTo(0,0)}
  if(!focus)app.querySelectorAll('.new').forEach(e=>e.classList.remove('new'));
  haptics();
@@ -564,7 +579,7 @@ const keep=g=>{if(begun(g))put(g.id,{game:JSON.parse(JSON.stringify(g))})};
 function putAway(){if(S.game)put(S.game.id,{game:JSON.parse(JSON.stringify(S.game))});S.game=null}
 function toStart(){putAway();S.setup.n=null;S.setup.pick=false;S.edit=null}
 /* a game that finished hours ago has had its moment: open on the start screen, not on its winner */
-function settle(){if(S.game?.stage!=='over'||Date.now()-S.game.last<3*3600e3)return false;toStart();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}return true}
+function settle(){if(draft||S.game?.stage!=='over'||Date.now()-S.game.last<3*3600e3)return false;toStart();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}return true}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&settle()){if(dlg.open)dlg.close();else render();tellAll()}});
 function storeLib(){try{localStorage.setItem(KEY+'-games',JSON.stringify(lib))}catch{}}
 async function pushLib(){
@@ -693,7 +708,7 @@ function bring(text){
 function pick(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{if(i.files[0])bring(await i.files[0].text())};i.click()}
 
 let localOK,cloud=null,ready=false,busy=false,dirty=false,touched=false,offer=null,bootAt=0;
-const status=()=>{const e=$('#sv');if(e)e.textContent=cloud&&ready?'Saved to your account after every tap. Close it any time and carry on later.':localOK?(APP?`Saved on this device after every tap.${bk?.refresh?' '+bkLine():''}`:'Saved on this device as you go.'):'Not being saved here. Keep this page open.'};
+const status=()=>{const e=$('#sv');if(e)e.textContent=draft?'':cloud&&ready?'Saved to your account after every tap. Close it any time and carry on later.':localOK?(APP?`Saved on this device after every tap.${bk?.refresh?' '+bkLine():''}`:'Saved on this device as you go.'):'Not being saved here. Keep this page open.'};
 function save(){touched=true;S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));localOK=true}catch{localOK=false}dirty=true;push();tellAll();if(APP)bkSoon()}
 async function push(){
  if(!cloud||!ready||busy||!dirty||offer)return;busy=true;dirty=false;
@@ -1009,9 +1024,9 @@ const act={
  next(){S.game.r++;begin()},
  over(){dlg.close();const g=S.game;g.prev=g.stage;g.stage='over';partyNoise()},
  again(){const g=S.game;keep(g);S.setup.names=[...g.names];S.setup.dealer=(g.dealer+g.r+1)%g.n;start()},
- edit(v){const r=S.game.rounds[v];S.edit={r:v,bid:[...r.bid],took:[...r.took]};openDlg(viewEdit());return 1},
- es(v,b){const e=S.edit,a=e[b.dataset.k],i=+b.dataset.i;a[i]=Math.min(S.game.rounds[e.r].h,Math.max(0,a[i]+v));const q=`[data-k="${b.dataset.k}"][data-i="${i}"][data-v="${v}"]`,y=dlg.scrollTop;openDlg(viewEdit());dlg.querySelector(q).focus();dlg.scrollTop=y;return 1},
- esave(){const e=S.edit;Object.assign(S.game.rounds[e.r],{bid:e.bid,took:e.took});S.edit=null;dlg.close()},
+ edit(v){const r=onTable().rounds[v];S.edit={draft:!!draft,r:v,bid:[...r.bid],took:[...r.took]};openDlg(as(onTable(),viewEdit));return 1},
+ es(v,b){const e=S.edit,a=e[b.dataset.k],i=+b.dataset.i;a[i]=Math.min(onTable().rounds[e.r].h,Math.max(0,a[i]+v));const q=`[data-k="${b.dataset.k}"][data-i="${i}"][data-v="${v}"]`,y=dlg.scrollTop;openDlg(as(onTable(),viewEdit));dlg.querySelector(q).focus();dlg.scrollTop=y;return 1},
+ esave(){const e=S.edit;Object.assign(onTable().rounds[e.r],{bid:e.bid,took:e.took});S.edit=null;dlg.close()},
  menu(){openDlg(viewMenu());return 1},
  spotify(){viewSpotify();return 1},
  spin(){const id=$('#spid').value.trim();if(/^[0-9a-f]{32}$/i.test(id))spSignIn(id);else{spNote='A Client ID is 32 letters and numbers. Please check it.';const v=sp;sp={id:id.slice(0,64)};viewSpotify();sp=v}return 1},
@@ -1065,6 +1080,10 @@ const act={
  tsave(_,b){const t=tables().get(b.dataset.x);if(t)put(t.g.id,{game:{...t.g,table:$('#tbn').value.trim().replace(/\s+/g,' ')}});dlg.close()}, // kept with the table's latest game, so it is backed up too
  leave(){toStart();dlg.close()},
  unpast(){past=null},
+ unlock(){draft=JSON.parse(JSON.stringify(past||S.game))},
+ relock(){draft=null},
+ dsave(){const g=draft;draft=null;if(S.game?.id===g.id)S.game=g;else{put(g.id,{game:g});past=g}},
+ carry(){const g=draft;draft=past=null;if(S.game?.id!==g.id)keep(S.game);g.stage=g.prev;g.prev=null;g.last=Date.now();S.game=g},
  rematch(){useTable(past);S.setup.pick=true;if(S.game)putAway();past=null},
  new(){keep(S.game);S.setup.names=[...S.game.names];S.setup.n=null;S.setup.pick=true;S.game=null;dlg.close()},
  resume(){keep(S.game);S=offer;S.edit=null;offer=null;bar()},
@@ -1081,7 +1100,7 @@ function tap(b){
  const a=b.dataset.a;
  if(!['max','es','ord','fpick','fcol'].includes(a)){const t=Date.now();if(t-lastTap<300)return;lastTap=t} // stops a double tap filling in the next player
  const stay=act[a](+b.dataset.v,b);
- if(S.game&&['v','suit','undo','took','next','over','esave'].includes(a))S.game.last=Date.now();
+ if(S.game&&!draft&&['v','suit','undo','took','next','over','esave'].includes(a))S.game.last=Date.now();
  save();
  if(!stay)render(true);
 }
@@ -1096,6 +1115,7 @@ document.addEventListener('input',e=>{
  else return;save();
 });
 dlg.addEventListener('close',()=>{S.edit=null;render()});
+tapAway(()=>{const e=S.edit,r=e&&onTable()?.rounds[e.r];return !!r&&(e.bid.join()!==r.bid.join()||e.took.join()!==r.took.join())||[...dlg.querySelectorAll('[type=text]:not([data-re]),[type=email],[type=password]')].some(i=>i.value!==i.defaultValue)}); // names in the Game menu are kept as they are typed
 
 /* ---------- Keep Score: the neon sign, an opening, the menu of games, then the game's own opening ---------- */
 const film=$('#film'),ks=$('#ks'),calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;let logo='tally';
@@ -1147,7 +1167,7 @@ function boot(d){
  if(APP)try{sp=JSON.parse(localStorage.getItem(SPKEY))}catch{}
  if(navigator.standalone||matchMedia('(display-mode:standalone)').matches)document.documentElement.classList.add('home');
  bootAt=S.at;settle();render();if(APP){try{bk=JSON.parse(localStorage.getItem(BK))}catch{}bkSoon(1000);spBack();spPoll();const again=()=>{$('#npl').dataset.t='';showTrack()};addEventListener('resize',again);addEventListener('relook',again);matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change',again);document.fonts?.ready.then(again)}
- if(S.edit&&S.game)openDlg(viewEdit());
+ if(S.edit?.draft)S.edit=null;if(S.edit&&S.game)openDlg(viewEdit());
  enterApp(back);
  if(window.claude?.use)connect();
  if(APP){let off=false;try{off=localStorage.getItem(PKEY)==='0'}catch{}if(!off)phonesOn()} // on unless it was turned off, so the code on every page always works
