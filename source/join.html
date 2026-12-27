@@ -26,7 +26,7 @@ function clean(x){
  const sheet=(Array.isArray(x.sheet)?x.sheet:[]).slice(0,60).filter(q=>q&&int(q.h,52)&&row(q.bid)&&row(q.took)&&row(q.got)&&row(q.run)).map(q=>({...q,suit:q.suit in SUIT?q.suit:null}));
  return{...x,sheet,names:x.names.map(v=>String(v).slice(0,16)),suit:x.suit in SUIT?x.suit:null};
 }
-const cleanMe=m=>int(m.seat)&&typeof m.name==='string'&&m.f&&typeof m.f==='object'&&goodFace(m.f.k==='p'?{...m.f,k:'i'}:m.f)?{seat:m.seat,name:m.name.slice(0,16),photo:!!m.photo,f:{k:m.f.k,c:m.f.c,v:m.f.k==='c'?m.f.v:'',w:lookOf(m.f.w)}}:null;
+const cleanMe=m=>int(m.seat)&&typeof m.name==='string'&&m.f&&typeof m.f==='object'&&goodFace(m.f.k==='p'?{...m.f,k:'i'}:m.f)?{seat:m.seat,name:m.name.slice(0,16),photo:!!m.photo,win:m.win===true,f:{k:m.f.k,c:m.f.c,v:m.f.k==='c'?m.f.v:'',w:lookOf(m.f.w)}}:null;
 const age=()=>Date.now()-since;
 const WHY=()=>age()<6000?'One moment…'
  :!peer?.open&&!line?.open?'This phone can’t reach the linking service. Check its Wi-Fi or signal.'
@@ -42,8 +42,8 @@ function view(me){
  if(!GOOD)return '<h1>This link isn’t complete</h1><p class="sub">Scan the code on the scorekeeper’s screen again.</p>';
  if(!g)return link==='on'?'<h1>You’re in</h1><p class="sub">The game shows here when the scorekeeper sets it up.</p>':`<h1>Joining the game</h1><p class="sub" role="status">${WHY()}</p>${age()>7000?'<button class="main" data-again>Try again</button>':''}`;
  if(me===null)return `<h1>Who are you?</h1><div class="pick">${g.names.map((n,i)=>`<button data-seat="${i}">${esc(n)}</button>`).join('')}</div>`;
- const N=i=>esc(g.names[i]),my=face&&face.seat===me&&face.name===g.names[me]?face:null,top=`<div class="top">${my?`<button class="fb mef" data-a="me" aria-label="Your avatar and winning scene">${avatar(my.name,my.f)}</button>`:''}${brand(`${N(me)}, round ${g.r+1} of ${g.of}`)}<button data-sheet>Scores</button><button data-text>Settings</button></div>`;
- if(g.stage==='trump')return `${top}<h1>${g.dealer===me?'You deal':N(g.dealer)+' deals'} ${g.h}</h1><p class="sub">Trumps come next.</p>${my?'<button class="line" data-a="me">My avatar and winning scene</button>':''}`;
+ const N=i=>esc(g.names[i]),my=face&&face.seat===me&&face.name===g.names[me]?face:null,top=`<div class="top">${my?`<button class="fb mef" data-a="me" aria-label="Your avatar${my.win?' and winning scene':''}">${avatar(my.name,my.f)}</button>`:''}${brand(`${N(me)}, round ${g.r+1} of ${g.of}`)}<button data-sheet>Scores</button><button data-text>Settings</button></div>`;
+ if(g.stage==='trump')return `${top}<h1>${g.dealer===me?'You deal':N(g.dealer)+' deals'} ${g.h}</h1><p class="sub">Trumps come next.</p>${my?`<button class="line" data-a="me">My avatar${my.win?' and winning scene':''}</button>`:''}`;
  if(g.stage==='bid'){
   const turn=g.turn===me,called=g.bid.reduce((a,b)=>a+(b??0),0),no=g.ok.indexOf(false),done=g.order.filter(i=>g.bid[i]!==null).pop();
   return `${top}<div class="hero">${trump()}<div><span class="num">${called} <small>of ${g.h}</small></span><p>tricks called</p></div></div>
@@ -103,7 +103,7 @@ function got(c,m){
 }
 /* this player's avatar and winning scene. The scorekeeper's device keeps them; a change shows here at once and is sent again if the link drops first */
 const faceOn=()=>dlg.open&&dlg.dataset.is==='face';
-function viewFace(){if(!face)return dlg.close();const y=faceOn()?dlg.scrollTop:0;dlg.dataset.is='face';dlg.innerHTML=facePage(face.name,face.f,face.photo,face.f.k==='p'?'<p class="note">Your photo is on the scorekeeper’s device.</p>':'');if(!dlg.open)dlg.showModal();dlg.scrollTop=y}
+function viewFace(){if(!face)return dlg.close();const y=faceOn()?dlg.scrollTop:0;dlg.dataset.is='face';dlg.innerHTML=facePage(face.name,face.f,face.photo,face.f.k==='p'?'<p class="note">Your photo is on the scorekeeper’s device.</p>':'',face.win);if(!dlg.open)dlg.showModal();dlg.scrollTop=y}
 const sendFace=()=>{if(conn?.open)conn.send({t:'face',seat:face.seat,name:face.name,n:pend,f:face.f})};
 function change(f){face={...face,f:{...face.f,...f}};pend=++nth;sendFace();viewFace();render()}
 function gotFace(m){

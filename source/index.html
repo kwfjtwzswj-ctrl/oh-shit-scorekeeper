@@ -381,9 +381,9 @@ const avatar=(n,f=faceOf(n))=>`<span class="av" style="--tube:${TINTS[f.c][0]};-
 const LOOKS=[['paint','Your name painted in'],['move','Your big move'],['street','Your wall']],scenes=()=>typeof WinnerScene==='undefined'?null:WinnerScene.LOOKS;
 const lookOf=w=>Object.fromEntries(LOOKS.flatMap(([k])=>typeof w?.[k]==='string'&&/^[a-z0-9-]{1,20}$/.test(w[k])?[[k,w[k]]]:[]));
 const pickLook=f=>{const all=scenes();return typeof WinnerScene==='undefined'?'':`<h2 class="ifw">If you win</h2>${LOOKS.filter(([k])=>all?.[k]?.length>1).map(([k,t])=>{const now=all[k].find(x=>x.id===f.w?.[k])||all[k][0];return`<div class="f"><label>${t}</label>${k==='paint'?`<div class="sw tints">${all[k].map(x=>`<button data-a="flook" data-x="${k}" data-y="${esc(x.id)}" aria-label="${esc(x.name)}" aria-pressed="${x===now}" style="background:linear-gradient(135deg,${x.colours.slice(0,4).map(esc).join()})"></button>`).join('')}</div>`:`<div class="lk">${all[k].map(x=>`<button data-a="flook" data-x="${k}" data-y="${esc(x.id)}" aria-pressed="${x===now}">${esc(x.name)}</button>`).join('')}</div>`}</div>`}).join('')}<button class="line" data-a="fwatch">Watch my win</button>`};
-/* the avatar page. photo: the button that offers one, more: anything to say under it */
-const facePage=(n,f,photo,more='')=>{const tab=(k,t)=>`<button data-a="fkind" data-x="${k}" aria-pressed="${f.k===k}">${t}</button>`;
- return`<h2>${esc(n)}</h2><div class="bigav">${avatar(n,f)}</div><div class="lk three" style="margin-top:.75rem">${tab('c','Character')}${tab('i','Initial')}${photo?tab('p','Photo'):''}</div>${f.k==='c'?`<div class="cast">${Object.entries(CAST).map(([k,x])=>`<button data-a="fpick" data-x="${k}" aria-label="${x[0]}" aria-pressed="${f.v===k}">${avatar(n,{...f,v:k})}</button>`).join('')}</div>`:''}${more}<div class="f"><label>Colour</label><div class="sw tints">${TINTS.map((c,i)=>`<button data-a="fcol" data-v="${i}" aria-label="${c[3]}" aria-pressed="${f.c===i}" style="background:${c[0]}"></button>`).join('')}</div></div>${pickLook(f)}<button class="go" data-a="fdone">Done</button>`};
+/* the avatar page. photo: the button that offers one, more: anything to say under it, win: whether to offer the winning scene */
+const facePage=(n,f,photo,more='',win=true)=>{const tab=(k,t)=>`<button data-a="fkind" data-x="${k}" aria-pressed="${f.k===k}">${t}</button>`;
+ return`<h2>${esc(n)}</h2><div class="bigav">${avatar(n,f)}</div><div class="lk three" style="margin-top:.75rem">${tab('c','Character')}${tab('i','Initial')}${photo?tab('p','Photo'):''}</div>${f.k==='c'?`<div class="cast">${Object.entries(CAST).map(([k,x])=>`<button data-a="fpick" data-x="${k}" aria-label="${x[0]}" aria-pressed="${f.v===k}">${avatar(n,{...f,v:k})}</button>`).join('')}</div>`:''}${more}<div class="f"><label>Colour</label><div class="sw tints">${TINTS.map((c,i)=>`<button data-a="fcol" data-v="${i}" aria-label="${c[3]}" aria-pressed="${f.c===i}" style="background:${c[0]}"></button>`).join('')}</div></div>${win?pickLook(f):''}<button class="go" data-a="fdone">Done</button>`};
 /* the winner's cut scene, over everything. Resolves when it is over, skipped with a tap, or can't be drawn */
 async function showWin(names,fs){
  if(typeof WinnerScene==='undefined')return;
@@ -1089,15 +1089,19 @@ function table(){
 }
 const tell=c=>{if(c.open)c.send({t:'table',g:table()})};
 /* each phone is sent its own player's avatar and winning scene, whenever they differ from what it last heard. A photo is only mentioned, never sent. n: the change this answers */
+/* one switch for every phone: whether players can choose their own winning scene there. Choices already made are kept. setWins is the only way to change it */
+let winsOn=true;try{winsOn=localStorage.getItem(PKEY+'-wins')!=='0'}catch{}
+function setWins(on){winsOn=on;try{localStorage.setItem(PKEY+'-wins',on?'1':'0')}catch{}for(const c of phones.keys())tellFace(c)}
+document.addEventListener('change',e=>{if(e.target.id==='wins'){setWins(e.target.checked);play()}});
 const photoOf=f=>f.k==='p'?f:f.ph;
 function tellFace(c,n){
  const me=phones.get(c),g=S.game;if(!me||!c.open||!g||me.seat===null||me.seat>=g.n)return;const name=nm(me.seat);if(unnamed(pkey(name)))return;
- const f=faceOf(name),m={t:'me',seat:me.seat,name,photo:!!photoOf(f),f:{k:f.k,c:f.c,v:f.k==='c'?f.v:'',w:lookOf(f.w)}},key=JSON.stringify(m);
+ const f=faceOf(name),m={t:'me',seat:me.seat,name,photo:!!photoOf(f),win:winsOn,f:{k:f.k,c:f.c,v:f.k==='c'?f.v:'',w:lookOf(f.w)}},key=JSON.stringify(m);
  if(n===undefined&&me.face===key)return;me.face=key;c.send({...m,n});
 }
 function newFace(name,f){ // a photo already here is put by, so that its player can go back to it
  const was=faceOf(name),p=photoOf(was),kept=p&&{v:p.v,...p.o&&{o:p.o,x:p.x,y:p.y,z:p.z}};if(!f||typeof f!=='object'||f.k==='p'&&!kept)return;
- const to={...f.k==='p'?kept:{v:f.k==='c'?f.v:'',...kept&&{ph:kept}},k:f.k,c:f.c,w:lookOf(f.w)};if(!goodFace(to))return;
+ const to={...f.k==='p'?kept:{v:f.k==='c'?f.v:'',...kept&&{ph:kept}},k:f.k,c:f.c,w:lookOf(winsOn?f.w:was.w)};if(!goodFace(to))return;
  setFace(name,to);if(dlg.open&&dlg.querySelector('.bigav')&&pkey(faceFor)===pkey(name))redoFace();
 }
 const tellAll=()=>{for(const c of phones.keys())tell(c)};
@@ -1149,7 +1153,7 @@ async function drawMini(){
 const here=()=>{const seats=new Set([...phones.values()].map(x=>x.seat));return S.game?S.game.names.map((_,i)=>`<li>${esc(nm(i))}<span>${seats.has(i)?'joined':'not yet'}</span></li>`).join(''):''};
 function showPhones(){const e=$('#phl');if(e){e.innerHTML=here();$('#phn').textContent=!line?.open&&peerNote||'Ready. Scan this with each player’s camera.'}}
 async function viewPhones(){
- openDlg(`<h2>Players’ phones</h2><p class="note" id="phn" role="status"></p><div id="qr"></div><button class="go" data-a="share">Send the link instead</button><ul class="phl" id="phl"></ul><p class="note">Each player picks their name, then taps their own call on their turn. You can still enter anyone’s call here. Keep this screen on and the app open while you play.</p><button class="line" data-a="close">Back to the game</button><button class="line" data-a="unlink">Turn this off</button>`);
+ openDlg(`<h2>Players’ phones</h2><p class="note" id="phn" role="status"></p><div id="qr"></div><button class="go" data-a="share">Send the link instead</button><ul class="phl" id="phl"></ul><div class="row"><label for="wins">Players can choose their winning scene</label><input type="checkbox" id="wins" ${winsOn?'checked':''}></div><p class="note">Each player picks their name, then taps their own call on their turn. You can still enter anyone’s call here. Keep this screen on and the app open while you play.</p><button class="line" data-a="close">Back to the game</button><button class="line" data-a="unlink">Turn off players’ phones</button>`);
  showPhones();phonesOn();
  try{await need('qrcode.js');const q=qrcode(0,'M');q.addData(joinUrl());q.make();if($('#qr')){$('#qr').innerHTML=q.createSvgTag({scalable:true,margin:2});$('#qr svg').setAttribute('aria-label','QR code to join')}}catch{}
 }
