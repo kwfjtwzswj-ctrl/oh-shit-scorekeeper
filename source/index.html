@@ -1003,9 +1003,26 @@ async function doorDo(f,what){
  }catch{say('No answer. Check the signal and try again.')}
  hostGo=false;hostNext();
 }
-const cleanUrl=()=>{if(/^#invite=/.test(location.hash))history.replaceState(null,'',HOME)};
+const cleanUrl=()=>{if(/^#(invite|owner)=/.test(location.hash))history.replaceState(null,'',location.pathname)};
 const readInvite=()=>{const m=/^#invite=([A-Z2-9]{8})$/i.exec(location.hash);if(!m)return;if(canHost())cleanUrl();else invite=m[1].toUpperCase()};
-addEventListener('hashchange',()=>{if(APP){readInvite();doorAgain()}});
+addEventListener('hashchange',()=>{if(APP){readInvite();doorAgain();readOwner()}});
+/* the owner's first sign-in: a link that works once (source/database/owner.sql), then a password of their own, which goes straight to the sign-in service and is never kept here */
+let first=null;
+function readOwner(){const q=new URLSearchParams(location.hash.slice(1)),code=q.get('owner'),email=q.get('email');if(/^[a-z2-9]{24}$/.test(code||'')&&email){first={code,email};viewOwner()}}
+function viewOwner(){openDlg(`<h2>Choose your password</h2><p class="note">This makes you the owner of Keep Score. Let your device save the password, so you never have to remember it.</p><form id="owf"><div class="f"><label for="owe">Email</label><input type="email" id="owe" autocomplete="username" readonly value="${esc(first.email)}"></div><div class="f"><label for="owp">New password</label><input type="password" id="owp" minlength="10" autocomplete="new-password"></div><p class="note" id="own" role="status">At least 10 letters, numbers or symbols.</p><button class="go" data-a="owset" type="button">Save password</button></form>`)}
+async function ownerSet(){
+ const p=$('#owp').value,say=t=>{const e=$('#own');if(e)e.textContent=t},was=bk;if(p.length<10)return say('That’s a little short. Please use at least 10.');if(hostGo)return;hostGo=true;say('Saving…');
+ try{
+  if(!await bkToken('password',{email:first.email,password:first.code}))say('This link has already been used. If you chose a password before, close this and sign in with it.');
+  else{
+   const r=await fetch(SB+'/auth/v1/user',{method:'PUT',headers:{apikey:SBKEY,Authorization:'Bearer '+bk.access,'Content-Type':'application/json'},body:JSON.stringify({password:p})});
+   if(r.ok){first=null;cleanUrl();heads=null;bkMsg='';openDlg(`<h2>You’re the owner</h2><p>Your password is saved, and this device is signed in.</p><p class="note">Using Keep Score from the Home Screen, or on another device? Open it there, tap Owner sign-in or Online backup, and sign in with the same email and password.</p><button class="go" data-a="owgo">Open Keep Score</button>`)}
+   else{bk=was;keepBk();say(r.status===422?'That password is too easy to guess. Please try a different one.':'That didn’t save. Please try again.')}
+  }
+ }catch{bk=was;keepBk();say('No answer. Check the signal and try again.')}
+ hostGo=false;
+}
+document.addEventListener('submit',e=>{if(e.target.id==='owf'){e.preventDefault();ownerSet()}});
 /* the owner's page */
 function hostList(){
  if(!hostAll)return `<p class="note">${bk?.refresh?'Can’t reach the list just now. It shows here once there’s signal.':'Please sign in again, under Online backup, to see the list.'}</p>`;
@@ -1330,6 +1347,8 @@ const act={
  dinv(){doorDo(()=>hostCall('keep_use_invite',{p_key:host.key,p_code:invite,p_device:thisIs()}),'Opening…');return 1},
  dnoinv(){invite='';cleanUrl()},
  dtell(){const text=`I’ve asked to host games on Keep Score${host.name?`, as ${host.name}`:''}. Could you say yes? Open the app and tap Hosts.`;if(navigator.share)navigator.share({title:'Keep Score',text}).catch(()=>{});else navigator.clipboard?.writeText(text).then(()=>{$('#dn').textContent='Message copied. Paste it into a text.'},()=>{});return 1},
+ owset(){ownerSet();return 1},
+ owgo(){dlg.close();hostCheck();bkSoon(500);return 1},
  hosts(){viewHosts();hostCheck();return 1},
  hyes(_,b){hostDo('keep_decide',{p_ids:[b.dataset.id],p_yes:true});return 1},
  hno(_,b){hostDo('keep_decide',{p_ids:[b.dataset.id],p_yes:false});return 1},
@@ -1438,7 +1457,7 @@ const place=()=>{try{const x=JSON.parse(sessionStorage.getItem(PLACE));return pe
 /* straight back to the table when a hand is going on, or when Spotify's sign-in is returning */
 const midGame=()=>!!S.game&&S.game.stage!=='over'&&Date.now()-S.game.last<3*3600e3;
 function enterApp(back){
- if(!canHost()){film.hidden=true;return} // nobody waits through the opening to be asked who they are
+ if(!canHost()||first){film.hidden=true;return} // nobody waits through the opening to be asked who they are
  const p=place();if(typeof Openings==='undefined'||back||S.edit||p==='game'||midGame()){film.hidden=true;return}
  if(p==='menu'){film.hidden=true;inked().then(paintMenu);return seeMenu()}
  openApp();
@@ -1453,7 +1472,7 @@ function boot(d){
  if(APP){try{bk=JSON.parse(localStorage.getItem(BK))}catch{}try{host={...host,...JSON.parse(localStorage.getItem(HOSTKEY))}}catch{}if(!/^[a-z2-9]{32}$/.test(host.key||'')){host={state:'none',key:rnd(32)};keepHost()}readInvite()}
  bootAt=S.at;settle();render();if(APP){bkSoon(1000);hostCheck();spBack();spPoll();const again=()=>{$('#npl').dataset.t='';showTrack()};addEventListener('resize',again);addEventListener('relook',again);matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change',again);document.fonts?.ready.then(again)}
  if(S.edit?.draft)S.edit=null;if(S.edit&&S.game)openDlg(viewEdit());
- enterApp(back);if(typeof WinnerScene!=='undefined')WinnerScene.ready();
+ if(APP)readOwner();enterApp(back);if(typeof WinnerScene!=='undefined')WinnerScene.ready();
  if(window.claude?.use)connect();
  if(APP&&phonesWanted()&&(canHost()||S.game))phonesOn(); // on unless it was turned off, so the code on every page always works
 }
