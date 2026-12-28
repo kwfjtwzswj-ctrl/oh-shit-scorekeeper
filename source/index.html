@@ -350,7 +350,7 @@ function viewHome(){
  return `<section class="felt start"><div class="top">${brand()}<button data-a="home">Menu</button><button data-a="look">Settings</button>${mini()}</div><h1 class="vh" tabindex="-1">Oh Shit</h1><button class="main newg" data-a="pick">New game</button><div class="cols">${col('part','Resume a game','No games part-played.',all.filter(g=>g.stage!=='over'))}${col('done','Completed games','None finished yet.',all.filter(g=>g.stage==='over'))}</div>${row3()}</section>`;
 }
 // <shared faces>
-/* ---------- avatars: a neon character, an initial or a photo. Kept on the scorekeeper's device, never backed up. A player's phone can change its own player's character, initial, colour and winning scene; photos never leave this device ---------- */
+/* ---------- avatars: a neon character, an initial or a photo. Kept on the scorekeeper's device, never backed up. A player's phone can change its own player's character, initial, photo, colour and winning scene there. A photo only ever travels from its player's phone to this device ---------- */
 /* each character: the outline, then the lines drawn over it */
 const dot=(x,y)=>`M${x} ${y}h.01`,ring=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
 const CAST={
@@ -396,21 +396,6 @@ async function showWin(names,fs){
  }catch(e){console.warn('Winner scene:',e)}
  box.close();box.remove();
 }
-// </shared>
-const FACES=KEY+'-faces';let faces={};
-const faceOf=n=>{const k=pkey(n),h=hash(k),f=Object.hasOwn(faces,k)&&faces[k];return goodFace(f)?f:{k:unnamed(k)?'i':'c',v:Object.keys(CAST)[h%14],c:unnamed(k)?((+/\d+$/.exec(k)?.[0]||1)-1)%12:(h>>>8)%12}}; // everyone starts with a character, always the same one
-function setFace(n,f){faces[pkey(n)]=f;let kept=true;try{localStorage.setItem(FACES,JSON.stringify(faces))}catch{kept=false}for(const c of phones.keys())tellFace(c);return kept}
-/* the card table from above, in seat order going clockwise, starting at the bottom */
-function tablePic(names,dealer=-1){
- const n=names.length;return`<div class="tt" aria-hidden="true" style="--av:${n<6?1:n<9?.86:.74}"><div class="top1"></div><div class="mid">${['H','S','D'].map((k,i)=>`<i class="${SUIT[k].red?'':'ice'}" style="--r:${(i-1)*16}deg">${ico(k)}</i>`).join('')}</div>${names.map((x,i)=>{const a=Math.PI/2+i*2*Math.PI/n;return`<div class="seat" style="left:${(50+42*Math.cos(a)).toFixed(1)}%;top:${(50+37*Math.sin(a)).toFixed(1)}%">${avatar(x)}${i===dealer?'<em>D</em>':''}</div>`}).join('')}</div>`;
-}
-let faceFor='',faceBack=null,faceNote='';
-function viewFace(){
- const f=faceOf(faceFor);
- openDlg(facePage(faceFor,f,true,`${f.k==='p'?'<p class="note" id="mvn">Drag the photo to move it.</p><div class="zm"><label for="zoom">Zoom</label><input type="range" id="zoom" min="1" max="4" step=".01"></div><button class="line" data-a="fkind" data-x="p">Change the photo</button><p class="note">Photos stay on this device. They aren’t backed up or sent to anyone’s phone.</p>':''}<p class="note" id="fn" role="status">${faceNote}</p>`));
- if(f.k==='p')movePhoto(faceFor,f);
-}
-const redoFace=()=>{const y=dlg.scrollTop;viewFace();dlg.scrollTop=y};
 /* the photo in the big circle: drag, pinch or slide to choose the part that shows. x and y are the middle of that part, z the zoom */
 const cutPhoto=(m,f,c)=>{const w=m.naturalWidth,h=m.naturalHeight,d=Math.min(w,h)/f.z;f.x=Math.min(1-d/2/w,Math.max(d/2/w,f.x));f.y=Math.min(1-d/2/h,Math.max(d/2/h,f.y));c.getContext('2d').drawImage(m,f.x*w-d/2,f.y*h-d/2,d,d,0,0,c.width,c.height)};
 const sheetOf=n=>{const c=document.createElement('canvas');c.width=c.height=n;return c};
@@ -428,15 +413,35 @@ async function movePhoto(n,f){
  zoom.oninput=()=>scale(+zoom.value);zoom.onchange=save;
 }
 /* a photo is kept small, whole, so that it can be moved again later, along with the part that shows */
+async function readPhoto(file){
+ const u=URL.createObjectURL(file),m=new Image();m.src=u;try{await m.decode()}finally{URL.revokeObjectURL(u)}
+ const k=Math.min(1,560/Math.max(m.naturalWidth,m.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(m.naturalWidth*k));c.height=Math.max(1,Math.round(m.naturalHeight*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(m,0,0,c.width,c.height);
+ const at={x:.5,y:.4,z:1},v=sheetOf(192),o=c.toDataURL('image/jpeg',.8),q=new Image();q.src=o;await q.decode();cutPhoto(q,at,v);return{v:v.toDataURL('image/jpeg',.82),o,...at};
+}
+const askPhoto=done=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>i.files[0]&&readPhoto(i.files[0]).then(done,()=>done(null));i.click()};
+const photoTools=note=>`<p class="note" id="mvn">Drag the photo to move it.</p><div class="zm"><label for="zoom">Zoom</label><input type="range" id="zoom" min="1" max="4" step=".01"></div><button class="line" data-a="fkind" data-x="p">Change the photo</button><p class="note">${note}</p>`;
+// </shared>
+const FACES=KEY+'-faces';let faces={};
+const faceOf=n=>{const k=pkey(n),h=hash(k),f=Object.hasOwn(faces,k)&&faces[k];return goodFace(f)?f:{k:unnamed(k)?'i':'c',v:Object.keys(CAST)[h%14],c:unnamed(k)?((+/\d+$/.exec(k)?.[0]||1)-1)%12:(h>>>8)%12}}; // everyone starts with a character, always the same one
+function setFace(n,f,by){ // by: the phone that asked, which gets its own answer
+ faces[pkey(n)]=f;let kept=true;try{localStorage.setItem(FACES,JSON.stringify(faces))}catch{kept=false}for(const c of phones.keys())if(c!==by)tellFace(c);return kept}
+/* the card table from above, in seat order going clockwise, starting at the bottom */
+function tablePic(names,dealer=-1){
+ const n=names.length;return`<div class="tt" aria-hidden="true" style="--av:${n<6?1:n<9?.86:.74}"><div class="top1"></div><div class="mid">${['H','S','D'].map((k,i)=>`<i class="${SUIT[k].red?'':'ice'}" style="--r:${(i-1)*16}deg">${ico(k)}</i>`).join('')}</div>${names.map((x,i)=>{const a=Math.PI/2+i*2*Math.PI/n;return`<div class="seat" style="left:${(50+42*Math.cos(a)).toFixed(1)}%;top:${(50+37*Math.sin(a)).toFixed(1)}%">${avatar(x)}${i===dealer?'<em>D</em>':''}</div>`}).join('')}</div>`;
+}
+let faceFor='',faceBack=null,faceNote='';
+function viewFace(){
+ const f=faceOf(faceFor);
+ openDlg(facePage(faceFor,f,true,`${f.k==='p'?photoTools('Photos stay on this device. They aren’t backed up or sent to anyone’s phone.'):''}<p class="note" id="fn" role="status">${faceNote}</p>`));
+ if(f.k==='p')movePhoto(faceFor,f);
+}
+const redoFace=()=>{const y=dlg.scrollTop;viewFace();dlg.scrollTop=y};
 function takePhoto(){
- const i=document.createElement('input');i.type='file';i.accept='image/*';const n=faceFor;
- i.onchange=async()=>{
-  faceNote='';
-  try{const u=URL.createObjectURL(i.files[0]),m=new Image();m.src=u;await m.decode();const k=Math.min(1,560/Math.max(m.naturalWidth,m.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(m.naturalWidth*k));c.height=Math.max(1,Math.round(m.naturalHeight*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(m,0,0,c.width,c.height);URL.revokeObjectURL(u);
-   const at={x:.5,y:.4,z:1},v=sheetOf(192),o=c.toDataURL('image/jpeg',.8),q=new Image();q.src=o;await q.decode();cutPhoto(q,at,v);
-   const was=faces[pkey(n)];if(!setFace(n,{k:'p',c:faceOf(n).c,w:faceOf(n).w,v:v.toDataURL('image/jpeg',.82),o,...at})){faceNote='There’s no room left to keep that photo.';if(was)faces[pkey(n)]=was;else delete faces[pkey(n)]}}catch{faceNote='That picture couldn’t be opened. Try another.'}
+ const n=faceFor;askPhoto(p=>{
+  faceNote=p?'':'That picture couldn’t be opened. Try another.';
+  if(p){const was=faces[pkey(n)];if(!setFace(n,{k:'p',c:faceOf(n).c,w:faceOf(n).w,...p})){faceNote='There’s no room left to keep that photo.';if(was)faces[pkey(n)]=was;else delete faces[pkey(n)]}}
   if(faceFor===n&&dlg.open)viewFace();
- };i.click();
+ });
 }
 /* tables: a group that has played together before, worked out from the games. Whatever the seats, the same people are the same table */
 const group=names=>{const k=names.map(pkey);return k.some(unnamed)||new Set(k).size<k.length?'':k.sort().join('|')};
@@ -1088,7 +1093,7 @@ function table(){
   sheet:shown().map(k=>{const q=g.rounds[k],f=full(q);return{h:q.h,suit:suitOf(k),now:k===g.r&&g.stage!=='over',bid:q.bid,took:q.took,got:g.names.map((_,i)=>f?pts(q,i):null),run:g.names.map((_,i)=>f?total(i,k):null)}})};
 }
 const tell=c=>{if(c.open)c.send({t:'table',g:table()})};
-/* each phone is sent its own player's avatar and winning scene, whenever they differ from what it last heard. A photo is only mentioned, never sent. n: the change this answers */
+/* each phone is sent its own player's avatar and winning scene, whenever they differ from what it last heard. A photo is only mentioned, never sent: pic is its fingerprint, so a phone can tell whether it is the one it sent. n: the change this answers */
 /* one switch for every phone: whether players can choose their own winning scene there. Choices already made are kept. setWins is the only way to change it */
 let winsOn=true;try{winsOn=localStorage.getItem(PKEY+'-wins')!=='0'}catch{}
 function setWins(on){winsOn=on;try{localStorage.setItem(PKEY+'-wins',on?'1':'0')}catch{}for(const c of phones.keys())tellFace(c)}
@@ -1096,20 +1101,23 @@ document.addEventListener('change',e=>{if(e.target.id==='wins'){setWins(e.target
 const photoOf=f=>f.k==='p'?f:f.ph;
 function tellFace(c,n){
  const me=phones.get(c),g=S.game;if(!me||!c.open||!g||me.seat===null||me.seat>=g.n)return;const name=nm(me.seat);if(unnamed(pkey(name)))return;
- const f=faceOf(name),m={t:'me',seat:me.seat,name,photo:!!photoOf(f),win:winsOn,f:{k:f.k,c:f.c,v:f.k==='c'?f.v:'',w:lookOf(f.w)}},key=JSON.stringify(m);
+ const f=faceOf(name),m={t:'me',seat:me.seat,name,photo:!!photoOf(f),pic:f.k==='p'?hash(f.v):null,win:winsOn,f:{k:f.k,c:f.c,v:f.k==='c'?f.v:'',w:lookOf(f.w)}},key=JSON.stringify(m);
  if(n===undefined&&me.face===key)return;me.face=key;c.send({...m,n});
 }
-function newFace(name,f){ // a photo already here is put by, so that its player can go back to it
- const was=faceOf(name),p=photoOf(was),kept=p&&{v:p.v,...p.o&&{o:p.o,x:p.x,y:p.y,z:p.z}};if(!f||typeof f!=='object'||f.k==='p'&&!kept)return;
- const to={...f.k==='p'?kept:{v:f.k==='c'?f.v:'',...kept&&{ph:kept}},k:f.k,c:f.c,w:lookOf(winsOn?f.w:was.w)};if(!goodFace(to))return;
- setFace(name,to);if(dlg.open&&dlg.querySelector('.bigav')&&pkey(faceFor)===pkey(name))redoFace();
+const fits=async v=>{if(typeof v!=='string'||v.length>90000||!JPG.test(v))return false;const m=new Image();m.src=v;try{await m.decode()}catch{return false}return m.naturalWidth===192&&m.naturalHeight===192};
+async function newFace(name,f,by){ // a photo already here is put by, so that its player can go back to it
+ if(!f||typeof f!=='object')return;const sent=f.k==='p'&&f.v?f.v:null;if(sent&&!await fits(sent))return;
+ const was=faceOf(name),p=photoOf(was),kept=p&&{v:p.v,...p.o&&{o:p.o,x:p.x,y:p.y,z:p.z}};if(f.k==='p'&&!sent&&!kept)return;
+ const to={...sent?{v:sent}:f.k==='p'?kept:{v:f.k==='c'?f.v:'',...kept&&{ph:kept}},k:f.k,c:f.c,w:lookOf(winsOn?f.w:was.w)};if(!goodFace(to))return;
+ if(!setFace(name,to,by))setFace(name,was,by); // no room for it
+ if(dlg.open&&dlg.querySelector('.bigav')&&pkey(faceFor)===pkey(name))redoFace();
 }
 const tellAll=()=>{for(const c of phones.keys())tell(c)};
 function heard(c,m){
  const me=phones.get(c);if(!me||!m||typeof m!=='object')return;me.seen=Date.now();
  const g=S.game,seat=Number.isInteger(m.seat)&&g&&m.seat>=0&&m.seat<g.n?m.seat:null;
  if(m.t==='hi'){if(me.seat!==seat){me.seat=seat;showPhones()}tellFace(c);return}
- if(m.t==='face'){if(seat===null||seat!==me.seat||nm(seat)!==m.name||unnamed(pkey(m.name))||!Number.isInteger(m.n))return tell(c);newFace(m.name,m.f);tellFace(c,m.n);return}
+ if(m.t==='face'){if(seat===null||seat!==me.seat||nm(seat)!==m.name||unnamed(pkey(m.name))||!Number.isInteger(m.n))return tell(c);me.q=(me.q||Promise.resolve()).then(()=>newFace(m.name,m.f,c)).catch(()=>{}).then(()=>tellFace(c,m.n));return} // one at a time, since a photo takes a moment to check
  if(m.t==='call'&&g&&g.stage==='bid'&&m.r===g.r&&seat!==null&&seat===who()&&Number.isInteger(m.v)){enter(m.v);g.last=Date.now();save();render()}
  else tell(c);
 }
