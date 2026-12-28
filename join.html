@@ -219,6 +219,9 @@ dialog:has(>.hm)>h2:first-child{min-height:2.75rem;padding-right:3.5rem}dialog>.
 .top .qm{order:-4;margin:-.25rem .9rem -.25rem 0}@container (max-width:44rem){.top .qm{margin:0 .7rem 0 0}.top:has(.hm) .brand:has(b){display:block;flex:1 1 0;min-width:0;order:-3}.top:has(.hm) .brand:has(b) b{display:block;margin-top:.2rem;font-size:min(1rem,4.2cqw)}.top:has(.hm) .brand:has(b) .ng{margin-left:.5rem}.top:has(.hm) .brand:has(b) span{font-size:min(1.25rem,5.2cqw)}.top:has(.brand b) .hm{order:-2}.top:has(.hm):has(.brand b){gap:min(.4rem,1.4cqw)}.top:has(.hm):has(.brand b)::before{content:"";order:-1;flex:0 0 100%;margin-top:-.4rem}.top:has(.hm):has(.brand b) button:not(.hm,.qm){flex:1 1 auto;justify-content:center;margin-left:0;font-size:min(1.0625rem,4.1cqw)}}
 .sheet:has(.under) .main{margin-bottom:0}.under{display:block}.under+div{margin-top:2.125rem}th button small{display:block;font-size:.8125rem;font-weight:700;text-decoration:underline}
 @media(orientation:landscape) and (min-width:640px){.felt.tricks:has(.whl){grid-template-columns:minmax(0,30%) minmax(0,1fr);--h:max(9rem,25dvh);--room:9.5rem;--kc:var(--k1);--rows:var(--r1);column-gap:max(2rem,4cqw)}}
+.knk{display:grid;gap:.5rem;background:#1b0a10;border-radius:.75rem;padding:.625rem .875rem;box-shadow:inset 0 0 0 2px var(--tube)}.knk div{display:flex;align-items:center;gap:.5rem}.knk b{flex:1;overflow-wrap:anywhere}.knk button{border:1.5px solid var(--line)}.knk .open{background:#5a0a1d;color:#fff;border-color:var(--tube)}
+#knock{position:fixed;z-index:8;left:50%;translate:-50%;bottom:calc(.75rem + env(safe-area-inset-bottom));width:min(30rem,calc(100% - 1.5rem))}#knock .knk{box-shadow:inset 0 0 0 2px var(--tube),0 .25rem 2rem #000}#phk{margin-top:.75rem}
+body:has(#knock .knk){padding-bottom:7rem}.door{--w1:32rem}.door>:not(.top){max-width:var(--w1)}.door .f{margin-top:1rem}.door .line{background:#0006;border-color:color-mix(in srgb,var(--tube) 55%,#0000);display:block}.door .main{max-width:var(--w1)}.asks{display:block;background:#5a0a1d;border-color:var(--tube);color:#fff;margin:1rem auto 0;max-width:38.75rem}
 
 @font-face{font-family:Caveat;font-weight:500;src:url(caveat-500.woff2) format("woff2")}
 @font-face{font-family:Caveat;font-weight:700;src:url(caveat-700.woff2) format("woff2")}
@@ -447,8 +450,9 @@ class Relay{
 }
 
 const CODE=location.hash.slice(1),GOOD=/^[a-z2-9]{10}([a-z2-9]{16})?$/.test(CODE),ID='ohshit-'+CODE.slice(0,10),SEAL=CODE.slice(10),SEAT='ohshit-seat-'+CODE.slice(0,10);
-let g=null,seat=null,link='wait',sent=null,peer=null,conn=null,tries=[],heard=0,last='',timer=null,line=null,lining=false,asked=0,absent=false,since=Date.now(),beat=0,face=null,pend=null,nth=0; // face: {seat,name,photo,f}, this player's; pend: a change the scorekeeper's device hasn't answered yet
+let g=null,door=null,seat=null,link='wait',sent=null,peer=null,conn=null,tries=[],heard=0,last='',timer=null,line=null,lining=false,asked=0,absent=false,since=Date.now(),beat=0,face=null,pend=null,nth=0; // face: {seat,name,photo,f}, this player's; door: {names,no} until the scorekeeper lets this phone in; pend: a change the scorekeeper's device hasn't answered yet
 try{seat=JSON.parse(localStorage.getItem(SEAT))}catch{} // {i,name}
+let MYID='';try{MYID=localStorage.getItem('ohshit-phone')||'';if(!/^[a-z2-9]{20}$/.test(MYID))localStorage.setItem('ohshit-phone',MYID=rnd(20))}catch{MYID=rnd(20)} // how a scorekeeper's device knows this phone again
 const int=(x,m=9999)=>Number.isInteger(x)&&Math.abs(x)<=m;
 /* everything from the other phone is checked before it is drawn */
 function clean(x){
@@ -464,7 +468,8 @@ const WHY=()=>age()<6000?'One moment…'
  :!peer?.open&&!line?.open?'This phone can’t reach the linking service. Check its Wi-Fi or signal.'
  :age()<14000&&!absent?'Linking to the scorekeeper’s screen…'
  :'Can’t reach the scorekeeper’s screen. On that device, close and reopen the app, tap Game, then Players’ phones, and scan the code again. Keep that screen on.';
-const mine=()=>g&&seat&&g.names[seat.i]===seat.name?seat.i:null;
+const mine=()=>{const n=(g||door)?.names;return n&&seat&&n[seat.i]===seat.name?seat.i:null};
+const picks=n=>`<h1>Who are you?</h1><div class="pick">${n.map((x,i)=>`<button data-seat="${i}">${esc(x)}</button>`).join('')}</div>`;
 const trump=big=>g.suit?`<div class="trump ${big?'big':''} ${SUIT[g.suit].red?'s':''}" role="img" aria-label="Trumps: ${SUIT[g.suit].name}">${g.suit==='N'?'<b>No trumps</b>':ico(g.suit,1)}</div>`:'';
 /* every round so far, latest first, drawn as on the scorekeeper's screen */
 function scores(me){
@@ -472,8 +477,9 @@ function scores(me){
 }
 function view(me){
  if(!GOOD)return '<h1>This link isn’t complete</h1><p class="sub">Scan the code on the scorekeeper’s screen again.</p>';
+ if(door&&link==='on')return door.no?'<h1>The scorekeeper said no</h1><p class="sub">If that was a mistake, ask them, then try again.</p><button class="main" data-again>Try again</button>':!door.names?'<h1>Nearly there</h1><p class="sub">When the scorekeeper sets up the game, you pick your name here.</p>':me===null?picks(door.names):`<h1>Asking to join as ${esc(door.names[me])}</h1><p class="sub" role="status">The scorekeeper taps “Let in” on their screen. They only do this once for your phone.</p><button class="main" data-leave>I’m not ${esc(door.names[me])}</button>`;
  if(!g)return link==='on'?'<h1>You’re in</h1><p class="sub">The game shows here when the scorekeeper sets it up.</p>':`<h1>Joining the game</h1><p class="sub" role="status">${WHY()}</p>${age()>7000?'<button class="main" data-again>Try again</button>':''}`;
- if(me===null)return `<h1>Who are you?</h1><div class="pick">${g.names.map((n,i)=>`<button data-seat="${i}">${esc(n)}</button>`).join('')}</div>`;
+ if(me===null)return picks(g.names);
  const N=i=>esc(g.names[i]),my=face&&face.seat===me&&face.name===g.names[me]?face:null,top=`<div class="top">${my?`<button class="fb mef" data-a="me" aria-label="Your avatar${my.win?' and winning scene':''}">${avatar(my.name,my.f)}</button>`:''}${brand(`${N(me)}, round ${g.r+1} of ${g.of}`)}<button data-sheet>Scores</button><button data-text>Settings</button></div>`;
  if(g.stage==='trump')return `${top}<h1>${g.dealer===me?'You deal':N(g.dealer)+' deals'} ${g.h}</h1><p class="sub">Trumps come next.</p>${my?`<button class="line" data-a="me">My avatar${my.win?' and winning scene':''}</button>`:''}`;
  if(g.stage==='bid'){
@@ -497,7 +503,7 @@ function render(){
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)app.querySelectorAll('[data-move]').forEach(e=>MOVE[e.dataset.move](e));
  haptics();
 }
-const hi=()=>{if(conn?.open)conn.send({t:'hi',seat:mine()})};
+const hi=()=>{if(conn?.open)conn.send({t:'hi',seat:mine(),id:MYID})};
 const ME=rnd(12),topic=x=>`ohshit/${CODE.slice(0,10)}/${x}`;
 function again(ms){clearTimeout(timer);timer=setTimeout(join,ms)}
 /* route one: straight to the scorekeeper's device */
@@ -525,13 +531,15 @@ async function other(){
  asked=Date.now();for(const c of tries.filter(x=>x.slow))tries.splice(tries.indexOf(c),1);
  const r=new Relay(line,topic('table'),ME,rnd(12));attach(r);r.post('open');
 }
-function attach(c){tries.push(c);c.on('open',()=>{if(link!=='on')c.send({t:'hi',seat:mine()})});c.on('data',m=>got(c,m));c.on('error',()=>{});c.on('close',()=>{if(c===conn){drop();again(1500)}})}
+function attach(c){tries.push(c);c.on('open',()=>{if(link!=='on')c.send({t:'hi',seat:mine(),id:MYID})});c.on('data',m=>got(c,m));c.on('error',()=>{});c.on('close',()=>{if(c===conn){drop();again(1500)}})}
 function relayed(o){const r=tries.find(x=>x.slow&&!x.done&&x.id===o.id);if(!r||o.src!=='table')return;if(o.k==='end')return r.ended();if(!r.fresh(o))return;if(o.k==='data'){r.open=true;r.emit('data',o.d)}}
 function got(c,m){
  if(!m)return;
  if(c!==conn){if(link==='on')return;conn=c;for(const x of tries.splice(0,tries.length,c))if(x!==c)x.close()}
  heard=Date.now();clearTimeout(timer);const was=link;link='on';absent=false;
- if(m.t==='me')gotFace(m);else if(m.t==='table'){g=clean(m.g);sent=null;render();hi()}else if(was!=='on')render();
+ if(m.t==='me')gotFace(m);else if(m.t==='table'){door=null;g=clean(m.g);sent=null;render();hi()}
+ else if(m.t==='names'){const n=Array.isArray(m.names)&&m.names.length>1&&m.names.length<11?m.names.map(v=>String(v).slice(0,16)):null,d={names:n,no:m.no===true};if(g||JSON.stringify(d)!==JSON.stringify(door)){g=null;face=null;door=d;if(dlg.open)dlg.close();render();hi()}}
+ else if(was!=='on'){render();hi()}
 }
 /* this player's avatar and winning scene. The scorekeeper's device keeps them; a change shows here at once and is sent again if the link drops first */
 const faceOn=()=>dlg.open&&dlg.dataset.is==='face';
@@ -561,10 +569,10 @@ const showLook=()=>{dlg.dataset.is='look';$('#dlg').innerHTML=viewLook()+(mine()
 document.addEventListener('click',e=>{const lk=e.target.closest('[data-look]');if(lk){const y=dlg.scrollTop;setLook(lk);showLook();dlg.scrollTop=y;$(`[data-to="${lk.dataset.to}"]`).focus();return}if(e.target.closest('[data-again]'))return location.reload();if(e.target.closest('[data-sheet]')){play();return showSheet()}if(e.target.closest('[data-text]'))return showLook();if(e.target.closest('[data-shut]'))return $('#dlg').close();const over=e.target.closest('.hx label'),b=over?over.previousElementSibling:e.target.closest('button');if(!b)return;play();if(over)setTimeout(()=>tap(b));else{navigator.vibrate?.(8);tap(b)}});
 function tap(b){
  if(!b.isConnected)return;const d=b.dataset;if(d.a!==undefined)return faceAct[d.a]?.(d);
- if(d.seat!==undefined)seat={i:+d.seat,name:g.names[+d.seat]};
+ if(d.seat!==undefined)seat={i:+d.seat,name:(g||door).names[+d.seat]};
  else if(d.leave!==undefined){seat=null;dlg.close()}
  else if(d.call!==undefined){if(sent!==null||!conn?.open)return;sent=+d.call;conn.send({t:'call',r:g.r,seat:mine(),v:sent});setTimeout(()=>{if(sent!==null){sent=null;render()}},5000)}
- if(d.call===undefined){try{localStorage.setItem(SEAT,JSON.stringify(seat))}catch{}hi()}
+ if(d.call===undefined&&(g||door)){try{localStorage.setItem(SEAT,JSON.stringify(seat))}catch{}hi()}
  render();
 }
 tapAway();render();join();
