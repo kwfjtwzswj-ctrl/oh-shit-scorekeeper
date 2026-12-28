@@ -1,4 +1,4 @@
--- The owner's login, made without the dashboard, and nobody else able to sign up. Run once, after hosts.sql, as one transaction.
+-- The owner's login, made without the dashboard. Run once, after hosts.sql.
 -- Fill in, and never commit: {{email}}, {{name}} (first name) and {{code}} (24 random letters and numbers, used once as the password).
 -- The owner then opens  <app address>#owner={{code}}&email={{email}}  and chooses their own password, which replaces the code.
 -- If the code goes astray before it is used: update auth.users set encrypted_password = extensions.crypt('new code', extensions.gen_salt('bf'));
@@ -15,8 +15,3 @@ begin
   insert into keep.admins values (v_id);
   update keep.settings set owner = '{{name}}';
 end $$;
-
--- does the job of turning off new sign-ups. To add a login later: drop trigger keep_no_signups on auth.users;
-create function keep.no_signups() returns trigger language plpgsql set search_path = '' as $$
-begin raise exception 'Sign-ups are closed'; end $$;
-create trigger keep_no_signups before insert on auth.users for each row execute function keep.no_signups();

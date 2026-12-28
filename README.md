@@ -11,4 +11,4 @@ The Caveat, Bowlby One and Tilt Neon fonts are under the SIL Open Font License (
 
 ## Who can host
 
-The owner approves each device that hosts games, once, or sends an invite that works on one device. Players on their phones are let in by their host. `source/database/hosts.sql` sets up the list and its rules, and `source/database/owner.sql` makes the owner's login and closes sign-ups. Both must be run before this version goes live. The page's own lock can be got round by somebody running their own copy, so the database rules are what protect the list and the backup.
+The owner approves each device that hosts games, once, or sends an invite that works on one device. Players on their phones are let in by their host. `source/database/hosts.sql` sets up the list and its rules and closes sign-ups, and `source/database/owner.sql` makes the owner's login. Both must be run before this version goes live. The page's own lock can be got round by somebody running their own copy, so the database rules are what protect the list and the backup.

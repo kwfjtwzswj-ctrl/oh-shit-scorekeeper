@@ -1,8 +1,6 @@
 -- Who may host games. A host is a device: it holds a secret key, and only the key's fingerprint is stored here.
 -- Nothing in the keep schema can be read or written over the web except through the functions below.
--- After running this, once the owner's login exists, make it the admin:
---   insert into keep.admins select id from auth.users where email = '...';
---   update keep.settings set owner = 'first name';
+-- After running this, run owner.sql to make the owner's login, which is the admin.
 create schema if not exists keep;
 revoke all on schema keep from public, anon, authenticated;
 
@@ -142,3 +140,8 @@ grant execute on function public.keep_is_admin(), public.keep_admin(), public.ke
 alter policy "Read own games" on public.games using ((select auth.uid()) = user_id and (select public.keep_is_admin()));
 alter policy "Add own games" on public.games with check ((select auth.uid()) = user_id and (select public.keep_is_admin()));
 alter policy "Update own games" on public.games using ((select auth.uid()) = user_id and (select public.keep_is_admin())) with check ((select auth.uid()) = user_id and (select public.keep_is_admin()));
+
+-- nobody can sign up. Only the database's own administrator can add a login
+create function keep.no_signups() returns trigger language plpgsql set search_path = '' as $$
+begin if current_user <> 'postgres' then raise exception 'Sign-ups are closed'; end if; return new; end $$;
+create trigger keep_no_signups before insert on auth.users for each row execute function keep.no_signups();
