@@ -203,13 +203,13 @@ h3{font-size:1.3125rem;line-height:1.1;margin:1.25rem 0 0}.gm{display:flex;flex-
 @media(orientation:landscape) and (min-width:640px){.cards.suits{grid-template-columns:repeat(5,1fr);max-width:38.75rem}.cards.suits small{font-size:min(1.1875rem,2.5cqw)}.keys{grid-template-columns:repeat(6,1fr)}.k{font-size:min(2rem,4cqw)}.ppl{grid-template-columns:repeat(var(--c3),1fr);--nf:clamp(.875rem,calc(43cqw/var(--c3)/5.2),1.3125rem)}.ppl b{font-size:2.25rem}.hero .num{font-size:min(3.75rem,8cqw);white-space:nowrap}.hero{gap:1rem}.felt:has(.keys){display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr;column-gap:2rem}.felt:has(.keys)>*{width:100%}.felt:has(.keys)>:is(.top,.steps,.off){grid-column:1/-1}.felt:has(.keys)>.hero{grid-area:3/1}.felt:has(.keys)>.ppl{grid-area:4/1;align-self:start}.felt:has(.keys):not(:has(.hero))>.ppl{grid-area:3/1/span 2}.felt:has(.keys)>.ask1{grid-area:3/2;align-self:end}.felt:has(.keys)>.keys{grid-area:4/2;align-self:start;margin-top:1rem}}
 #qr{max-width:15rem;margin:.75rem auto}#qr svg{display:block;width:100%;height:auto;border-radius:.625rem;box-shadow:var(--lit)}.phl{list-style:none;margin:1rem 0 0;padding:0}.phl li{display:flex;justify-content:space-between;padding:.375rem 0;border-bottom:1px solid var(--line);font-weight:700}.phl span{font-weight:500;color:var(--soft)}
 
-dialog{border:0;box-shadow:var(--lit);border-radius:.875rem;padding:1.25rem;width:min(27.5rem,calc(100vw - 1.5rem));max-height:88dvh;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#050204c4}
+dialog{border:0;box-shadow:var(--lit);border-radius:.875rem;padding:1.25rem;width:min(27.5rem,calc(100vw - 1.5rem));max-height:88dvh;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#050204c4}.cut,.cut:focus-visible{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border-radius:0;box-shadow:none;clip-path:none;outline:0;background:#070304;overflow:hidden}.cut canvas{display:block;width:100%;height:100%;touch-action:manipulation;cursor:pointer}dialog h2.ifw{margin-top:1.75rem}.sw.tints [data-a=flook]{border-radius:.6rem}
 .er{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.25rem .625rem;align-items:center;padding:.625rem 0;border-bottom:1px solid var(--line)}.er b{grid-column:1/-1;overflow-wrap:anywhere}
 .bar{background:#1b1315;color:#fff;padding:.625rem 1rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.bar span{flex:1 1 12.5rem}.bar button{box-shadow:var(--lit)}
 @media(prefers-reduced-motion:no-preference){.card,.k,.main{transition:translate .08s}
 .enter:not(.win)>:not(.top,.steps),.enter+.sheet>*{animation:in .26s ease-out both}.enter+.sheet .rank li{animation:in .26s ease-out both;animation-delay:calc(var(--i)*45ms)}.steps .now{animation:lit .3s ease-out}.ppl .new b{animation:pop .22s ease-out}}
 /* Keep Score: the neon openings play on #film, over everything; #ks is the menu of games, under the ticker */
-@font-face{font-family:"Bowlby One";src:url(bowlby-one.woff2) format("woff2")}@font-face{font-family:"Tilt Neon";src:url(tilt-neon.woff2) format("woff2")}
+@font-face{font-family:"Bowlby One";src:url(bowlby-one.woff2) format("woff2")}@font-face{font-family:Knewave;src:url(knewave.woff2) format("woff2")}@font-face{font-family:"Tilt Neon";src:url(tilt-neon.woff2) format("woff2")}
 #film{position:fixed;inset:0;width:100%;height:100%;z-index:20;background:#070304;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;outline:0}#film.see{background:none}
 #ks{position:fixed;inset:0;z-index:7;overflow:auto;background:#070304;color:#f6eeee;display:flex;flex-direction:column;padding-top:var(--np)}.menu #app{display:none}
 #ks header{position:relative;padding:1.25rem max(1rem,4vw) 0}#ks .qm{position:absolute;top:1rem;right:max(1rem,4vw)}#ks canvas{display:block}#ks h2{font-size:clamp(1.75rem,6vw,2.5rem);margin-top:clamp(1rem,3.5vh,2rem)}
@@ -222,7 +222,7 @@ dialog:has(>.hm)>h2:first-child{min-height:2.75rem;padding-right:3.5rem}dialog>.
 @media(orientation:landscape) and (min-width:640px){.felt.tricks:has(.whl){grid-template-columns:minmax(0,30%) minmax(0,1fr);--h:max(9rem,25dvh);--room:9.5rem;--kc:var(--k1);--rows:var(--r1);column-gap:max(2rem,4cqw)}}
 </style></head><body>
 <canvas id="film" role="button" tabindex="0" aria-label="Tap to start"></canvas><div id="bar"></div><div class="np" id="np" hidden><a id="npl" target="_blank" rel="noopener"></a><button id="pause" data-a="pause"></button><button id="skip" data-a="skip" aria-label="Skip to the next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.2v13.6L15 12ZM16.500 5h2.500v14h-2.500Z"/></svg></button></div><main id="app"></main><section id="ks" aria-label="Keep Score" hidden><header><canvas id="logo" role="img" aria-label="Keep Score"></canvas><h2 tabindex="-1">Choose a game</h2><span id="ksq"></span></header><div class="games"><button class="game" id="ohshit" aria-label="Oh Shit"><canvas id="poster"></canvas></button></div></section><dialog id="dlg" aria-label="Game options"></dialog>
-<script src="openings.js"></script>
+<script src="openings.js"></script><script src="winner-scene.js"></script>
 <script>
 {
 /* ---------- House rules: add or change scoring here ---------- */
@@ -349,7 +349,8 @@ function viewHome(){
  col=(kind,h,none,a)=>`<div class="col"><h2>${h}</h2>${a.slice(0,2).map(g=>`<button class="gc" data-a="open" data-id="${esc(g.id)}"><b>${kind==='done'?esc(gist(g)):who(g)}</b><span>${kind==='done'?who(g):esc(gist(g))}</span><small>${named(g)?esc(named(g))+' · ':''}${esc(when(g.last))}</small></button>`).join('')||`<p class="sub">${none}</p>`}${a.length?`<button class="more" data-a="all" data-x="${kind}">${a.length>2?`See all ${a.length}`:'See or delete'}</button>`:''}</div>`;
  return `<section class="felt start"><div class="top">${brand()}<button data-a="home">Menu</button><button data-a="look">Settings</button>${mini()}</div><h1 class="vh" tabindex="-1">Oh Shit</h1><button class="main newg" data-a="pick">New game</button><div class="cols">${col('part','Resume a game','No games part-played.',all.filter(g=>g.stage!=='over'))}${col('done','Completed games','None finished yet.',all.filter(g=>g.stage==='over'))}</div>${row3()}</section>`;
 }
-/* ---------- avatars: a neon character, an initial or a photo. Kept on this device only: not backed up, not sent to phones ---------- */
+// <shared faces>
+/* ---------- avatars: a neon character, an initial or a photo. Kept on the scorekeeper's device, never backed up. A player's phone can change its own player's character, initial, colour and winning scene; photos never leave this device ---------- */
 /* each character: the outline, then the lines drawn over it */
 const dot=(x,y)=>`M${x} ${y}h.01`,ring=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
 const CAST={
@@ -367,25 +368,49 @@ const CAST={
  bolt:['Lightning','M13.800 1.800 4.300 13.700h6L8.800 22.200 19.700 9.900h-6.500Z',''],
  cocktail:['Cocktail','M3.300 4.500h17.400L12 13.800Z','M12 14v6.500M7.800 21h8.400M6.300 7.500h11.400M15 7.300l3.500-5.500'+dot(12,9.8)],
  dice:['Dice','M4 4h16v16H4Z',ring(8.3,8.3,.5)+ring(15.7,8.3,.5)+ring(12,12,.5)+ring(8.3,15.7,.5)+ring(15.7,15.700,.5)]};
-const FACES=KEY+'-faces';let faces={};
+const hash=t=>{let h=2166136261;for(const c of t)h=Math.imul(h^c.codePointAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822519);return(h^h>>>13)>>>0};
+const pkey=n=>String(n||'').trim().replace(/\s+/g,' ').toLowerCase(),unnamed=k=>!k||/^player \d+$/.test(k);
 // an avatar's colours: the party's five, then more. Add new ones at the end, since a choice is kept by its number
 const TINTS=[['#ff4f73','#ff1f4b','#ffe9ee','Red'],['#3fcbff','#0a9dff','#e9fbff','Blue'],['#ffd24a','#ff9d00','#fff8df','Gold'],['#5cf09a','#00c853','#eafff2','Green'],['#ff6be6','#e000c0','#ffeafb','Pink'],['#ff8a3d','#ff5a00','#fff0e4','Orange'],['#b98aff','#7a2bff','#f3ebff','Purple'],['#38f0dc','#00b8a5','#e6fffb','Turquoise'],['#d2ff4a','#8fd400','#fbffe6','Lime'],['#6f8dff','#2447ff','#ebefff','Royal blue'],['#ffb3a0','#ff6f59','#fff3ef','Peach'],['#f4f6ff','#9fb0e0','#ffffff','White']];
 const JPG=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
 const goodFace=f=>!!f&&f.c>=0&&f.c<TINTS.length&&Number.isInteger(f.c)&&(f.k==='i'||f.k==='c'&&Object.hasOwn(CAST,f.v)||f.k==='p'&&JPG.test(f.v)&&(!f.o||JPG.test(f.o)&&[f.x,f.y,f.z].every(Number.isFinite)));
-const faceOf=n=>{const k=pkey(n),h=hash(k),f=Object.hasOwn(faces,k)&&faces[k];return goodFace(f)?f:{k:unnamed(k)?'i':'c',v:Object.keys(CAST)[h%14],c:unnamed(k)?((+/\d+$/.exec(k)?.[0]||1)-1)%12:(h>>>8)%12}}; // everyone starts with a character, always the same one
 const drawn=(v,id='')=>{const[,a,b]=CAST[v];return`<svg viewBox="0 0 24 24" aria-hidden="true">${[[4.6,.12],[2.9,.25],[1.700,1]].map(([w,o])=>`<path d="${a}" stroke-width="${w}" opacity="${o}"/>`).join('')}<path d="${a}" class="in"/><path d="${b}" stroke-width="1.450"/><path d="${b}" class="hot" stroke-width=".6"/></svg>`};
-const avatar=(n,f=faceOf(n))=>`<span class="av" style="--tube:${TINTS[f.c][0]};--glow:${TINTS[f.c][1]};--core:${TINTS[f.c][2]}">${f.k==='p'?`<img src="${f.v}" alt="">`:f.k==='c'?drawn(f.v):`<b>${esc((/\d+$/.exec(unnamed(pkey(n))?n:'')||[[...String(n).trim()][0]||'?'])[0].toUpperCase())}</b>`}</span>`;
-function setFace(n,f){faces[pkey(n)]=f;try{localStorage.setItem(FACES,JSON.stringify(faces));return true}catch{return false}}
+const initial=n=>(/\d+$/.exec(unnamed(pkey(n))?n:'')||[[...String(n).trim()][0]||'?'])[0].toUpperCase();
+const avatar=(n,f=faceOf(n))=>`<span class="av" style="--tube:${TINTS[f.c][0]};--glow:${TINTS[f.c][1]};--core:${TINTS[f.c][2]}">${f.k==='p'&&f.v?`<img src="${f.v}" alt="">`:f.k==='c'?drawn(f.v):`<b>${esc(initial(n))}</b>`}</span>`;
+/* how somebody's win looks. WinnerScene.LOOKS holds what there is to choose from, and the first of each is what everyone starts with */
+const LOOKS=[['paint','Your name painted in'],['move','Your big move'],['street','Your wall']],scenes=()=>typeof WinnerScene==='undefined'?null:WinnerScene.LOOKS;
+const lookOf=w=>Object.fromEntries(LOOKS.flatMap(([k])=>typeof w?.[k]==='string'&&/^[a-z0-9-]{1,20}$/.test(w[k])?[[k,w[k]]]:[]));
+const pickLook=f=>{const all=scenes();return typeof WinnerScene==='undefined'?'':`<h2 class="ifw">If you win</h2>${LOOKS.filter(([k])=>all?.[k]?.length>1).map(([k,t])=>{const now=all[k].find(x=>x.id===f.w?.[k])||all[k][0];return`<div class="f"><label>${t}</label>${k==='paint'?`<div class="sw tints">${all[k].map(x=>`<button data-a="flook" data-x="${k}" data-y="${esc(x.id)}" aria-label="${esc(x.name)}" aria-pressed="${x===now}" style="background:linear-gradient(135deg,${x.colours.slice(0,4).map(esc).join()})"></button>`).join('')}</div>`:`<div class="lk">${all[k].map(x=>`<button data-a="flook" data-x="${k}" data-y="${esc(x.id)}" aria-pressed="${x===now}">${esc(x.name)}</button>`).join('')}</div>`}</div>`}).join('')}<button class="line" data-a="fwatch">Watch my win</button>`};
+/* the avatar page. photo: the button that offers one, more: anything to say under it, win: whether to offer the winning scene */
+const facePage=(n,f,photo,more='',win=true)=>{const tab=(k,t)=>`<button data-a="fkind" data-x="${k}" aria-pressed="${f.k===k}">${t}</button>`;
+ return`<h2>${esc(n)}</h2><div class="bigav">${avatar(n,f)}</div><div class="lk three" style="margin-top:.75rem">${tab('c','Character')}${tab('i','Initial')}${photo?tab('p','Photo'):''}</div>${f.k==='c'?`<div class="cast">${Object.entries(CAST).map(([k,x])=>`<button data-a="fpick" data-x="${k}" aria-label="${x[0]}" aria-pressed="${f.v===k}">${avatar(n,{...f,v:k})}</button>`).join('')}</div>`:''}${more}<div class="f"><label>Colour</label><div class="sw tints">${TINTS.map((c,i)=>`<button data-a="fcol" data-v="${i}" aria-label="${c[3]}" aria-pressed="${f.c===i}" style="background:${c[0]}"></button>`).join('')}</div></div>${win?pickLook(f):''}<button class="go" data-a="fdone">Done</button>`};
+/* the winner's cut scene, over everything. Resolves when it is over, skipped with a tap, or can't be drawn */
+async function showWin(names,fs){
+ if(typeof WinnerScene==='undefined')return;
+ const box=document.createElement('dialog'),cv=document.createElement('canvas');box.className='cut';box.setAttribute('aria-label',`${names.join(' and ')} ${names.length>1?'tie':'wins'}. Tap to skip`);box.append(cv);document.body.append(box);
+ let done=false,quit;const gone=new Promise(r=>quit=()=>{done=true;r()});cv.addEventListener('click',quit);box.addEventListener('cancel',e=>{e.preventDefault();cv.click()});box.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();cv.click()}});box.showModal();
+ try{
+  const avatars=await Promise.all(names.map(async(n,i)=>{const f=fs[i],tint=TINTS[f.c].slice(0,3);if(f.k==='c')return{outline:CAST[f.v][1],detail:CAST[f.v][2],tint};if(f.k==='p'&&f.v)try{const photo=new Image();photo.src=f.v;await photo.decode();return{photo,tint}}catch{}return{letter:initial(n),tint}}));
+  await Promise.race([gone,WinnerScene.ready()]);
+  if(!done)await Promise.race([gone,WinnerScene.play(cv,{names,avatars,looks:fs.map(f=>f.w||{}),sound:look.on&&look.v>0,volume:Math.min(.85,look.v/120),calm:matchMedia('(prefers-reduced-motion:reduce)').matches,fade:true})]);
+ }catch(e){console.warn('Winner scene:',e)}
+ box.close();box.remove();
+}
+// </shared>
+const FACES=KEY+'-faces';let faces={};
+const faceOf=n=>{const k=pkey(n),h=hash(k),f=Object.hasOwn(faces,k)&&faces[k];return goodFace(f)?f:{k:unnamed(k)?'i':'c',v:Object.keys(CAST)[h%14],c:unnamed(k)?((+/\d+$/.exec(k)?.[0]||1)-1)%12:(h>>>8)%12}}; // everyone starts with a character, always the same one
+function setFace(n,f){faces[pkey(n)]=f;let kept=true;try{localStorage.setItem(FACES,JSON.stringify(faces))}catch{kept=false}for(const c of phones.keys())tellFace(c);return kept}
 /* the card table from above, in seat order going clockwise, starting at the bottom */
 function tablePic(names,dealer=-1){
  const n=names.length;return`<div class="tt" aria-hidden="true" style="--av:${n<6?1:n<9?.86:.74}"><div class="top1"></div><div class="mid">${['H','S','D'].map((k,i)=>`<i class="${SUIT[k].red?'':'ice'}" style="--r:${(i-1)*16}deg">${ico(k)}</i>`).join('')}</div>${names.map((x,i)=>{const a=Math.PI/2+i*2*Math.PI/n;return`<div class="seat" style="left:${(50+42*Math.cos(a)).toFixed(1)}%;top:${(50+37*Math.sin(a)).toFixed(1)}%">${avatar(x)}${i===dealer?'<em>D</em>':''}</div>`}).join('')}</div>`;
 }
 let faceFor='',faceBack=null,faceNote='';
 function viewFace(){
- const f=faceOf(faceFor),tab=(k,t)=>`<button data-a="fkind" data-x="${k}" aria-pressed="${f.k===k}">${t}</button>`;
- openDlg(`<h2>${esc(faceFor)}</h2><div class="bigav">${avatar(faceFor)}</div><div class="lk three" style="margin-top:.75rem">${tab('c','Character')}${tab('i','Initial')}${tab('p','Photo')}</div>${f.k==='c'?`<div class="cast">${Object.entries(CAST).map(([k,x])=>`<button data-a="fpick" data-x="${k}" aria-label="${x[0]}" aria-pressed="${f.v===k}">${avatar(faceFor,{...f,v:k})}</button>`).join('')}</div>`:''}${f.k==='p'?'<p class="note" id="mvn">Drag the photo to move it.</p><div class="zm"><label for="zoom">Zoom</label><input type="range" id="zoom" min="1" max="4" step=".01"></div><button class="line" data-a="fkind" data-x="p">Change the photo</button><p class="note">Photos stay on this device. They aren’t backed up or sent to anyone’s phone.</p>':''}<p class="note" id="fn" role="status">${faceNote}</p><div class="f"><label>Colour</label><div class="sw tints">${TINTS.map((c,i)=>`<button data-a="fcol" data-v="${i}" aria-label="${c[3]}" aria-pressed="${f.c===i}" style="background:${c[0]}"></button>`).join('')}</div></div><button class="go" data-a="fdone">Done</button>`);
+ const f=faceOf(faceFor);
+ openDlg(facePage(faceFor,f,true,`${f.k==='p'?'<p class="note" id="mvn">Drag the photo to move it.</p><div class="zm"><label for="zoom">Zoom</label><input type="range" id="zoom" min="1" max="4" step=".01"></div><button class="line" data-a="fkind" data-x="p">Change the photo</button><p class="note">Photos stay on this device. They aren’t backed up or sent to anyone’s phone.</p>':''}<p class="note" id="fn" role="status">${faceNote}</p>`));
  if(f.k==='p')movePhoto(faceFor,f);
 }
+const redoFace=()=>{const y=dlg.scrollTop;viewFace();dlg.scrollTop=y};
 /* the photo in the big circle: drag, pinch or slide to choose the part that shows. x and y are the middle of that part, z the zoom */
 const cutPhoto=(m,f,c)=>{const w=m.naturalWidth,h=m.naturalHeight,d=Math.min(w,h)/f.z;f.x=Math.min(1-d/2/w,Math.max(d/2/w,f.x));f.y=Math.min(1-d/2/h,Math.max(d/2/h,f.y));c.getContext('2d').drawImage(m,f.x*w-d/2,f.y*h-d/2,d,d,0,0,c.width,c.height)};
 const sheetOf=n=>{const c=document.createElement('canvas');c.width=c.height=n;return c};
@@ -409,7 +434,7 @@ function takePhoto(){
   faceNote='';
   try{const u=URL.createObjectURL(i.files[0]),m=new Image();m.src=u;await m.decode();const k=Math.min(1,560/Math.max(m.naturalWidth,m.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(m.naturalWidth*k));c.height=Math.max(1,Math.round(m.naturalHeight*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(m,0,0,c.width,c.height);URL.revokeObjectURL(u);
    const at={x:.5,y:.4,z:1},v=sheetOf(192),o=c.toDataURL('image/jpeg',.8),q=new Image();q.src=o;await q.decode();cutPhoto(q,at,v);
-   const was=faces[pkey(n)];if(!setFace(n,{k:'p',c:faceOf(n).c,v:v.toDataURL('image/jpeg',.82),o,...at})){faceNote='There’s no room left to keep that photo.';if(was)faces[pkey(n)]=was;else delete faces[pkey(n)]}}catch{faceNote='That picture couldn’t be opened. Try another.'}
+   const was=faces[pkey(n)];if(!setFace(n,{k:'p',c:faceOf(n).c,w:faceOf(n).w,v:v.toDataURL('image/jpeg',.82),o,...at})){faceNote='There’s no room left to keep that photo.';if(was)faces[pkey(n)]=was;else delete faces[pkey(n)]}}catch{faceNote='That picture couldn’t be opened. Try another.'}
   if(faceFor===n&&dlg.open)viewFace();
  };i.click();
 }
@@ -417,7 +442,6 @@ function takePhoto(){
 const group=names=>{const k=names.map(pkey);return k.some(unnamed)||new Set(k).size<k.length?'':k.sort().join('|')};
 /* a table nobody has named gets one of these, always the same one for the same people */
 const FIRST='Lucky,Neon,Wild,Midnight,Royal,Rowdy,Velvet,Electric,Crooked,Golden,Thunder,Cosmic,Sneaky,Mighty,Reckless,Dazzling,Smoky,Blazing,Shady,Turbo'.split(','),SECOND='Aces,Jokers,Shufflers,Trumps,Dealers,Bluffers,Queens,Jacks,Tricksters,Sharks,Foxes,Diamonds,Rascals,Gamblers,Flamingos,Legends,Bandits,Magpies,Mavericks,Hustlers'.split(',');
-const hash=t=>{let h=2166136261;for(const c of t)h=Math.imul(h^c.codePointAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822519);return(h^h>>>13)>>>0};
 const madeUp=(k,taken)=>{for(let h=hash(k)%400;;h=(h+1)%400){const n=`The ${FIRST[h%20]} ${SECOND[h/20|0]}`;if(!taken.has(n))return n}};
 function tables(){
  const m=new Map();
@@ -526,7 +550,12 @@ function partyNoise(){
 }
 /* a completed game, to look at only: drawn through as(), so the game on the table is left alone */
 const viewPast=()=>`<section class="felt win"><div class="top">${brand(esc(when(past.last)))}<button class="bb" data-a="unpast"><i aria-hidden="true">‹</i>Back</button>${mini()}${homeB}</div>${champs()}</section>`+viewStandings();
-const champs=()=>{const t=S.game.names.map((_,k)=>total(k)),top=Math.max(...t);return winner(t.flatMap((x,k)=>x===top?[nm(k)]:[]),top)};
+/* the last round is in: the cut scene, then the winner's screen from its start. Phones hold on the standings meanwhile, so they don't give it away */
+let holding=false;
+async function winning(){
+ const {names}=best();holding=true;try{await showWin(names,names.map(n=>faceOf(n)))}finally{holding=false;lastView='';render(true);partyNoise();tellAll()}
+}
+const best=()=>{const t=S.game.names.map((_,k)=>total(k)),top=Math.max(...t);return{names:t.flatMap((x,k)=>x===top?[nm(k)]:[]),top}},champs=()=>{const b=best();return winner(b.names,b.top)};
 /* A finished game is locked: no Undo and no fixing on its page. Unlocking makes a copy to work on, and the real scores stay as they were until that is saved */
 let draft=null;const onTable=()=>draft||S.game;
 const early=g=>!!g.prev&&g.rounds.some(r=>!full(r)); // finished before the last round, so it can be carried on with
@@ -721,7 +750,6 @@ function viewGames(){
  return (all.length?part(glKind?'':'Part-played',all.filter(g=>g.stage!=='over'))+part(glKind?'':'Completed',all.filter(g=>g.stage==='over')):`<p class="note">${S.game?'No other games yet. When you start a new game, this one is kept here.':'No games yet. Every game you play is kept here.'}</p>`)+(glKind?'':files);
 }
 /* ---------- players: a person is a name, matched without regard to capitals or spacing, across every game ---------- */
-const pkey=n=>String(n||'').trim().replace(/\s+/g,' ').toLowerCase(),unnamed=k=>!k||/^player \d+$/.test(k);
 const allGames=()=>[...Object.values(lib).filter(v=>v.game&&v.game.id!==S.game?.id).map(v=>v.game),...(begun(S.game)?[S.game]:[])];
 function players(){ // key -> {name as last written, number of games}
  const m=new Map();
@@ -1017,7 +1045,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 /* ---------- players' phones (app build only) ----------
    This phone keeps the game. Other phones open join.html, link to it directly over WebRTC,
-   get a copy of what is on the table and may send one thing: their own call, on their turn. */
+   get a copy of what is on the table and may send two things: their own call, on their turn, and how their own avatar and win look. */
 // <shared relay>
 /* Second route, for networks that stop two devices linking directly: the same messages go through public message
    services, sealed with a key that only the join link holds. A Relay has the same shape as a PeerJS connection. */
@@ -1056,15 +1084,32 @@ function code(){let c=null;try{c=localStorage.getItem(PKEY+'-code')}catch{} // 1
 const joinUrl=()=>new URL('join.html#'+code(),location.href).href;
 function table(){
  const g=S.game;if(!g)return null;const r=cur(),i=who();
- return{names:g.names.map((_,k)=>nm(k)),order:order(),dealer:(g.dealer+g.r)%g.n,r:g.r,of:g.rounds.length,h:r.h,suit:r.suit||null,stage:g.stage,bid:r.bid,took:r.took,turn:g.stage==='bid'?i:null,ok:g.stage==='bid'?allowed(i).map(x=>x.ok):[],total:g.names.map((_,k)=>total(k)),got:g.names.map((_,k)=>pts(r,k)),
+ return{names:g.names.map((_,k)=>nm(k)),order:order(),dealer:(g.dealer+g.r)%g.n,r:g.r,of:g.rounds.length,h:r.h,suit:r.suit||null,stage:holding&&g.stage==='over'?'done':g.stage,bid:r.bid,took:r.took,turn:g.stage==='bid'?i:null,ok:g.stage==='bid'?allowed(i).map(x=>x.ok):[],total:g.names.map((_,k)=>total(k)),got:g.names.map((_,k)=>pts(r,k)),
   sheet:shown().map(k=>{const q=g.rounds[k],f=full(q);return{h:q.h,suit:suitOf(k),now:k===g.r&&g.stage!=='over',bid:q.bid,took:q.took,got:g.names.map((_,i)=>f?pts(q,i):null),run:g.names.map((_,i)=>f?total(i,k):null)}})};
 }
 const tell=c=>{if(c.open)c.send({t:'table',g:table()})};
+/* each phone is sent its own player's avatar and winning scene, whenever they differ from what it last heard. A photo is only mentioned, never sent. n: the change this answers */
+/* one switch for every phone: whether players can choose their own winning scene there. Choices already made are kept. setWins is the only way to change it */
+let winsOn=true;try{winsOn=localStorage.getItem(PKEY+'-wins')!=='0'}catch{}
+function setWins(on){winsOn=on;try{localStorage.setItem(PKEY+'-wins',on?'1':'0')}catch{}for(const c of phones.keys())tellFace(c)}
+document.addEventListener('change',e=>{if(e.target.id==='wins'){setWins(e.target.checked);play()}});
+const photoOf=f=>f.k==='p'?f:f.ph;
+function tellFace(c,n){
+ const me=phones.get(c),g=S.game;if(!me||!c.open||!g||me.seat===null||me.seat>=g.n)return;const name=nm(me.seat);if(unnamed(pkey(name)))return;
+ const f=faceOf(name),m={t:'me',seat:me.seat,name,photo:!!photoOf(f),win:winsOn,f:{k:f.k,c:f.c,v:f.k==='c'?f.v:'',w:lookOf(f.w)}},key=JSON.stringify(m);
+ if(n===undefined&&me.face===key)return;me.face=key;c.send({...m,n});
+}
+function newFace(name,f){ // a photo already here is put by, so that its player can go back to it
+ const was=faceOf(name),p=photoOf(was),kept=p&&{v:p.v,...p.o&&{o:p.o,x:p.x,y:p.y,z:p.z}};if(!f||typeof f!=='object'||f.k==='p'&&!kept)return;
+ const to={...f.k==='p'?kept:{v:f.k==='c'?f.v:'',...kept&&{ph:kept}},k:f.k,c:f.c,w:lookOf(winsOn?f.w:was.w)};if(!goodFace(to))return;
+ setFace(name,to);if(dlg.open&&dlg.querySelector('.bigav')&&pkey(faceFor)===pkey(name))redoFace();
+}
 const tellAll=()=>{for(const c of phones.keys())tell(c)};
 function heard(c,m){
  const me=phones.get(c);if(!me||!m||typeof m!=='object')return;me.seen=Date.now();
  const g=S.game,seat=Number.isInteger(m.seat)&&g&&m.seat>=0&&m.seat<g.n?m.seat:null;
- if(m.t==='hi'){if(me.seat!==seat){me.seat=seat;showPhones()}return}
+ if(m.t==='hi'){if(me.seat!==seat){me.seat=seat;showPhones()}tellFace(c);return}
+ if(m.t==='face'){if(seat===null||seat!==me.seat||nm(seat)!==m.name||unnamed(pkey(m.name))||!Number.isInteger(m.n))return tell(c);newFace(m.name,m.f);tellFace(c,m.n);return}
  if(m.t==='call'&&g&&g.stage==='bid'&&m.r===g.r&&seat!==null&&seat===who()&&Number.isInteger(m.v)){enter(m.v);g.last=Date.now();save();render()}
  else tell(c);
 }
@@ -1108,7 +1153,7 @@ async function drawMini(){
 const here=()=>{const seats=new Set([...phones.values()].map(x=>x.seat));return S.game?S.game.names.map((_,i)=>`<li>${esc(nm(i))}<span>${seats.has(i)?'joined':'not yet'}</span></li>`).join(''):''};
 function showPhones(){const e=$('#phl');if(e){e.innerHTML=here();$('#phn').textContent=!line?.open&&peerNote||'Ready. Scan this with each player’s camera.'}}
 async function viewPhones(){
- openDlg(`<h2>Players’ phones</h2><p class="note" id="phn" role="status"></p><div id="qr"></div><button class="go" data-a="share">Send the link instead</button><ul class="phl" id="phl"></ul><p class="note">Each player picks their name, then taps their own call on their turn. You can still enter anyone’s call here. Keep this screen on and the app open while you play.</p><button class="line" data-a="close">Back to the game</button><button class="line" data-a="unlink">Turn this off</button>`);
+ openDlg(`<h2>Players’ phones</h2><p class="note" id="phn" role="status"></p><div id="qr"></div><button class="go" data-a="share">Send the link instead</button><ul class="phl" id="phl"></ul><div class="row"><label for="wins">Players can choose their winning scene</label><input type="checkbox" id="wins" ${winsOn?'checked':''}></div><p class="note">Each player picks their name, then taps their own call on their turn. You can still enter anyone’s call here. Keep this screen on and the app open while you play.</p><button class="line" data-a="close">Back to the game</button><button class="line" data-a="unlink">Turn off players’ phones</button>`);
  showPhones();phonesOn();
  try{await need('qrcode.js');const q=qrcode(0,'M');q.addData(joinUrl());q.make();if($('#qr')){$('#qr').innerHTML=q.createSvgTag({scalable:true,margin:2});$('#qr svg').setAttribute('aria-label','QR code to join')}}catch{}
 }
@@ -1141,7 +1186,7 @@ const act={
  took(){S.game.stage='took'},
  suit(_,b){cur().suit=b.dataset.k;S.game.stage='bid'},
  next(){S.game.r++;begin()},
- over(){peek=null;dlg.close();const g=S.game;g.prev=g.stage;g.stage='over';partyNoise()},
+ over(){peek=null;dlg.close();const g=S.game;g.prev=g.stage;g.stage='over';winning()},
  again(){const g=S.game;keep(g);S.setup.names=[...g.names];S.setup.dealer=(g.dealer+g.r+1)%g.n;start()},
  edit(v){const r=onTable().rounds[v];S.edit={draft:!!draft,r:v,bid:[...r.bid],took:[...r.took]};openDlg(as(onTable(),viewEdit));return 1},
  es(v,b){const e=S.edit,a=e[b.dataset.k],i=+b.dataset.i;a[i]=Math.min(onTable().rounds[e.r].h,Math.max(0,a[i]+v));const q=`[data-k="${b.dataset.k}"][data-i="${i}"][data-v="${v}"]`,y=dlg.scrollTop;openDlg(as(onTable(),viewEdit));dlg.querySelector(q).focus();dlg.scrollTop=y;return 1},
@@ -1168,9 +1213,11 @@ const act={
  plsame(_,b){renamePlayer(pkey(b.dataset.x),b.dataset.y);plNote=`All of ${b.dataset.x}’s games are now under ${b.dataset.y}.`;viewPlayers();return 1},
  plapart(_,b){apart.push([pkey(b.dataset.x),pkey(b.dataset.y)].sort().join('|'));try{localStorage.setItem(KEY+'-apart',JSON.stringify(apart))}catch{}viewPlayers();return 1},
  face(_,b){const n=b.dataset.x??S.setup.names[b.dataset.i]??'';faceNote='';if(unnamed(pkey(n))){$('#name'+b.dataset.i)?.focus();return 1}faceFor=n.trim();faceBack=b.dataset.x?viewPlayers:null;viewFace();return 1}, // needs a name first
- fkind(_,b){const f=faceOf(faceFor),k=b.dataset.x;faceNote='';if(k==='p'){takePhoto();return 1}setFace(faceFor,{k,c:f.c,v:k==='c'?Object.keys(CAST)[hash(pkey(faceFor))%14]:''});viewFace();return 1},
- fpick(_,b){setFace(faceFor,{...faceOf(faceFor),k:'c',v:b.dataset.x});const y=dlg.scrollTop;viewFace();dlg.scrollTop=y;return 1},
- fcol(v){setFace(faceFor,{...faceOf(faceFor),c:v});const y=dlg.scrollTop;viewFace();dlg.scrollTop=y;return 1},
+ fkind(_,b){const f=faceOf(faceFor),k=b.dataset.x;faceNote='';if(k==='p'){takePhoto();return 1}setFace(faceFor,{k,c:f.c,v:k==='c'?Object.keys(CAST)[hash(pkey(faceFor))%14]:'',w:f.w});viewFace();return 1},
+ fpick(_,b){setFace(faceFor,{...faceOf(faceFor),k:'c',v:b.dataset.x});redoFace();return 1},
+ fcol(v){setFace(faceFor,{...faceOf(faceFor),c:v});redoFace();return 1},
+ flook(_,b){const f=faceOf(faceFor);setFace(faceFor,{...f,w:{...f.w,[b.dataset.x]:b.dataset.y}});redoFace();return 1},
+ fwatch(){showWin([faceFor],[faceOf(faceFor)]);return 1},
  fdone(){if(faceBack)return act.dback();dlg.close();return 1},
  stats(){viewStats();return 1},
  online(){viewOnline();return 1},
@@ -1220,7 +1267,7 @@ document.addEventListener('click',e=>{
 function tap(b){
  if(!b.isConnected)return;
  const a=b.dataset.a;
- if(!['max','es','ord','fpick','fcol'].includes(a)){const t=Date.now();if(t-lastTap<300)return;lastTap=t} // stops a double tap filling in the next player
+ if(!['max','es','ord','fpick','fcol','flook'].includes(a)){const t=Date.now();if(t-lastTap<300)return;lastTap=t} // stops a double tap filling in the next player
  if(['suit','took','next','over','esave','carry'].includes(a))redos=[];
  trailTo(a,b.dataset);const stay=act[a](+b.dataset.v,b);
  if(S.game&&!draft&&['v','suit','undo','redo','took','next','over','esave'].includes(a))S.game.last=Date.now();
@@ -1291,7 +1338,7 @@ function boot(d){
  if(navigator.standalone||matchMedia('(display-mode:standalone)').matches)document.documentElement.classList.add('home');
  bootAt=S.at;settle();render();if(APP){try{bk=JSON.parse(localStorage.getItem(BK))}catch{}bkSoon(1000);spBack();spPoll();const again=()=>{$('#npl').dataset.t='';showTrack()};addEventListener('resize',again);addEventListener('relook',again);matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change',again);document.fonts?.ready.then(again)}
  if(S.edit?.draft)S.edit=null;if(S.edit&&S.game)openDlg(viewEdit());
- enterApp(back);
+ enterApp(back);if(typeof WinnerScene!=='undefined')WinnerScene.ready();
  if(window.claude?.use)connect();
  if(APP){let off=false;try{off=localStorage.getItem(PKEY)==='0'}catch{}if(!off)phonesOn()} // on unless it was turned off, so the code on every page always works
 }

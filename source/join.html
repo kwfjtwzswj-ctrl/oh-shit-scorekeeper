@@ -4,18 +4,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070304"><meta name="robots" content="noindex"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <style>/*STYLE*/
-.pick{display:grid;gap:.625rem;margin-top:1.125rem;max-width:26.25rem}.pick button{background:var(--glass);color:var(--core);font-size:1.625rem;min-height:3.875rem;box-shadow:var(--lit)}
+.top .mef{padding:0;min-height:0;background:none;box-shadow:none;clip-path:none;margin:0 .5rem 0 0;--z:2.6rem}.pick{display:grid;gap:.625rem;margin-top:1.125rem;max-width:26.25rem}.pick button{background:var(--glass);color:var(--core);font-size:1.625rem;min-height:3.875rem;box-shadow:var(--lit)}
 .felt .ppl .me span{text-decoration:underline;text-underline-offset:3px}.off{background:#1b1315;padding:.5rem .875rem;border-radius:.5rem;margin-bottom:.75rem}
-</style></head><body><main id="app"></main><dialog id="dlg" aria-label="Text and sound"></dialog>
+</style></head><body><main id="app"></main><dialog id="dlg" aria-label="Options"></dialog>
 <script src="peerjs.min.js"></script>
 <script>
 {
-/* A player's own phone. It shows what the scorekeeper's phone sends and can send back one thing: this player's call.
+/* A player's own phone. It shows what the scorekeeper's phone sends and can send back two things: this player's call, and how their avatar and win look.
    build_app.py fills in the shared pieces from index.html. */
 const $=s=>document.querySelector(s),app=$('#app'),dlg=$('#dlg'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /*SHARED*/
 const CODE=location.hash.slice(1),GOOD=/^[a-z2-9]{10}([a-z2-9]{16})?$/.test(CODE),ID='ohshit-'+CODE.slice(0,10),SEAL=CODE.slice(10),SEAT='ohshit-seat-'+CODE.slice(0,10);
-let g=null,seat=null,link='wait',sent=null,peer=null,conn=null,tries=[],heard=0,last='',timer=null,line=null,lining=false,asked=0,absent=false,since=Date.now(),beat=0;
+let g=null,seat=null,link='wait',sent=null,peer=null,conn=null,tries=[],heard=0,last='',timer=null,line=null,lining=false,asked=0,absent=false,since=Date.now(),beat=0,face=null,pend=null,nth=0; // face: {seat,name,photo,f}, this player's; pend: a change the scorekeeper's device hasn't answered yet
 try{seat=JSON.parse(localStorage.getItem(SEAT))}catch{} // {i,name}
 const int=(x,m=9999)=>Number.isInteger(x)&&Math.abs(x)<=m;
 /* everything from the other phone is checked before it is drawn */
@@ -26,6 +26,7 @@ function clean(x){
  const sheet=(Array.isArray(x.sheet)?x.sheet:[]).slice(0,60).filter(q=>q&&int(q.h,52)&&row(q.bid)&&row(q.took)&&row(q.got)&&row(q.run)).map(q=>({...q,suit:q.suit in SUIT?q.suit:null}));
  return{...x,sheet,names:x.names.map(v=>String(v).slice(0,16)),suit:x.suit in SUIT?x.suit:null};
 }
+const cleanMe=m=>int(m.seat)&&typeof m.name==='string'&&m.f&&typeof m.f==='object'&&goodFace(m.f.k==='p'?{...m.f,k:'i'}:m.f)?{seat:m.seat,name:m.name.slice(0,16),photo:!!m.photo,win:m.win===true,f:{k:m.f.k,c:m.f.c,v:m.f.k==='c'?m.f.v:'',w:lookOf(m.f.w)}}:null;
 const age=()=>Date.now()-since;
 const WHY=()=>age()<6000?'One moment…'
  :!peer?.open&&!line?.open?'This phone can’t reach the linking service. Check its Wi-Fi or signal.'
@@ -41,8 +42,8 @@ function view(me){
  if(!GOOD)return '<h1>This link isn’t complete</h1><p class="sub">Scan the code on the scorekeeper’s screen again.</p>';
  if(!g)return link==='on'?'<h1>You’re in</h1><p class="sub">The game shows here when the scorekeeper sets it up.</p>':`<h1>Joining the game</h1><p class="sub" role="status">${WHY()}</p>${age()>7000?'<button class="main" data-again>Try again</button>':''}`;
  if(me===null)return `<h1>Who are you?</h1><div class="pick">${g.names.map((n,i)=>`<button data-seat="${i}">${esc(n)}</button>`).join('')}</div>`;
- const N=i=>esc(g.names[i]),top=`<div class="top">${brand(`${N(me)}, round ${g.r+1} of ${g.of}`)}<button data-sheet>Scores</button><button data-text>Settings</button></div>`;
- if(g.stage==='trump')return `${top}<h1>${g.dealer===me?'You deal':N(g.dealer)+' deals'} ${g.h}</h1><p class="sub">Trumps come next.</p>`;
+ const N=i=>esc(g.names[i]),my=face&&face.seat===me&&face.name===g.names[me]?face:null,top=`<div class="top">${my?`<button class="fb mef" data-a="me" aria-label="Your avatar${my.win?' and winning scene':''}">${avatar(my.name,my.f)}</button>`:''}${brand(`${N(me)}, round ${g.r+1} of ${g.of}`)}<button data-sheet>Scores</button><button data-text>Settings</button></div>`;
+ if(g.stage==='trump')return `${top}<h1>${g.dealer===me?'You deal':N(g.dealer)+' deals'} ${g.h}</h1><p class="sub">Trumps come next.</p>${my?`<button class="line" data-a="me">My avatar${my.win?' and winning scene':''}</button>`:''}`;
  if(g.stage==='bid'){
   const turn=g.turn===me,called=g.bid.reduce((a,b)=>a+(b??0),0),no=g.ok.indexOf(false),done=g.order.filter(i=>g.bid[i]!==null).pop();
   return `${top}<div class="hero">${trump()}<div><span class="num">${called} <small>of ${g.h}</small></span><p>tricks called</p></div></div>
@@ -98,17 +99,36 @@ function got(c,m){
  if(!m)return;
  if(c!==conn){if(link==='on')return;conn=c;for(const x of tries.splice(0,tries.length,c))if(x!==c)x.close()}
  heard=Date.now();clearTimeout(timer);const was=link;link='on';absent=false;
- if(m.t==='table'){g=clean(m.g);sent=null;render();hi()}else if(was!=='on')render();
+ if(m.t==='me')gotFace(m);else if(m.t==='table'){g=clean(m.g);sent=null;render();hi()}else if(was!=='on')render();
 }
+/* this player's avatar and winning scene. The scorekeeper's device keeps them; a change shows here at once and is sent again if the link drops first */
+const faceOn=()=>dlg.open&&dlg.dataset.is==='face';
+function viewFace(){if(!face)return dlg.close();const y=faceOn()?dlg.scrollTop:0;dlg.dataset.is='face';dlg.innerHTML=facePage(face.name,face.f,face.photo,face.f.k==='p'?'<p class="note">Your photo is on the scorekeeper’s device.</p>':'',face.win);if(!dlg.open)dlg.showModal();dlg.scrollTop=y}
+const sendFace=()=>{if(conn?.open)conn.send({t:'face',seat:face.seat,name:face.name,n:pend,f:face.f})};
+function change(f){face={...face,f:{...face.f,...f}};pend=++nth;sendFace();viewFace();render()}
+function gotFace(m){
+ const x=cleanMe(m);if(!x)return;const same=face&&x.seat===face.seat&&x.name===face.name;
+ if(same&&pend!==null){if(m.n===undefined)return sendFace();if(m.n!==pend)return}
+ pend=null;const was=JSON.stringify(face);face=x;if(JSON.stringify(x)===was)return;render();if(faceOn())same?viewFace():dlg.close();
+}
+const faceAct={
+ me(){viewFace();if(typeof WinnerScene==='undefined')need('winner-scene.js').then(()=>{WinnerScene.ready();if(faceOn())viewFace()},()=>{})},
+ fkind(d){change({k:d.x,v:d.x==='c'?Object.keys(CAST)[hash(pkey(face.name))%14]:''})},
+ fpick(d){change({k:'c',v:d.x})},
+ fcol(d){change({c:+d.v})},
+ flook(d){change({w:{...face.f.w,[d.x]:d.y}})},
+ fwatch(){showWin([face.name],[face.f])},
+ fdone(){dlg.close()}
+};
 function drop(){const slow=conn?.slow;link='off';conn=null;tries=tries.filter(x=>!x.done);sent=null;since=Date.now();asked=0;render();setTimeout(other,slow?0:3500)}
-setInterval(()=>{beat++;if(link!=='on'){if(!g)render();if(age()>3000)other();return}if(!conn.slow||beat%2===0)hi();if(Date.now()-heard>(conn.slow?50000:13000)){drop();join()}},4000);
+setInterval(()=>{beat++;if(link!=='on'){if(!g)render();if(age()>3000)other();return}if(!conn.slow||beat%2===0)hi();if(pend!==null&&(!conn.slow||beat%2===0))sendFace();if(Date.now()-heard>(conn.slow?50000:13000)){drop();join()}},4000);
 setTimeout(other,3500);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(link!=='on'||Date.now()-heard>6000)){const l=line;line=null;setTimeout(()=>l?.close(),400);if(peer?.open){peer.disconnect();peer.reconnect()}drop();join()}});
 const showSheet=()=>{if(!g)return dlg.close();dlg.dataset.is='sheet';dlg.innerHTML=scores(mine())+'<button class="go" data-shut>Back to the game</button>';if(!dlg.open){dlg.showModal();dlg.scrollTop=0}};
 const showLook=()=>{dlg.dataset.is='look';$('#dlg').innerHTML=viewLook()+(mine()===null?'':`<button class="line" style="margin-top:1.5rem" data-leave>I’m not ${esc(g.names[mine()])}</button>`)+'<button class="go" data-shut>Done</button>';if(!$('#dlg').open)$('#dlg').showModal()};
 document.addEventListener('click',e=>{const lk=e.target.closest('[data-look]');if(lk){const y=dlg.scrollTop;setLook(lk);showLook();dlg.scrollTop=y;$(`[data-to="${lk.dataset.to}"]`).focus();return}if(e.target.closest('[data-again]'))return location.reload();if(e.target.closest('[data-sheet]')){play();return showSheet()}if(e.target.closest('[data-text]'))return showLook();if(e.target.closest('[data-shut]'))return $('#dlg').close();const over=e.target.closest('.hx label'),b=over?over.previousElementSibling:e.target.closest('button');if(!b)return;play();if(over)setTimeout(()=>tap(b));else{navigator.vibrate?.(8);tap(b)}});
 function tap(b){
- if(!b.isConnected)return;const d=b.dataset;
+ if(!b.isConnected)return;const d=b.dataset;if(d.a!==undefined)return faceAct[d.a]?.(d);
  if(d.seat!==undefined)seat={i:+d.seat,name:g.names[+d.seat]};
  else if(d.leave!==undefined){seat=null;dlg.close()}
  else if(d.call!==undefined){if(sent!==null||!conn?.open)return;sent=+d.call;conn.send({t:'call',r:g.r,seat:mine(),v:sent});setTimeout(()=>{if(sent!==null){sent=null;render()}},5000)}
