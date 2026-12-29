@@ -157,6 +157,7 @@ input[type=checkbox]{width:1.625rem;height:1.625rem;min-height:0;accent-color:va
 .step{display:flex;align-items:center;flex:none}.step button{width:2.75rem;padding:0;font-size:1.5rem;border:1.5px solid var(--line)}.step output{width:2.5rem;text-align:center;font:700 1.625rem/1 var(--hand)}
 .go{display:block;background:#6d0c22;color:#fff;box-shadow:var(--lit);width:100%;padding:.75rem;margin-top:1.5rem;font-size:1.25rem}.go:disabled{opacity:.45}
 .line{border:1.5px solid var(--line);width:100%;margin-top:.625rem}
+.hrl{margin:.75rem 0 0}.hrl div{display:grid;grid-template-columns:5.25rem minmax(0,1fr);gap:.625rem;padding:.5rem 0;border-bottom:1px solid var(--line)}.hrl dt{color:var(--soft)}.hrl dd{margin:0;font-weight:700}.hrb{position:sticky;bottom:-1.25rem;margin:0 -.5rem -1.25rem;padding:.25rem .5rem 1.25rem;background:var(--bg)}.hrb .go{margin-top:.75rem}
 .note{color:var(--soft);font-size:.9375rem;margin-top:.5rem}
 .sheet{padding:1.5rem max(1rem,4vw) 3rem}.scroll{overflow-x:auto;margin-top:.75rem}
 table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed}
@@ -1188,6 +1189,20 @@ if(APP){
  });
 }
 
+/* ---------- a new game first shows its house rules, to be agreed ---------- */
+let agreed=null,askedAt=0; // what the pop-up's two buttons do
+function houseRules(rows,go,yes,change){
+ agreed={yes,change};askedAt=Date.now();
+ dlg.innerHTML=`<h2>House rules</h2><dl class="hrl">${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl><div class="hrb"><button class="go" data-a="hryes">${go}</button><button class="line" data-a="hrno">Change rules</button></div>`;
+ dlg.showModal();dlg.scrollTop=0;
+}
+const ourRules=()=>{const s=S.setup,h=PATTERN[s.pat].f(s.max);return[['Cards',`${PATTERN[s.pat].name}. ${pl(h.length,'round')}, biggest hand ${s.max}`],['Trumps',TRUMP[s.trump].name+(s.nt&&['random','seq'].includes(s.trump)?', with no-trump rounds':'')],['Scoring',SCORING[s.score].name],['Dealer',s.hook?'Calls can’t add up to the number of tricks':'Can call anything']]};
+/* to the settings on the start screen. After a finished game, that means setting the same table up again first */
+function toRules(){
+ if(S.game){useTable(S.game);S.setup.pick=true;putAway();save();render(true)}
+ setTimeout(()=>{$('#pat').closest('.f').scrollIntoView({block:'center'});$('#pat').focus({preventScroll:true})},60); // after the pop-up's closing has redrawn the page
+}
+
 /* ---------- events ---------- */
 let lastTap=0;
 const act={
@@ -1198,7 +1213,13 @@ const act={
  ord(v,b){const g=dlg.open?S.game:S.setup,o=[...(g.order||ORDER)],d=deck(g),i=d.indexOf(b.dataset.k),x=o.indexOf(d[i]),y=o.indexOf(d[i+v]);if(y<0)return 1;
   [o[x],o[y]]=[o[y],o[x]];g.order=o;if(g===S.game)S.setup.order=[...o];redraw();
   const q=k=>(dlg.open?dlg:app).querySelector(`[data-a=ord][data-k="${b.dataset.k}"][data-v="${k}"]`);(q(v).disabled?q(-v):q(v)).focus();return 1},
- start,v:enter,undo,redo,
+ start(){
+  const s=S.setup,seats=Array.from({length:s.n},(_,i)=>pkey(s.names[i]));
+  if(!S.game&&seats.some((k,i)=>k&&seats.indexOf(k)!==i))return start(); // two with one name: start() says so, and nothing is asked
+  houseRules(ourRules(),'Start game',()=>{start();save();render(true)},toRules);return 1},
+ hryes(){if(Date.now()-askedAt<350)return 1;const a=agreed;agreed=null;dlg.close();a?.yes();return 1},
+ hrno(){const a=agreed;agreed=null;dlg.close();a?.change();return 1},
+ v:enter,undo,redo,
  back(){ // one page back; before the first page of the game, the start screen
   const l=stepsOf(S.game),i=peekAt();peek=l[(i<0?l.length:i)-1]||null;if(!peek)act.leave()},
  step(v){peek={r:peek?peek.r:S.game.r,k:v}},
@@ -1208,7 +1229,7 @@ const act={
  suit(_,b){cur().suit=b.dataset.k;S.game.stage='bid'},
  next(){S.game.r++;begin()},
  over(){peek=null;dlg.close();const g=S.game;g.prev=g.stage;g.stage='over';winning()},
- again(){const g=S.game;keep(g);S.setup.names=[...g.names];S.setup.dealer=(g.dealer+g.r+1)%g.n;start()},
+ again(){const g=S.game;useTable(g);houseRules(ourRules(),'Start game',()=>{keep(g);start();save();render(true)},toRules);return 1},
  edit(v){const r=onTable().rounds[v];S.edit={draft:!!draft,r:v,bid:[...r.bid],took:[...r.took]};openDlg(as(onTable(),viewEdit));return 1},
  es(v,b){const e=S.edit,a=e[b.dataset.k],i=+b.dataset.i;a[i]=Math.min(onTable().rounds[e.r].h,Math.max(0,a[i]+v));const q=`[data-k="${b.dataset.k}"][data-i="${i}"][data-v="${v}"]`,y=dlg.scrollTop;openDlg(as(onTable(),viewEdit));dlg.querySelector(q).focus();dlg.scrollTop=y;return 1},
  esave(){const e=S.edit;Object.assign(onTable().rounds[e.r],{bid:e.bid,took:e.took});S.edit=null;dlg.close()},
@@ -1346,7 +1367,7 @@ const byLink=()=>/^#holdem$/i.test(location.hash);addEventListener('hashchange',
 if(byLink()&&typeof Holdem!=='undefined'&&typeof HoldemUI!=='undefined'){
  hd=HoldemUI.host($('#hd'),{
   load:()=>JSON.parse(localStorage.getItem(HDKEY)||'null'),save(s){try{localStorage.setItem(HDKEY,JSON.stringify(s))}catch{}},now:()=>Date.now(),
-  play,home(){seeMenu()},phones(){viewPhones()},qr:()=>APP&&peerWant?small:'',avatar:n=>avatar(n),people:()=>[...players().values()].sort((a,b)=>b.n-a.n).map(p=>p.name),changed(){tellAll()}});
+  play,ask:(rows,yes,change)=>houseRules(rows,'Deal',yes,change),home(){seeMenu()},phones(){viewPhones()},qr:()=>APP&&peerWant?small:'',avatar:n=>avatar(n),people:()=>[...players().values()].sort((a,b)=>b.n-a.n).map(p=>p.name),changed(){tellAll()}});
  $('#holdem').hidden=false;$('#holdem').addEventListener('click',()=>{if(!film.hidden)return;play();seeHoldem()});
  $('#ohshit').addEventListener('click',()=>{if(film.hidden)setGame(false)},true);
 }
