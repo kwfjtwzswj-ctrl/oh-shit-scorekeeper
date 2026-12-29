@@ -1340,8 +1340,10 @@ async function openGame(from){
 $('#ohshit').addEventListener('click',e=>{if(!film.hidden)return;const r=e.currentTarget.getBoundingClientRect();openGame(e.detail?[e.clientX,e.clientY]:[r.x+r.width/2,r.y+r.height/2])});
 film.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();film.click()}});
 addEventListener('resize',paintMenu);
-/* ---------- Texas Holdem: a second game, with its own rules (holdem.js) and screens (holdem-ui.js). Here it only borrows the phones, the names, the avatars and the tap sounds ---------- */
-if(typeof Holdem!=='undefined'&&typeof HoldemUI!=='undefined'){
+/* ---------- Texas Holdem: a second game, with its own rules (holdem.js) and screens (holdem-ui.js). Here it only borrows the phones, the names, the avatars and the tap sounds ----------
+   For now it is only there when the app is opened from its own link, ending in #holdem. Without that, hd stays null and the app is Oh Shit alone */
+const byLink=()=>/^#holdem$/i.test(location.hash);addEventListener('hashchange',()=>{if(byLink()&&!hd)location.reload()});
+if(byLink()&&typeof Holdem!=='undefined'&&typeof HoldemUI!=='undefined'){
  hd=HoldemUI.host($('#hd'),{
   load:()=>JSON.parse(localStorage.getItem(HDKEY)||'null'),save(s){try{localStorage.setItem(HDKEY,JSON.stringify(s))}catch{}},now:()=>Date.now(),
   play,home(){seeMenu()},phones(){viewPhones()},qr:()=>APP&&peerWant?small:'',avatar:n=>avatar(n),people:()=>[...players().values()].sort((a,b)=>b.n-a.n).map(p=>p.name),changed(){tellAll()}});
@@ -1351,12 +1353,12 @@ if(typeof Holdem!=='undefined'&&typeof HoldemUI!=='undefined'){
 function setGame(on){if(hdOn===on)return;hdOn=on;try{localStorage.setItem(HDKEY+'-on',on?'1':'0')}catch{}for(const x of phones.values()){x.seat=null;x.face=null}tellAll()}
 function seeHoldem(){setGame(true);const h=document.documentElement;h.classList.remove('menu');h.classList.add('hd');ks.hidden=true;$('#hd').hidden=false;hd.draw();scrollTo(0,0);if(APP)stayAwake()}
 /* a refresh, such as the app updating itself, comes back to the same place */
-const PLACE='ohshit-place';addEventListener('pagehide',()=>{try{sessionStorage.setItem(PLACE,JSON.stringify({at:Date.now(),p:!ks.hidden?'menu':!$('#hd').hidden?'holdem':film.hidden?'game':'sign'}))}catch{}});
-const place=()=>{try{const x=JSON.parse(sessionStorage.getItem(PLACE));return performance.getEntriesByType('navigation')[0]?.type==='reload'&&Date.now()-x.at<15000?x.p:''}catch{return''}};
+const PLACE='ohshit-place';addEventListener('pagehide',()=>{try{sessionStorage.setItem(PLACE,JSON.stringify({at:Date.now(),h:!!hd,p:!ks.hidden?'menu':!$('#hd').hidden?'holdem':film.hidden?'game':'sign'}))}catch{}});
+const place=()=>{try{const x=JSON.parse(sessionStorage.getItem(PLACE));return performance.getEntriesByType('navigation')[0]?.type==='reload'&&Date.now()-x.at<15000&&!!x.h===!!hd?x.p:''}catch{return''}};
 /* straight back to the table when a hand is going on, or when Spotify's sign-in is returning */
 const midGame=()=>!!S.game&&S.game.stage!=='over'&&Date.now()-S.game.last<3*3600e3;
 function enterApp(back){
- const p=place();if(hd&&!back&&!S.edit&&(p==='holdem'||hdOn&&hd.live()&&p!=='menu')){film.hidden=true;return seeHoldem()}
+ const p=place();if(hd&&p!=='menu'&&p!=='game'){film.hidden=true;return seeHoldem()}
  if(typeof Openings==='undefined'||back||S.edit||p==='game'||midGame()){setGame(false);film.hidden=true;return}
  if(p==='menu'){film.hidden=true;inked().then(paintMenu);return seeMenu()}
  openApp();
