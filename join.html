@@ -277,7 +277,7 @@ const MOVE={
  S:e=>turn(e,900,a=>`perspective(200px) rotateX(${a}deg)`),
  C:e=>turn(e,2000,a=>`rotate(${a}deg)`)
 };
-/* ---------- avatars: a neon character, an initial or a photo. Kept on the scorekeeper's device, never backed up. A player's phone can change its own player's character, initial, colour and winning scene; photos never leave this device ---------- */
+/* ---------- avatars: a neon character, an initial or a photo. Kept on the scorekeeper's device, never backed up. A player's phone can change its own player's character, initial, photo, colour and winning scene there. A photo only ever travels from its player's phone to this device ---------- */
 /* each character: the outline, then the lines drawn over it */
 const dot=(x,y)=>`M${x} ${y}h.01`,ring=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
 const CAST={
@@ -323,6 +323,30 @@ async function showWin(names,fs){
  }catch(e){console.warn('Winner scene:',e)}
  box.close();box.remove();
 }
+/* the photo in the big circle: drag, pinch or slide to choose the part that shows. x and y are the middle of that part, z the zoom */
+const cutPhoto=(m,f,c)=>{const w=m.naturalWidth,h=m.naturalHeight,d=Math.min(w,h)/f.z;f.x=Math.min(1-d/2/w,Math.max(d/2/w,f.x));f.y=Math.min(1-d/2/h,Math.max(d/2/h,f.y));c.getContext('2d').drawImage(m,f.x*w-d/2,f.y*h-d/2,d,d,0,0,c.width,c.height)};
+const sheetOf=n=>{const c=document.createElement('canvas');c.width=c.height=n;return c};
+async function movePhoto(n,f){
+ const m=new Image(),at={x:f.x??.5,y:f.y??.5,z:f.z||1},zoom=$('#zoom'),big=sheetOf(384),on=new Map();zoom.value=at.z;m.src=f.o||f.v;try{await m.decode()}catch{return}
+ const old=dlg.querySelector('.bigav img');if(!old||!zoom.isConnected)return;
+ const show=()=>{cutPhoto(m,at,big);zoom.value=at.z},save=()=>{const c=sheetOf(192);cutPhoto(m,at,c);if(!setFace(n,{...faceOf(n),v:c.toDataURL('image/jpeg',.82),o:f.o||f.v,...at}))$('#fn').textContent='There’s no room left to keep that.'};
+ const move=(dx,dy)=>{const k=Math.min(m.naturalWidth,m.naturalHeight)/at.z;at.x-=dx*k/m.naturalWidth;at.y-=dy*k/m.naturalHeight;show()},gap=()=>{const[a,b]=[...on.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1};
+ const scale=z=>{at.z=Math.min(4,Math.max(1,z));show()};
+ big.tabIndex=0;big.setAttribute('role','img');big.setAttribute('aria-label','Photo. Use the arrow keys to move it');show();old.replaceWith(big);
+ big.onpointerdown=e=>{on.set(e.pointerId,{x:e.clientX,y:e.clientY});big.setPointerCapture(e.pointerId)};
+ big.onpointermove=e=>{const p=on.get(e.pointerId);if(!p)return;const was=on.size===2&&gap(),r=big.clientWidth*on.size,dx=(e.clientX-p.x)/r,dy=(e.clientY-p.y)/r;p.x=e.clientX;p.y=e.clientY;if(was)scale(at.z*gap()/was);move(dx,dy)};
+ big.onpointerup=big.onpointercancel=e=>{if(on.delete(e.pointerId)&&!on.size)save()};
+ big.onkeydown=e=>{const d={ArrowLeft:[-.05,0],ArrowRight:[.05,0],ArrowUp:[0,-.05],ArrowDown:[0,.05]}[e.key];if(d){e.preventDefault();move(...d);save()}};
+ zoom.oninput=()=>scale(+zoom.value);zoom.onchange=save;
+}
+/* a photo is kept small, whole, so that it can be moved again later, along with the part that shows */
+async function readPhoto(file){
+ const u=URL.createObjectURL(file),m=new Image();m.src=u;try{await m.decode()}finally{URL.revokeObjectURL(u)}
+ const k=Math.min(1,560/Math.max(m.naturalWidth,m.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(m.naturalWidth*k));c.height=Math.max(1,Math.round(m.naturalHeight*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(m,0,0,c.width,c.height);
+ const at={x:.5,y:.4,z:1},v=sheetOf(192),o=c.toDataURL('image/jpeg',.8),q=new Image();q.src=o;await q.decode();cutPhoto(q,at,v);return{v:v.toDataURL('image/jpeg',.82),o,...at};
+}
+const askPhoto=done=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>i.files[0]&&readPhoto(i.files[0]).then(done,()=>done(null));i.click()};
+const photoTools=note=>`<p class="note" id="mvn">Drag the photo to move it.</p><div class="zm"><label for="zoom">Zoom</label><input type="range" id="zoom" min="1" max="4" step=".01"></div><button class="line" data-a="fkind" data-x="p">Change the photo</button><p class="note">${note}</p>`;
 /* ---------- the winner's screen, as over the top as it gets: a crown, the name in giant tubes, fireworks of suits and chasing lights ---------- */
 const PARTY=[['#ff4f73','#ff1f4b','#ffe9ee'],['#3fcbff','#0a9dff','#e9fbff'],['#ffd24a','#ff9d00','#fff8df'],['#5cf09a','#00c853','#eafff2'],['#ff6be6','#e000c0','#ffeafb']];
 const CROWN='<path d="M3.500 19.500 2 7.500l5.700 4.300L12 4l4.300 7.800L22 7.500l-1.500 12Z"/>';
@@ -450,7 +474,7 @@ class Relay{
 }
 
 const CODE=location.hash.slice(1),GOOD=/^[a-z2-9]{10}([a-z2-9]{16})?$/.test(CODE),ID='ohshit-'+CODE.slice(0,10),SEAL=CODE.slice(10),SEAT='ohshit-seat-'+CODE.slice(0,10);
-let g=null,door=null,seat=null,link='wait',sent=null,peer=null,conn=null,tries=[],heard=0,last='',timer=null,line=null,lining=false,asked=0,absent=false,since=Date.now(),beat=0,face=null,pend=null,nth=0; // face: {seat,name,photo,f}, this player's; door: {names,no} until the scorekeeper lets this phone in; pend: a change the scorekeeper's device hasn't answered yet
+let g=null,door=null,seat=null,link='wait',sent=null,peer=null,conn=null,tries=[],heard=0,last='',timer=null,line=null,lining=false,asked=0,absent=false,since=Date.now(),beat=0,face=null,pend=null,nth=0,snap=null,fresh=false,faceNote=''; // face: {seat,name,photo,f}, this player's; door: {names,no} until the scorekeeper lets this phone in; pend: a change the scorekeeper's device hasn't answered yet
 try{seat=JSON.parse(localStorage.getItem(SEAT))}catch{} // {i,name}
 let MYID='';try{MYID=localStorage.getItem('ohshit-phone')||'';if(!/^[a-z2-9]{20}$/.test(MYID))localStorage.setItem('ohshit-phone',MYID=rnd(20))}catch{MYID=rnd(20)} // how a scorekeeper's device knows this phone again
 const int=(x,m=9999)=>Number.isInteger(x)&&Math.abs(x)<=m;
@@ -462,7 +486,7 @@ function clean(x){
  const sheet=(Array.isArray(x.sheet)?x.sheet:[]).slice(0,60).filter(q=>q&&int(q.h,52)&&row(q.bid)&&row(q.took)&&row(q.got)&&row(q.run)).map(q=>({...q,suit:q.suit in SUIT?q.suit:null}));
  return{...x,sheet,names:x.names.map(v=>String(v).slice(0,16)),suit:x.suit in SUIT?x.suit:null};
 }
-const cleanMe=m=>int(m.seat)&&typeof m.name==='string'&&m.f&&typeof m.f==='object'&&goodFace(m.f.k==='p'?{...m.f,k:'i'}:m.f)?{seat:m.seat,name:m.name.slice(0,16),photo:!!m.photo,win:m.win===true,f:{k:m.f.k,c:m.f.c,v:m.f.k==='c'?m.f.v:'',w:lookOf(m.f.w)}}:null;
+const cleanMe=m=>int(m.seat)&&typeof m.name==='string'&&m.f&&typeof m.f==='object'&&goodFace(m.f.k==='p'?{...m.f,k:'i'}:m.f)?{seat:m.seat,name:m.name.slice(0,16),photo:!!m.photo,pic:Number.isInteger(m.pic)?m.pic:null,win:m.win===true,f:{k:m.f.k,c:m.f.c,v:m.f.k==='c'?m.f.v:'',w:lookOf(m.f.w)}}:null;
 const age=()=>Date.now()-since;
 const WHY=()=>age()<6000?'One moment…'
  :!peer?.open&&!line?.open?'This phone can’t reach the linking service. Check its Wi-Fi or signal.'
@@ -480,7 +504,7 @@ function view(me){
  if(door&&link==='on')return door.no?'<h1>The scorekeeper said no</h1><p class="sub">If that was a mistake, ask them, then try again.</p><button class="main" data-again>Try again</button>':!door.names?'<h1>Nearly there</h1><p class="sub">When the scorekeeper sets up the game, you pick your name here.</p>':me===null?picks(door.names):`<h1>Asking to join as ${esc(door.names[me])}</h1><p class="sub" role="status">The scorekeeper taps “Let in” on their screen. They only do this once for your phone.</p><button class="main" data-leave>I’m not ${esc(door.names[me])}</button>`;
  if(!g)return link==='on'?'<h1>You’re in</h1><p class="sub">The game shows here when the scorekeeper sets it up.</p>':`<h1>Joining the game</h1><p class="sub" role="status">${WHY()}</p>${age()>7000?'<button class="main" data-again>Try again</button>':''}`;
  if(me===null)return picks(g.names);
- const N=i=>esc(g.names[i]),my=face&&face.seat===me&&face.name===g.names[me]?face:null,top=`<div class="top">${my?`<button class="fb mef" data-a="me" aria-label="Your avatar${my.win?' and winning scene':''}">${avatar(my.name,my.f)}</button>`:''}${brand(`${N(me)}, round ${g.r+1} of ${g.of}`)}<button data-sheet>Scores</button><button data-text>Settings</button></div>`;
+ const N=i=>esc(g.names[i]),my=face&&face.seat===me&&face.name===g.names[me]?face:null,top=`<div class="top">${my?`<button class="fb mef" data-a="me" aria-label="Your avatar${my.win?' and winning scene':''}">${avatar(my.name,faceOf())}</button>`:''}${brand(`${N(me)}, round ${g.r+1} of ${g.of}`)}<button data-sheet>Scores</button><button data-text>Settings</button></div>`;
  if(g.stage==='trump')return `${top}<h1>${g.dealer===me?'You deal':N(g.dealer)+' deals'} ${g.h}</h1><p class="sub">Trumps come next.</p>${my?`<button class="line" data-a="me">My avatar${my.win?' and winning scene':''}</button>`:''}`;
  if(g.stage==='bid'){
   const turn=g.turn===me,called=g.bid.reduce((a,b)=>a+(b??0),0),no=g.ok.indexOf(false),done=g.order.filter(i=>g.bid[i]!==null).pop();
@@ -543,25 +567,40 @@ function got(c,m){
 }
 /* this player's avatar and winning scene. The scorekeeper's device keeps them; a change shows here at once and is sent again if the link drops first */
 const faceOn=()=>dlg.open&&dlg.dataset.is==='face';
-function viewFace(){if(!face)return dlg.close();const y=faceOn()?dlg.scrollTop:0;dlg.dataset.is='face';dlg.innerHTML=facePage(face.name,face.f,face.photo,face.f.k==='p'?'<p class="note">Your photo is on the scorekeeper’s device.</p>':'',face.win);if(!dlg.open)dlg.showModal();dlg.scrollTop=y}
-const sendFace=()=>{if(conn?.open)conn.send({t:'face',seat:face.seat,name:face.name,n:pend,f:face.f})};
-function change(f){face={...face,f:{...face.f,...f}};pend=++nth;sendFace();viewFace();render()}
+/* a photo taken on this phone. snap: {name,v,o,x,y,z}, kept here whole so that it can be moved again; only v, the small round part, is ever sent. fresh: the scorekeeper's device hasn't got it yet */
+const MINE='ohshit-photo';try{const m=JSON.parse(localStorage.getItem(MINE));if(m&&typeof m.name==='string'&&goodFace({k:'p',c:0,...m}))snap=m}catch{}
+const own=()=>!!snap&&snap.name===face.name&&(fresh||hash(snap.v)===face.pic);
+const faceOf=()=>face.f.k==='p'&&own()?{...face.f,v:snap.v,o:snap.o,x:snap.x,y:snap.y,z:snap.z}:face.f;
+function setFace(n,f){ // the photo has been chosen or moved
+ if(!face||face.name!==n)return true;snap={name:n,v:f.v,o:f.o,x:f.x,y:f.y,z:f.z};fresh=true;faceNote='';try{localStorage.setItem(MINE,JSON.stringify(snap))}catch{}
+ face={...face,f:{...face.f,k:'p',v:''}};pend=++nth;sendFace();render();return true;
+}
+function takePhoto(){const n=face.name;askPhoto(p=>{if(!face||face.name!==n)return;if(p)setFace(n,p);else faceNote='That picture couldn’t be opened. Try another.';if(faceOn())viewFace()})}
+function viewFace(){
+ if(!face)return dlg.close();const y=faceOn()?dlg.scrollTop:0,f=faceOf(),p=f.k==='p';dlg.dataset.is='face';
+ dlg.innerHTML=facePage(face.name,f,true,`${p?f.v?photoTools('Only the scorekeeper’s device gets your photo, scrambled on the way.'):'<p class="note">Your photo is on the scorekeeper’s device.</p><button class="line" data-a="fkind" data-x="p">Change the photo</button>':''}<p class="note" id="fn" role="status">${faceNote}</p>`,face.win);
+ if(!dlg.open)dlg.showModal();dlg.scrollTop=y;if(p&&f.v)movePhoto(face.name,f);
+}
+const sendFace=()=>{if(conn?.open)conn.send({t:'face',seat:face.seat,name:face.name,n:pend,f:face.f.k==='p'&&fresh?{...face.f,v:snap.v}:face.f})};
+function change(f){faceNote='';if(f.k&&f.k!=='p')fresh=false;face={...face,f:{...face.f,...f}};pend=++nth;sendFace();viewFace();render()}
 function gotFace(m){
  const x=cleanMe(m);if(!x)return;const same=face&&x.seat===face.seat&&x.name===face.name;
  if(same&&pend!==null){if(m.n===undefined)return sendFace();if(m.n!==pend)return}
- pend=null;const was=JSON.stringify(face);face=x;if(JSON.stringify(x)===was)return;render();if(faceOn())same?viewFace():dlg.close();
+ const held=!!face&&!!faceOf().o,lost=same&&fresh&&x.pic!==hash(snap.v),but=q=>JSON.stringify({...q,pic:0,photo:0}),was=JSON.stringify(face),alike=same&&but(face)===but(x);
+ pend=null;fresh=false;if(lost)faceNote='The scorekeeper’s device couldn’t keep that photo.';face=x;if(!lost&&JSON.stringify(x)===was)return;
+ render();if(faceOn()){if(!same)dlg.close();else if(lost||!alike||held!==!!faceOf().o)viewFace()} // a photo being moved is left under the finger
 }
 const faceAct={
  me(){viewFace();if(typeof WinnerScene==='undefined')need('winner-scene.js').then(()=>{WinnerScene.ready();if(faceOn())viewFace()},()=>{})},
- fkind(d){change({k:d.x,v:d.x==='c'?Object.keys(CAST)[hash(pkey(face.name))%14]:''})},
+ fkind(d){if(d.x==='p'&&(face.f.k==='p'||!face.photo))return takePhoto();change({k:d.x,v:d.x==='c'?Object.keys(CAST)[hash(pkey(face.name))%14]:''})},
  fpick(d){change({k:'c',v:d.x})},
  fcol(d){change({c:+d.v})},
  flook(d){change({w:{...face.f.w,[d.x]:d.y}})},
- fwatch(){showWin([face.name],[face.f])},
+ fwatch(){showWin([face.name],[faceOf()])},
  fdone(){dlg.close()}
 };
 function drop(){const slow=conn?.slow;link='off';conn=null;tries=tries.filter(x=>!x.done);sent=null;since=Date.now();asked=0;render();setTimeout(other,slow?0:3500)}
-setInterval(()=>{beat++;if(link!=='on'){if(!g)render();if(age()>3000)other();return}if(!conn.slow||beat%2===0)hi();if(pend!==null&&(!conn.slow||beat%2===0))sendFace();if(Date.now()-heard>(conn.slow?50000:13000)){drop();join()}},4000);
+setInterval(()=>{beat++;if(link!=='on'){if(!g)render();if(age()>3000)other();return}if(!conn.slow||beat%2===0)hi();if(pend!==null&&beat%(fresh?5:conn.slow?2:1)===0)sendFace();if(Date.now()-heard>(conn.slow?50000:13000)){drop();join()}},4000);
 setTimeout(other,3500);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(link!=='on'||Date.now()-heard>6000)){const l=line;line=null;setTimeout(()=>l?.close(),400);if(peer?.open){peer.disconnect();peer.reconnect()}drop();join()}});
 const showSheet=()=>{if(!g)return dlg.close();dlg.dataset.is='sheet';dlg.innerHTML=scores(mine())+'<button class="go" data-shut>Back to the game</button>';if(!dlg.open){dlg.showModal();dlg.scrollTop=0}};
