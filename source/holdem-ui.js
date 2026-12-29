@@ -178,9 +178,10 @@ function host(el,env){
   <button class="go tube lit gold" data-a="fresh">New game</button></div>`;
  }
  const $=s=>R.querySelector(s);
+ const asked=()=>({names:S.set.names.slice(0,S.set.n),chips:num(S.set.chips),sb:num(S.set.sb),bb:num(S.set.bb),money:money(),rules:S.set.rules});
  function check(){
   const s=S.set,how=$('#how'),b=$('#bad');if(how)how.hidden=!s.cash;if(!b)return;
-  const e=S.page==='set'?H.problem({names:s.names.slice(0,s.n),chips:num(s.chips),sb:num(s.sb),bb:num(s.bb),money:money(),rules:s.rules})||(s.cash===null?'Say whether you’re playing for real money.':''):H.blindProblem(num(s.sb),num(s.bb))||H.ruleProblem(s.rules,num(s.sb),num(s.bb));
+  const e=S.page==='set'?H.problem(asked())||(s.cash===null?'Say whether you’re playing for real money.':''):H.blindProblem(num(s.sb),num(s.bb))||H.ruleProblem(s.rules,num(s.sb),num(s.bb));
   b.textContent=e;$('#start').disabled=!!e&&!(S.page==='rules'&&S.from==='set');
  }
  /* the buttons beside something typed follow it, without redrawing the box being typed in */
@@ -201,6 +202,11 @@ function host(el,env){
   if(shown!==S.page){if(shown&&!el.hidden)scrollTo(0,0);shown=S.page}
  }
  const turn=p=>{S.page=p;save();draw();env.changed()};
+ /* what the pop-up shows before the first hand, and the deal once it's agreed */
+ function houseRules(){
+  const s=S.set,x=s.rules,m=money();return[['Betting',LIM[x.limit]+(x.straddle?', straddles allowed':', no straddles')],['Blinds',`${n(num(s.sb))} and ${n(num(s.bb))}, ${x.timer?`doubling every ${x.timer} minutes`:'changed when the host says'}`],['Antes',x.ante?`${n(x.ante)} from everyone, each hand`:'None'],['Chips',`${n(num(s.chips))} each, smallest chip ${n(x.chip)}`],['Out of chips',x.rebuy?'Buy back in':'Knocked out'],['Money',m?`${gbp(m.stake)} each, ${m.win==='all'?'last one standing takes it all':'cash in your chips'}`:'Just for fun']];
+ }
+ function deal(){let g;try{g=H.create({...asked(),now:env.now()})}catch{return check()}S.g=g;S.past=[];S.page='table';step()}
  const A={
   home:()=>env.home(),phones:()=>env.phones(),
   undo(){if(U.best.length){U.now=U.best.pop();return draw()}if(S.past.length){S.g=S.past.pop();S.page='table';step()}},
@@ -209,7 +215,7 @@ function host(el,env){
   rules(){S.from=S.page;turn('rules')},finish(){if(!busy())turn('close')},here(){U.here=!U.here;draw()},
   fresh(){const g=S.g;S.set={...S.set,n:g.players.length,names:Array.from({length:10},(_,i)=>g.players[i]?.name||''),rules:{...g.rules},sb:''+g.sb,bb:''+g.bb,cash:null,pounds:''};turn('set')},
   next(){go(g=>H.nextHand(g,env.now()))},award(){go(g=>H.award(g,H.showdown(g,[...U.best,U.now]).winners))},nextbest(){U.best.push(U.now);U.now=[];draw()},
-  start(){const s=S.set;let g;try{g=H.create({names:s.names.slice(0,s.n),chips:num(s.chips),sb:num(s.sb),bb:num(s.bb),money:money(),rules:s.rules,now:env.now()})}catch{return check()}S.g=g;S.past=[];S.page='table';step()},
+  start(){if(H.problem(asked())||S.set.cash===null)return check();env.ask(houseRules(),deal,A.rules)},
   blinds(){S.page='table';go(g=>H.change(g,num(S.set.sb),num(S.set.bb),S.set.rules))}
  };
  R.addEventListener('click',e=>{
