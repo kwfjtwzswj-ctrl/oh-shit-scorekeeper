@@ -41,6 +41,10 @@ button{cursor:pointer;border:0;border-radius:.5rem;padding:.5rem 1rem;font-weigh
 .card:active{translate:0 3px}
 .card:disabled{background:#ffffff0d;color:#ffffff80;box-shadow:none;text-shadow:none;cursor:default}.card:disabled i{display:none}
 .card.no::after{content:"";position:absolute;left:12%;right:12%;top:50%;height:3px;background:#fff;rotate:-35deg}
+/* letting players' phones in, and the page that asks to host */
+.knk{display:grid;gap:.5rem;background:#1b0a10;border-radius:.75rem;padding:.625rem .875rem;box-shadow:inset 0 0 0 2px var(--tube)}.knk div{display:flex;align-items:center;gap:.5rem}.knk b{flex:1;overflow-wrap:anywhere}.knk button{border:1.5px solid var(--line)}.knk .open{background:#5a0a1d;color:#fff;border-color:var(--tube)}
+#knock{position:fixed;z-index:8;left:50%;translate:-50%;bottom:calc(.75rem + env(safe-area-inset-bottom));width:min(30rem,calc(100% - 1.5rem))}#knock .knk{box-shadow:inset 0 0 0 2px var(--tube),0 .25rem 2rem #000}#phk{margin-top:.75rem}
+body:has(#knock .knk){padding-bottom:7rem}.door{--w1:32rem}.door>:not(.top){max-width:var(--w1)}.door .f{margin-top:1rem}.door .line{background:#0006;border-color:color-mix(in srgb,var(--tube) 55%,#0000);display:block}.door .main{max-width:var(--w1)}.line.asks{display:block;background:#5a0a1d;border-color:var(--tube);color:#fff;margin:1rem auto 0;max-width:38.75rem}
 /* read aloud, not shown */.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 [hidden]{display:none!important}
 .steps{display:flex;gap:.3125rem;list-style:none;margin:0 auto;padding:0}.felt .steps li{display:block;flex:1 1 auto;padding-bottom:0;padding-top:.3125rem;border-top:.25rem solid #ffffff38;font-size:min(1rem,4.4cqw);line-height:1.1;text-align:center;color:#ffffffa8}
@@ -245,7 +249,7 @@ body:has(.tricks)::before{background:#041019}
 #ks{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}.air #ks{padding-top:calc(var(--np) + var(--clock))}.menu body::before{content:none}
 button{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 </style></head><body>
-<canvas id="film" role="button" tabindex="0" aria-label="Tap to start"></canvas><div id="bar"></div><div class="np" id="np" hidden><a id="npl" target="_blank" rel="noopener"></a><button id="pause" data-a="pause"></button><button id="skip" data-a="skip" aria-label="Skip to the next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.2v13.6L15 12ZM16.500 5h2.500v14h-2.500Z"/></svg></button></div><main id="app"></main><section id="ks" aria-label="Keep Score" hidden><header><canvas id="logo" role="img" aria-label="Keep Score"></canvas><h2 tabindex="-1">Choose a game</h2><span id="ksq"></span></header><div class="games"><button class="game" id="ohshit" aria-label="Oh Shit"><canvas id="poster"></canvas></button></div></section><dialog id="dlg" aria-label="Game options"></dialog>
+<canvas id="film" role="button" tabindex="0" aria-label="Tap to start"></canvas><div id="bar"></div><div id="knock" role="status"></div><div class="np" id="np" hidden><a id="npl" target="_blank" rel="noopener"></a><button id="pause" data-a="pause"></button><button id="skip" data-a="skip" aria-label="Skip to the next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.2v13.6L15 12ZM16.500 5h2.500v14h-2.500Z"/></svg></button></div><main id="app"></main><section id="ks" aria-label="Keep Score" hidden><header><canvas id="logo" role="img" aria-label="Keep Score"></canvas><h2 tabindex="-1">Choose a game</h2><span id="ksq"></span></header><div class="games"><button class="game" id="ohshit" aria-label="Oh Shit"><canvas id="poster"></canvas></button></div></section><dialog id="dlg" aria-label="Game options"></dialog>
 <script src="openings.js"></script><script src="winner-scene.js"></script>
 <script>
 {
@@ -317,6 +321,7 @@ function undo(){
  else if(g.r>0){g.r--;back('took')} // straight to the last score: moving between pages is Back's job
 }
 function start(){
+ if(!canHost())return toStart();
  const s=S.setup,known=players(),seats=Array.from({length:s.n},(_,i)=>pkey(s.names[i])),twice=seats.find((k,i)=>k&&seats.indexOf(k)!==i);
  if(twice&&!S.game){$('#stn').scrollIntoView({block:'center'});$('#stn').textContent=`Two players are called ${s.names[seats.indexOf(twice)].trim()}. Give one a different name, so their scores stay apart.`;return 1}
  s.names=s.names.map(x=>known.get(pkey(x))?.name??x);
@@ -367,11 +372,11 @@ const MOVE={
 const animate=()=>{if(!matchMedia('(prefers-reduced-motion:reduce)').matches)app.querySelectorAll('[data-move]').forEach(e=>MOVE[e.dataset.move](e))};
 
 /* the start screen: a new game, one to carry on with, or one to look back at */
-const row3=()=>`<div class="lk three">${players().size?'<button data-a="stats">Stats</button><button data-a="players">Players</button>':''}${APP?'<button data-a="bkp">Backup</button>':''}</div>`;
+const row3=()=>`<div class="lk three">${players().size?'<button data-a="stats">Stats</button><button data-a="players">Players</button>':''}${APP?'<button data-a="bkp">Backup</button>':''}${host.admin?'<button data-a="hosts">Hosts</button>':''}</div>`;
 function viewHome(){
  const T=tables(),named=g=>T.get(group(g.names))?.title,all=saved(),who=g=>esc(g.names.map((_,i)=>nm(i,g)).join(', ')),
  col=(kind,h,none,a)=>`<div class="col"><h2>${h}</h2>${a.slice(0,2).map(g=>`<button class="gc" data-a="open" data-id="${esc(g.id)}"><b>${kind==='done'?esc(gist(g)):who(g)}</b><span>${kind==='done'?who(g):esc(gist(g))}</span><small>${named(g)?esc(named(g))+' · ':''}${esc(when(g.last))}</small></button>`).join('')||`<p class="sub">${none}</p>`}${a.length?`<button class="more" data-a="all" data-x="${kind}">${a.length>2?`See all ${a.length}`:'See or delete'}</button>`:''}</div>`;
- return `<section class="felt start"><div class="top">${brand()}<button data-a="home">Menu</button><button data-a="look">Settings</button>${mini()}</div><h1 class="vh" tabindex="-1">Oh Shit</h1><button class="main newg" data-a="pick">New game</button><div class="cols">${col('part','Resume a game','No games part-played.',all.filter(g=>g.stage!=='over'))}${col('done','Completed games','None finished yet.',all.filter(g=>g.stage==='over'))}</div>${row3()}</section>`;
+ return `<section class="felt start"><div class="top">${brand()}<button data-a="home">Menu</button><button data-a="look">Settings</button>${mini()}</div><h1 class="vh" tabindex="-1">Oh Shit</h1>${asking().length?`<button class="line asks" data-a="hosts">${asking().length===1?`${esc(asking()[0].name)} is asking to host games`:`${asking().length} people are asking to host games`}</button>`:''}<button class="main newg" data-a="pick">New game</button><div class="cols">${col('part','Resume a game','No games part-played.',all.filter(g=>g.stage!=='over'))}${col('done','Completed games','None finished yet.',all.filter(g=>g.stage==='over'))}</div>${row3()}</section>`;
 }
 // <shared faces>
 /* ---------- avatars: a neon character, an initial or a photo. Kept on the scorekeeper's device, never backed up. A player's phone can change its own player's character, initial, photo, colour and winning scene there. A photo only ever travels from its player's phone to this device ---------- */
@@ -489,6 +494,7 @@ function useTable(g){ // same seats and rules as last time, and the deal moves o
 const reseat=()=>{if($('#fd')){$('#fd').textContent=firstDeal();$('#tp').innerHTML=tablePic(Array.from({length:S.setup.n},(_,i)=>nm(i,null)),S.setup.dealer)}for(const b of app.querySelectorAll('[data-a=face][data-i]'))b.innerHTML=avatar(nm(+b.dataset.i,null))};
 const firstDeal=()=>`${nm(S.setup.dealer,null)} deals first.`;
 function viewSetup(){
+ if(!canHost())return viewDoor();
  const s=S.setup;
  if(!s.n)return s.pick||!saved().length?viewNew():viewHome();
  const idx=Array.from({length:s.n},(_,i)=>i);
@@ -666,10 +672,10 @@ function viewEdit(){
 }
 function viewMenu(){
  const g=S.game;
- return `<h2>Game</h2>${APP?'<button class="go" style="margin-top:.75rem" data-a="phones">Players’ phones</button>':''}<p class="note">Rename players</p>${g.names.map((x,i)=>`<div class="row"><input type="text" id="re${i}" data-re="${i}" maxlength="16" autocomplete="off" aria-label="Player ${i+1} name" value="${esc(x)}"></div>`).join('')}<div class="f"><label for="mode">Trumps</label><select id="mode" data-mode="1">${opts(TRUMP,g.trump||'off')}</select></div>${orderBox('ordg',g)}${cur().suit&&g.stage!=='over'?`<div class="f"><label for="fixs">Trumps this round</label><select id="fixs" data-fix="1">${opts(SUIT,cur().suit)}</select></div>`:''}<button class="line" style="margin-top:1.5rem" data-a="look">Text and sound</button>${APP?'<button class="line" data-a="spotify">Spotify ticker</button>':''}<button class="go" style="margin-top:.6rem" data-a="close">Done</button>${g.stage!=='over'&&g.rounds.some(full)?'<button class="line" data-a="over">Finish early and see the result</button>':''}<button class="line" data-a="games">Your games</button><button class="line" data-a="players">Players</button><button class="line" data-a="stats">Stats</button><button class="line" data-a="new">Start a new game</button><p class="note">This game is kept under Your games.</p>`;
+ return `<h2>Game</h2>${APP?'<button class="go" style="margin-top:.75rem" data-a="phones">Players’ phones</button>':''}<p class="note">Rename players</p>${g.names.map((x,i)=>`<div class="row"><input type="text" id="re${i}" data-re="${i}" maxlength="16" autocomplete="off" aria-label="Player ${i+1} name" value="${esc(x)}"></div>`).join('')}<div class="f"><label for="mode">Trumps</label><select id="mode" data-mode="1">${opts(TRUMP,g.trump||'off')}</select></div>${orderBox('ordg',g)}${cur().suit&&g.stage!=='over'?`<div class="f"><label for="fixs">Trumps this round</label><select id="fixs" data-fix="1">${opts(SUIT,cur().suit)}</select></div>`:''}<button class="line" style="margin-top:1.5rem" data-a="look">Text and sound</button>${APP?'<button class="line" data-a="spotify">Spotify ticker</button>':''}<button class="go" style="margin-top:.6rem" data-a="close">Done</button>${g.stage!=='over'&&g.rounds.some(full)?'<button class="line" data-a="over">Finish early and see the result</button>':''}<button class="line" data-a="games">Your games</button><button class="line" data-a="players">Players</button><button class="line" data-a="stats">Stats</button>${host.admin?`<button class="line" data-a="hosts">Hosts${asking().length?` (${asking().length} asking)`:''}</button>`:''}<button class="line" data-a="new">Start a new game</button><p class="note">This game is kept under Your games.</p>`;
 }
 /* the pop-ups opened one from another, so that Back returns to the one before */
-let dtrail=[];const PAGES=['menu','sheet','games','players','plname','stats','stat','online','phones','look','spotify','all','bkp','face','tname','del'],THEN={plsave:'players',plsame:'players',plapart:'players',plmerge:'players'};
+let dtrail=[];const PAGES=['menu','sheet','games','players','plname','stats','stat','online','phones','look','spotify','all','bkp','face','tname','del','hosts','hoff'],THEN={plsave:'players',plsame:'players',plapart:'players',plmerge:'players'};
 function trailTo(a,ds){if(!dlg.open)dtrail=[];const to=THEN[a]||a;if(!PAGES.includes(to))return;const i=dtrail.findIndex(t=>t.a===to);if(i>=0)dtrail.length=i+(to===a?0:1);if(to===a)dtrail.push({...ds})}
 function openDlg(h){dlg.innerHTML=h+(S.edit?'':'<button class="dbk" data-a="dback"><i aria-hidden="true">‹</i>Back</button>')+(!S.edit&&!draft&&(S.game||past||S.setup.n||S.setup.pick)?homeB:'');if(!dlg.open){dlg.showModal();dlg.scrollTop=0}}
 // <shared look>
@@ -911,7 +917,7 @@ async function connect(){
 }
 
 /* ---------- online backup (app build only) ----------
-   Every game is copied to a private Supabase table that only its signed-in owner can read. This device stays the one
+   Every game is copied to a private Supabase table that only the app's owner can read, once signed in. This device stays the one
    that matters: it works with no signal and catches up later. The key below is the public one, made to be seen. */
 const SB='https://ykrrwntxqiivuumkjvmu.supabase.co',SBKEY='sb_publishable_hnHK011JcpPdVBG9Z5Mj_Q_Bl3HsbWc',BK=KEY+'-online';
 let bk=null,bkTimer=null,bkBusy=false,bkFresh=null,bkMsg='',heads=null,curSeen='',curAt=0; // heads: id -> at, as last known online
@@ -924,7 +930,7 @@ async function bkToken(grant,body){ // true with a fresh token, false if refused
 }
 async function bkCall(path,o={},again=true){
  if(Date.now()>bk.until&&!await(bkFresh??=bkToken('refresh_token',{refresh_token:bk.refresh}).finally(()=>{bkFresh=null}))){bk={email:bk.email,last:bk.last};keepBk();throw'signin'}
- const r=await fetch(SB+'/rest/v1/games'+path,{...o,headers:{apikey:SBKEY,Authorization:'Bearer '+bk.access,'Content-Type':'application/json',...o.headers}});
+ const r=await fetch(SB+'/rest/v1/'+(path.startsWith('rpc/')?path:'games'+path),{...o,headers:{apikey:SBKEY,Authorization:'Bearer '+bk.access,'Content-Type':'application/json',...o.headers}});
  if(r.status===401&&again){bk.until=0;return bkCall(path,o,false)}
  if(!r.ok)throw r.status;return r;
 }
@@ -959,17 +965,113 @@ const bkSoon=(ms=4000)=>{if(!bk?.refresh)return;clearTimeout(bkTimer);bkTimer=se
 const bkLine=()=>bkMsg||(bk?.last?`Last backed up ${when(bk.last)}.`:bk?.refresh?'Backing up now…':'');
 function viewOnline(){
  openDlg(`<h2>Online backup</h2><p class="note" id="bkl" role="status">${esc(bkLine())}</p>${bk?.refresh?`<p class="note">Signed in as ${esc(bk.email||'')}. Every game backs up by itself while there’s signal.</p><button class="go" data-a="bknow">Back up now</button><button class="line" data-a="close">Done</button><button class="line" data-a="bkoff">Sign out</button>`
- :`<p class="note">Sign in once and every game is copied to your own private storage. Sign in on another device to see them there too.</p><form id="bkf"><div class="f"><label for="bke">Email</label><input type="email" id="bke" autocomplete="username" autocapitalize="off" value="${esc(bk?.email||'')}"></div><div class="f"><label for="bkp">Password</label><input type="password" id="bkp" autocomplete="current-password"></div><button class="go" data-a="bkin" type="button">Sign in</button></form><button class="line" data-a="close">Not now</button>`}`);
+ :`<p class="note">This is for the owner of Keep Score, who has the only login. Sign in once and every game is copied to private storage, ready for your other devices.</p><form id="bkf"><div class="f"><label for="bke">Email</label><input type="email" id="bke" autocomplete="username" autocapitalize="off" value="${esc(bk?.email||'')}"></div><div class="f"><label for="bkp">Password</label><input type="password" id="bkp" autocomplete="current-password"></div><button class="go" data-a="bkin" type="button">Sign in</button></form><button class="line" data-a="close">Not now</button>`}`);
 }
 async function bkSignIn(){
  const email=$('#bke').value.trim(),password=$('#bkp').value,say=t=>{const e=$('#bkl');if(e)e.textContent=t};
  if(!email||!password)return say('Please fill in both.');say('Signing in…');
  try{if(!await bkToken('password',{email,password}))return say('That email and password didn’t match.')}catch{return say('No answer. Check the signal and try again.')}
- heads=null;bkMsg='';bk.last=null;keepBk();viewOnline();bkSync();
+ heads=null;bkMsg='';bk.last=null;keepBk();viewOnline();bkSync();hostCheck();
 }
 document.addEventListener('submit',e=>{if(e.target.id==='bkf'){e.preventDefault();bkSignIn()}});
 addEventListener('online',()=>bkSoon(1500));
 document.addEventListener('visibilitychange',()=>{if(!bk?.refresh)return;if(document.visibilityState==='visible'){if(Date.now()-(bk.last||0)>60000)heads=null;bkSoon(1500)}else bkSync()});
+
+/* ---------- who may host (app build only) ----------
+   The owner says yes to each device once. After that it is remembered here, so the app opens with no signal. The list
+   itself is online, and only the owner's login can see or change it (source/database/hosts.sql). Players who join on their
+   phones never need this: the host lets them in. A game already going on is never interrupted, and old games can always be seen. */
+const HOSTKEY=KEY+'-host';let host={state:'none'},hostAll=null,hostNote='',hostBusy=false,hostTimer=null,hostGo=false,invite=''; // hostAll: the owner's list. invite: the code in the link this was opened with
+const keepHost=()=>{try{localStorage.setItem(HOSTKEY,JSON.stringify(host))}catch{}};
+const canHost=()=>!APP||!!host.admin||host.state==='yes';
+const owner=()=>esc(host.owner||'the owner');
+const asking=()=>(host.admin&&hostAll?.hosts||[]).filter(x=>x.state==='waiting');
+const thisIs=()=>/iPhone/.test(navigator.userAgent)?'iPhone':IOS?'iPad':/Android/.test(navigator.userAgent)?'Android':'Computer';
+async function hostCall(fn,body){const r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:SBKEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw r.status;return r.json()}
+const adminCall=async(fn,body={})=>(await bkCall('rpc/'+fn,{method:'POST',body:JSON.stringify(body)})).json();
+/* what the list says about this device. Not being on it at all never undoes an earlier yes; only the owner's no does */
+function hostSays(r){
+ const could=canHost(),was=JSON.stringify([host,hostNote]);
+ if(['none','waiting','yes','no'].includes(r.state)){if(r.state!=='none'||host.state!=='yes')host.state=r.state;if(r.name)host.name=String(r.name).slice(0,30)}
+ if(typeof r.owner==='string')host.owner=r.owner.slice(0,30);if(typeof r.wins==='boolean'&&r.wins!==winsOn)setWins(r.wins);
+ keepHost();if(could!==canHost())hostTurn();else if(!canHost()&&was!==JSON.stringify([host,hostNote]))doorAgain();
+}
+function adminSays(r){
+ const could=canHost(),n=asking().length;host.admin=r.admin===true;hostAll=host.admin&&Array.isArray(r.hosts)&&Array.isArray(r.invites)?r:null;hostSays({owner:r.owner,wins:r.wins});
+ if(!could&&canHost())hostTurn();if($('#hs'))$('#hs').innerHTML=hostList();else if(n!==asking().length&&!dlg.open&&!S.game&&!draft&&!past&&!S.setup.n)render();
+}
+async function hostCheck(){
+ clearTimeout(hostTimer);if(!APP||hostBusy)return;hostBusy=true;
+ try{if(bk?.refresh)adminSays(await adminCall('keep_admin'));if(!host.admin)hostSays(await hostCall('keep_check',{p_key:host.key}))}catch{} // no signal: whatever was last known stands
+ hostBusy=false;hostNext();
+}
+const hostNext=()=>{clearTimeout(hostTimer);if(document.visibilityState==='visible'&&(host.admin?bk?.refresh:host.state==='waiting'))hostTimer=setTimeout(hostCheck,host.admin?60000:15000)};
+/* just let in, or just stopped */
+function hostTurn(){
+ if(canHost()){hostNote='';if(phonesWanted())phonesOn();if(!S.game&&!past&&!draft){if(dlg.open)dlg.close();render();if(typeof Openings!=='undefined')openApp()}}
+ else if(!S.game){S.setup.n=null;S.setup.pick=false;if(!ks.hidden)seeGame();doorAgain()}
+}
+const doorAgain=()=>{if(!S.game&&!past&&!draft&&!dlg.open)render()};
+/* signing out leaves the device a host, but no longer the owner's */
+function hostOut(){if(host.admin)host.state='yes';host.admin=false;hostAll=null;keepHost()}
+const field=(id,label,max,v,x='')=>`<div class="f"><label for="${id}">${label}</label><input type="text" id="${id}" maxlength="${max}" autocomplete="off" value="${esc($('#'+id)?.value??v)}" ${x}></div>`; // whatever is typed survives the page being drawn again
+function viewDoor(){
+ const who=owner(),old=saved().length,code=`<h2 class="or2">Got an invite code?</h2>${field('dcode','Code',12,'','autocapitalize="characters" spellcheck="false"')}<button class="line" data-a="dcode">Use the code</button>`,
+ home=IOS&&!document.documentElement.classList.contains('home');
+ const [h,b]=invite?['You’re invited',`<p class="sub">Your invite works once, on one device. After that you can host games here whenever you like.</p>${home?`<p class="sub">Want Keep Score on your Home Screen? Add it there first, open it from there, and type this code: <b>${esc(invite.slice(0,4)+' '+invite.slice(4))}</b></p>`:''}<button class="main" data-a="dinv">Open Keep Score</button><button class="line" data-a="dnoinv">Ask ${who} instead</button>`]
+ :host.state==='waiting'?[`Waiting for ${who}`,`<p class="sub">You’ve asked${host.name?` as ${esc(host.name)}`:''}. This page opens by itself when ${who} says yes.</p><button class="main" data-a="dtell">Tell ${who} you’ve asked</button>${code}`]
+ :host.state==='no'?['You can’t host just now',`<p class="sub">${who[0].toUpperCase()+who.slice(1)} hasn’t said yes for this device. You can still join somebody else’s game by scanning the code on their screen.</p>${code}`]
+ :[`Ask ${who} first`,`<p class="sub">To host games here, you need a yes from ${who}. You only ask once on this device.</p>${home?'<p class="sub">Want Keep Score on your Home Screen? Add it there first, then ask from there.</p>':''}${field('dname','Your name',30,'')}${field('dby','Who sent you the link?',60,'')}<button class="main" data-a="dask">Ask ${who}</button>${code}`];
+ return `<section class="felt start door"><div class="top">${brand()}<button data-a="look">Settings</button></div><h1 tabindex="-1">${h}</h1>${old?`<p class="sub">Your ${pl(old,'game')} ${old===1?'is':'are'} safe on this device.</p><button class="line" data-a="all" data-x="every">See your games</button>`:''}${b}<p class="sub" id="dn" role="status">${esc(hostNote)}</p><p class="note">Just playing? Scan the code on the host’s screen. You don’t need to ask.</p><button class="line" data-a="online">Owner sign-in</button></section>`;
+}
+async function doorDo(f,what){
+ if(hostGo)return;hostGo=true;const say=t=>{hostNote=t;const e=$('#dn');if(e)e.textContent=t};say(what);
+ try{
+  const r=await f();hostNote='';
+  if(r.state==='badcode'||r.state==='usedcode'){invite='';cleanUrl();hostNote=r.state==='usedcode'?'That invite has already been used.':'That code didn’t work. It may be mistyped or out of date.';doorAgain()}
+  else if(r.state==='full')say('Too many people are asking just now. Please try again later.');
+  else{if(r.state==='yes'){invite='';cleanUrl()}hostSays(r);doorAgain()}
+ }catch{say('No answer. Check the signal and try again.')}
+ hostGo=false;hostNext();
+}
+const cleanUrl=()=>{if(/^#(invite|owner)=/.test(location.hash))history.replaceState(null,'',location.pathname)};
+const readInvite=()=>{const m=/^#invite=([A-Z2-9]{8})$/i.exec(location.hash);if(!m)return;if(canHost())cleanUrl();else invite=m[1].toUpperCase()};
+addEventListener('hashchange',()=>{if(APP){readInvite();doorAgain();readOwner()}});
+/* the owner's first sign-in: a link that works once (source/database/owner.sql), then a password of their own, which goes straight to the sign-in service and is never kept here */
+let first=null;
+function readOwner(){const q=new URLSearchParams(location.hash.slice(1)),code=q.get('owner'),email=q.get('email');if(/^[a-z2-9]{24}$/.test(code||'')&&email){first={code,email};viewOwner()}}
+function viewOwner(){openDlg(`<h2>Choose your password</h2><p class="note">This makes you the owner of Keep Score. Let your device save the password, so you never have to remember it.</p><form id="owf"><div class="f"><label for="owe">Email</label><input type="email" id="owe" autocomplete="username" readonly value="${esc(first.email)}"></div><div class="f"><label for="owp">New password</label><input type="password" id="owp" minlength="10" autocomplete="new-password"></div><p class="note" id="own" role="status">At least 10 letters, numbers or symbols.</p><button class="go" data-a="owset" type="button">Save password</button></form>`)}
+async function ownerSet(){
+ const p=$('#owp').value,say=t=>{const e=$('#own');if(e)e.textContent=t},was=bk;if(p.length<10)return say('That’s a little short. Please use at least 10.');if(hostGo)return;hostGo=true;say('Saving…');
+ try{
+  if(!await bkToken('password',{email:first.email,password:first.code}))say('This link has already been used. If you chose a password before, close this and sign in with it.');
+  else{
+   const r=await fetch(SB+'/auth/v1/user',{method:'PUT',headers:{apikey:SBKEY,Authorization:'Bearer '+bk.access,'Content-Type':'application/json'},body:JSON.stringify({password:p})});
+   if(r.ok){first=null;cleanUrl();heads=null;bkMsg='';openDlg(`<h2>You’re the owner</h2><p>Your password is saved, and this device is signed in.</p><p class="note">Using Keep Score from the Home Screen, or on another device? Open it there, tap Owner sign-in or Online backup, and sign in with the same email and password.</p><button class="go" data-a="owgo">Open Keep Score</button>`)}
+   else{bk=was;keepBk();say(r.status===422?'That password is too easy to guess. Please try a different one.':'That didn’t save. Please try again.')}
+  }
+ }catch{bk=was;keepBk();say('No answer. Check the signal and try again.')}
+ hostGo=false;
+}
+document.addEventListener('submit',e=>{if(e.target.id==='owf'){e.preventDefault();ownerSet()}});
+/* the owner's page */
+function hostList(){
+ if(!hostAll)return `<p class="note">${bk?.refresh?'Can’t reach the list just now. It shows here once there’s signal.':'Please sign in again, under Online backup, to see the list.'}</p>`;
+ const l=s=>hostAll.hosts.filter(x=>x.state===s),row=(x,info,btns)=>`<div class="gm"><div><b>${esc(x.name)}</b><span class="note">${info}</span></div>${btns}</div>`,b=(a,x,t,c='')=>`<button ${c} data-a="${a}" data-id="${esc(x.id)}" aria-label="${t}: ${esc(x.name)}">${t}</button>`,W=l('waiting'),Y=l('yes'),N=l('no');
+ return `${W.length?`<h3>Asking to host</h3>${W.map(x=>row(x,`${x.by?`Sent by ${esc(x.by)} · `:''}${esc(x.device)} · ${esc(when(x.asked))}`,b('hyes',x,'Yes','class="open"')+b('hno',x,'No'))).join('')}${W.length>4?'<button class="line" data-a="hnone">Say no to all of them</button>':''}`:'<p class="note">Nobody is asking to host.</p>'}
+ ${hostAll.invites.length?`<h3>Invites not used yet</h3>${hostAll.invites.map(x=>row(x,`Code ${esc(x.code.slice(0,4)+' '+x.code.slice(4))} · made ${esc(day(x.made))}, lasts 14 days`,b('hsend',x,'Send','class="open"')+b('hdrop',x,'Cancel'))).join('')}`:''}
+ <h3>Hosts</h3>${Y.map(x=>row(x,`${x.by?`Sent by ${esc(x.by)} · `:''}${esc(x.device)} · last here ${esc(day(x.seen))}`,b('hoff',x,'Remove'))).join('')||'<p class="note">Only you so far.</p>'}
+ ${N.length?`<details><summary>Turned down or removed (${N.length})</summary>${N.map(x=>row(x,x.by?`Sent by ${esc(x.by)}`:esc(x.device),b('hyes',x,'Let in'))).join('')}</details>`:''}`;
+}
+function viewHosts(){
+ openDlg(`<h2>Hosts</h2><p class="note">These people can run their own games. Their games stay on their own devices.</p><p class="note" id="hn" role="status"></p><div id="hs">${hostList()}</div>${hostAll?`<h3>Invite someone</h3><div class="f"><label for="hnew">Their name</label><input type="text" id="hnew" maxlength="30" autocomplete="off"></div><button class="line" data-a="hmake">Make an invite</button>`:''}<button class="go" data-a="close">Done</button>`);
+}
+async function hostDo(fn,body,then){const say=t=>{const e=$('#hn');if(e)e.textContent=t};say('One moment…');try{const r=await adminCall(fn,body);adminSays(r);say('');then?.(r)}catch(e){say(e==='signin'?'Please sign in again, under Online backup.':'That didn’t go through. Check the signal and try again.')}}
+function sendInvite(x){
+ const url=HOME+'#invite='+x.code,text=`${x.name}, here’s your invite to host games on Keep Score. It works once, on one device. If you’re asked for a code, it’s ${x.code.slice(0,4)} ${x.code.slice(4)}.`,say=t=>{const e=$('#hn');if(e)e.textContent=t};
+ if(navigator.share)navigator.share({title:'Keep Score',text,url}).catch(()=>{});else navigator.clipboard?.writeText(text+' '+url).then(()=>say('Invite copied. Paste it into a message.'),()=>say('The code is in the list below.'));
+}
+if(APP){addEventListener('online',()=>setTimeout(hostCheck,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')hostCheck();else clearTimeout(hostTimer)})}
 
 /* ---------- Spotify ticker (app build only) ----------
    Uses the owner's own Spotify developer app; its client ID and the sign-in stay on this device. Reads the current song and the next, and can pause or skip. */
@@ -1107,7 +1209,14 @@ class Relay{
  close(){if(!this.done)this.post('end');this.ended()}
 }
 // </shared>
-const PKEY=KEY+'-phones';let peer=null,peerWant=false,peerNote='',lock=null;const phones=new Map(); // conn -> {seat,seen}
+const PKEY=KEY+'-phones';let peer=null,peerWant=false,peerNote='',lock=null;const phones=new Map(); // conn -> {seat,seen,id,ok,no}: ok once this device has let that phone in
+/* a phone is let in once and remembered by the name it made up for itself. Until then it is told only who is playing, so its player can say who they are */
+let known={};try{known=JSON.parse(localStorage.getItem(PKEY+'-in'))||{}}catch{}
+const keepKnown=()=>{try{localStorage.setItem(PKEY+'-in',JSON.stringify(known))}catch{}};
+const knocks=()=>{const m=new Map();for(const x of phones.values())if(!x.ok&&!x.no&&x.id&&x.seat!==null&&S.game&&x.seat<S.game.n)m.set(x.id,{id:x.id,name:nm(x.seat)});return[...m.values()]};
+const knockBox=()=>{const k=knocks();return k.length?`<div class="knk">${k.map(x=>`<div><b>Let ${esc(x.name)} in?</b><button class="open" data-a="letin" data-id="${x.id}" aria-label="Let ${esc(x.name)} in">Let in</button><button data-a="keepout" data-id="${x.id}" aria-label="Don’t let ${esc(x.name)} in">No</button></div>`).join('')}${k.length>1?'<button class="open" data-a="letin">Let everyone in</button>':''}</div>`:''};
+function drawKnocks(){const h=knockBox();for(const e of[$('#knock'),$('#phk')])if(e&&e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}}
+function letIn(ids,yes){for(const[c,x]of phones)if(ids.includes(x.id)){x.ok=yes;x.no=!yes;if(yes)known[x.id]=S.game&&x.seat!==null?nm(x.seat):'';tell(c);tellFace(c)}if(yes)keepKnown();showPhones()}
 function code(){let c=null;try{c=localStorage.getItem(PKEY+'-code')}catch{} // 10 letters that find this device, then 16 that seal the second route
  if(!/^[a-z2-9]{26}$/.test(c||'')){c=(/^[a-z2-9]{10}$/.test(c||'')?c:rnd(10))+rnd(16);try{localStorage.setItem(PKEY+'-code',c)}catch{}}
  code=()=>c;return c}
@@ -1117,15 +1226,17 @@ function table(){
  return{names:g.names.map((_,k)=>nm(k)),order:order(),dealer:(g.dealer+g.r)%g.n,r:g.r,of:g.rounds.length,h:r.h,suit:r.suit||null,stage:holding&&g.stage==='over'?'done':g.stage,bid:r.bid,took:r.took,turn:g.stage==='bid'?i:null,ok:g.stage==='bid'?allowed(i).map(x=>x.ok):[],total:g.names.map((_,k)=>total(k)),got:g.names.map((_,k)=>pts(r,k)),
   sheet:shown().map(k=>{const q=g.rounds[k],f=full(q);return{h:q.h,suit:suitOf(k),now:k===g.r&&g.stage!=='over',bid:q.bid,took:q.took,got:g.names.map((_,i)=>f?pts(q,i):null),run:g.names.map((_,i)=>f?total(i,k):null)}})};
 }
-const tell=c=>{if(c.open)c.send({t:'table',g:table()})};
+const tell=c=>{if(!c.open)return;const me=phones.get(c);c.send(me?.ok?{t:'table',g:table()}:{t:'names',names:S.game?S.game.names.map((_,k)=>nm(k)):null,no:!!me?.no})};
 /* each phone is sent its own player's avatar and winning scene, whenever they differ from what it last heard. A photo is only mentioned, never sent: pic is its fingerprint, so a phone can tell whether it is the one it sent. n: the change this answers */
-/* one switch for every phone: whether players can choose their own winning scene there. Choices already made are kept. setWins is the only way to change it */
+/* one switch for every phone: whether players can choose their own winning scene there. Choices already made are kept. setWins is the only way to change it, and the owner's switch the only thing that asks for it */
 let winsOn=true;try{winsOn=localStorage.getItem(PKEY+'-wins')!=='0'}catch{}
 function setWins(on){winsOn=on;try{localStorage.setItem(PKEY+'-wins',on?'1':'0')}catch{}for(const c of phones.keys())tellFace(c)}
-document.addEventListener('change',e=>{if(e.target.id==='wins'){setWins(e.target.checked);play()}});
+/* only the owner sees the switch. It is kept online, and every host's device follows it */
+document.addEventListener('change',async e=>{if(e.target.id!=='wins')return;const on=e.target.checked,say=t=>{const n=$('#winn');if(n)n.textContent=t};play();setWins(on);say('Saving…');try{adminSays(await adminCall('keep_set_wins',{p_on:on}));say(WINN)}catch(x){setWins(!on);if($('#wins'))$('#wins').checked=!on;say(x==='signin'?'Please sign in again, under Online backup.':'That needs signal. Please try again.')}});
+const WINN='This is for every host’s games, not only yours.',phonesWanted=()=>{try{return localStorage.getItem(PKEY)!=='0'}catch{return true}};
 const photoOf=f=>f.k==='p'?f:f.ph;
 function tellFace(c,n){
- const me=phones.get(c),g=S.game;if(!me||!c.open||!g||me.seat===null||me.seat>=g.n)return;const name=nm(me.seat);if(unnamed(pkey(name)))return;
+ const me=phones.get(c),g=S.game;if(!me?.ok||!c.open||!g||me.seat===null||me.seat>=g.n)return;const name=nm(me.seat);if(unnamed(pkey(name)))return;
  const f=faceOf(name),m={t:'me',seat:me.seat,name,photo:!!photoOf(f),pic:f.k==='p'?hash(f.v):null,win:winsOn,f:{k:f.k,c:f.c,v:f.k==='c'?f.v:'',w:lookOf(f.w)}},key=JSON.stringify(m);
  if(n===undefined&&me.face===key)return;me.face=key;c.send({...m,n});
 }
@@ -1137,17 +1248,20 @@ async function newFace(name,f,by){ // a photo already here is put by, so that it
  if(!setFace(name,to,by))setFace(name,was,by); // no room for it
  if(dlg.open&&dlg.querySelector('.bigav')&&pkey(faceFor)===pkey(name))redoFace();
 }
-const tellAll=()=>{for(const c of phones.keys())tell(c)};
+const tellAll=()=>{for(const c of phones.keys())tell(c);drawKnocks()};
 function heard(c,m){
  const me=phones.get(c);if(!me||!m||typeof m!=='object')return;me.seen=Date.now();
  const g=S.game,seat=Number.isInteger(m.seat)&&g&&m.seat>=0&&m.seat<g.n?m.seat:null;
- if(m.t==='hi'){if(me.seat!==seat){me.seat=seat;showPhones()}tellFace(c);return}
- if(m.t==='face'){if(seat===null||seat!==me.seat||nm(seat)!==m.name||unnamed(pkey(m.name))||!Number.isInteger(m.n))return tell(c);me.q=(me.q||Promise.resolve()).then(()=>newFace(m.name,m.f,c)).catch(()=>{}).then(()=>tellFace(c,m.n));return} // one at a time, since a photo takes a moment to check
+ if(m.t==='hi'){
+  const first=!me.met;me.met=true;if(typeof m.id==='string'&&/^[a-z2-9]{20}$/.test(m.id))me.id=m.id;const was=me.ok;if(!me.ok&&!me.no&&me.id&&Object.hasOwn(known,me.id))me.ok=true;
+  if(me.seat!==seat){me.seat=seat;showPhones()}if(first||was!==me.ok){tell(c);showPhones()}tellFace(c);return}
+ if(!me.ok)return tell(c);
+ if(m.t==='face'){if(seat===null||seat!==me.seat||nm(seat)!==m.name||unnamed(pkey(m.name))||!Number.isInteger(m.n))return tell(c);me.q=(me.q||Promise.resolve()).then(()=>me.ok&&newFace(m.name,m.f,c)).catch(()=>{}).then(()=>tellFace(c,m.n));return} // one at a time, since a photo takes a moment to check
  if(m.t==='call'&&g&&g.stage==='bid'&&m.r===g.r&&seat!==null&&seat===who()&&Number.isInteger(m.v)){enter(m.v);g.last=Date.now();save();render()}
  else tell(c);
 }
 let line=null;const relays=new Map(); // second route: phone's name for itself -> Relay
-function greet(c){phones.set(c,{seat:null,seen:Date.now()});const gone=()=>{if(phones.delete(c))showPhones()};c.on('close',gone);c.on('error',gone);tell(c);showPhones()}
+function greet(c){phones.set(c,{seat:null,seen:Date.now(),id:null,ok:false,no:false,met:false});const gone=()=>{if(phones.delete(c))showPhones()};c.on('close',gone);c.on('error',gone);if(c.open)c.send({t:'ping'});showPhones()}
 function relayed(o){
  if(!peerWant||!/^[a-z2-9]{12}$/.test(o.src))return;const to=topic(o.src);let c=relays.get(o.src);
  if(o.k==='open'){if(c?.id===o.id)return;c?.ended();c=new Relay(line,to,'table',o.id);c.fresh(o);c.open=true;relays.set(o.src,c);greet(c)}
@@ -1174,7 +1288,7 @@ async function phonesOn(){
  p.on('disconnected',()=>{if(peerWant&&!p.destroyed)setTimeout(()=>{if(p.disconnected&&!p.destroyed&&peerWant)p.reconnect()},2000)});
  p.on('error',e=>{if(e.type==='peer-unavailable')return;peerNote='Can’t link up just now. Trying again…';showPhones();if(p.destroyed||e.type==='unavailable-id'){p.destroy();if(peer===p)peer=null;setTimeout(()=>peerWant&&phonesOn(),4000)}});
 }
-function phonesOff(){lineOff();peerWant=false;peerNote='';try{localStorage.setItem(PKEY,'0')}catch{}const p=peer;peer=null;setTimeout(()=>p?.destroy(),400);phones.clear();lock?.release?.().catch(()=>{});lock=null;drawMini()}
+function phonesOff(){lineOff();peerWant=false;peerNote='';try{localStorage.setItem(PKEY,'0')}catch{}const p=peer;peer=null;setTimeout(()=>p?.destroy(),400);phones.clear();drawKnocks();lock?.release?.().catch(()=>{});lock=null;drawMini()}
 async function stayAwake(){if(peerWant&&S.game&&!lock?.held&&document.visibilityState==='visible')try{const l=await navigator.wakeLock?.request('screen');if(l){lock=l;l.held=true;l.addEventListener('release',()=>{l.held=false})}}catch{}}
 /* the little code on every page. Drawn once, then reused each time the page is */
 let small='';
@@ -1183,10 +1297,10 @@ async function drawMini(){
  if(peerWant&&!small)try{await need('qrcode.js');const q=qrcode(0,'L');q.addData(joinUrl());q.make();small=q.createSvgTag({scalable:true,margin:2})}catch{}
  $('#ksq').innerHTML=mini();const e=app.querySelector('.qm'),t=app.querySelector('.top');if(e)peerWant?e.innerHTML=small:e.remove();else t?.insertAdjacentHTML('beforeend',mini());
 }
-const here=()=>{const seats=new Set([...phones.values()].map(x=>x.seat));return S.game?S.game.names.map((_,i)=>`<li>${esc(nm(i))}<span>${seats.has(i)?'joined':'not yet'}</span></li>`).join(''):''};
-function showPhones(){const e=$('#phl');if(e){e.innerHTML=here();$('#phn').textContent=!line?.open&&peerNote||'Ready. Scan this with each player’s camera.'}}
+const here=()=>{const seats=new Set([...phones.values()].filter(x=>x.ok).map(x=>x.seat));return S.game?S.game.names.map((_,i)=>`<li>${esc(nm(i))}<span>${seats.has(i)?'joined':'not yet'}</span></li>`).join(''):''};
+function showPhones(){drawKnocks();const e=$('#phl');if(e){e.innerHTML=here();$('#phn').textContent=!line?.open&&peerNote||'Ready. Scan this with each player’s camera.'}}
 async function viewPhones(){
- openDlg(`<h2>Players’ phones</h2><p class="note" id="phn" role="status"></p><div id="qr"></div><button class="go" data-a="share">Send the link instead</button><ul class="phl" id="phl"></ul><div class="row"><label for="wins">Players can choose their winning scene</label><input type="checkbox" id="wins" ${winsOn?'checked':''}></div><p class="note">Each player picks their name, then taps their own call on their turn. You can still enter anyone’s call here. Keep this screen on and the app open while you play.</p><button class="line" data-a="close">Back to the game</button><button class="line" data-a="unlink">Turn off players’ phones</button>`);
+ openDlg(`<h2>Players’ phones</h2><p class="note" id="phn" role="status"></p><div id="phk"></div><div id="qr"></div><button class="go" data-a="share">Send the link instead</button><ul class="phl" id="phl"></ul>${host.admin?`<div class="row"><label for="wins">Players can choose their winning scene</label><input type="checkbox" id="wins" ${winsOn?'checked':''}></div><p class="note" id="winn" role="status">${WINN}</p>`:''}<p class="note">Each player picks their name and you let their phone in, once. Then they tap their own call on their turn. You can still enter anyone’s call here. Keep this screen on and the app open while you play.</p><button class="line" data-a="close">Back to the game</button><button class="line" data-a="unlink">Turn off players’ phones</button>${Object.keys(known).length?'<button class="line" data-a="forget">Ask again about every phone</button>':''}`);
  showPhones();phonesOn();
  try{await need('qrcode.js');const q=qrcode(0,'M');q.addData(joinUrl());q.make();if($('#qr')){$('#qr').innerHTML=q.createSvgTag({scalable:true,margin:2});$('#qr svg').setAttribute('aria-label','QR code to join')}}catch{}
 }
@@ -1256,9 +1370,28 @@ const act={
  online(){viewOnline();return 1},
  bkin(){bkSignIn();return 1},
  bknow(){bkMsg='';heads=null;bkSync();return 1},
- bkoff(){bk=null;heads=null;bkMsg='';keepBk();viewOnline();return 1},
+ bkoff(){bk=null;heads=null;bkMsg='';keepBk();hostOut();viewOnline();return 1},
  stat(_,b){viewStat(b.dataset.x);return 1},
  phones(){viewPhones();return 1},
+ letin(_,b){letIn(b.dataset.id?[b.dataset.id]:knocks().map(x=>x.id),true);return 1},
+ keepout(_,b){letIn([b.dataset.id],false);return 1},
+ forget(){known={};keepKnown();for(const[c,me]of phones){me.ok=false;tell(c)}viewPhones();return 1},
+ dask(){const name=$('#dname').value.trim(),by=$('#dby').value.trim();if(!name){hostNote='Please give your name, so it’s clear who is asking.';$('#dn').textContent=hostNote;$('#dname').focus();return 1}doorDo(()=>hostCall('keep_ask',{p_key:host.key,p_name:name,p_by:by,p_device:thisIs()}),'Asking…');return 1},
+ dcode(){const c=$('#dcode').value.replace(/[^a-z0-9]/gi,'');if(c.length!==8){hostNote='A code is 8 letters and numbers. Please check it.';$('#dn').textContent=hostNote;return 1}doorDo(()=>hostCall('keep_use_invite',{p_key:host.key,p_code:c,p_device:thisIs()}),'Checking the code…');return 1},
+ dinv(){doorDo(()=>hostCall('keep_use_invite',{p_key:host.key,p_code:invite,p_device:thisIs()}),'Opening…');return 1},
+ dnoinv(){invite='';cleanUrl()},
+ dtell(){const text=`I’ve asked to host games on Keep Score${host.name?`, as ${host.name}`:''}. Could you say yes? Open the app and tap Hosts.`;if(navigator.share)navigator.share({title:'Keep Score',text}).catch(()=>{});else navigator.clipboard?.writeText(text).then(()=>{$('#dn').textContent='Message copied. Paste it into a text.'},()=>{});return 1},
+ owset(){ownerSet();return 1},
+ owgo(){dlg.close();hostCheck();bkSoon(500);return 1},
+ hosts(){viewHosts();hostCheck();return 1},
+ hyes(_,b){hostDo('keep_decide',{p_ids:[b.dataset.id],p_yes:true});return 1},
+ hno(_,b){hostDo('keep_decide',{p_ids:[b.dataset.id],p_yes:false});return 1},
+ hnone(){hostDo('keep_decide',{p_ids:asking().map(x=>x.id),p_yes:false});return 1},
+ hoff(_,b){const x=hostAll?.hosts.find(x=>x.id===b.dataset.id);if(!x)return 1;openDlg(`<h2>Remove ${esc(x.name)}?</h2><p>They won’t be able to start new games. They can finish one that’s going on, and see their old ones.</p><p class="note">It takes effect the next time their device has signal.</p><button class="go" data-a="hoff2" data-id="${esc(x.id)}">Remove them</button><button class="line" data-a="hosts">Keep them</button>`);return 1},
+ hoff2(_,b){const id=b.dataset.id;dtrail=[{a:'hosts'}];viewHosts();hostDo('keep_decide',{p_ids:[id],p_yes:false});return 1},
+ hmake(){const name=$('#hnew').value.trim();if(!name){$('#hnew').focus();return 1}hostDo('keep_invite',{p_name:name},r=>{$('#hnew').value='';$('#hnew').defaultValue='';$('#hn').textContent=`${name}’s invite is ready. Tap Send, below.`;dlg.scrollTop=0});return 1},
+ hsend(_,b){const x=hostAll?.invites.find(x=>x.id===b.dataset.id);if(x)sendInvite(x);return 1},
+ hdrop(_,b){hostDo('keep_uninvite',{p_id:b.dataset.id});return 1},
  look(){openDlg(viewLook()+'<button class="go" data-a="close">Done</button>');return 1},
  unlink(){phonesOff();dlg.close()},
  share(){const url=joinUrl();if(navigator.share)navigator.share({title:'Oh Shit',url}).catch(()=>{});else navigator.clipboard?.writeText(url).then(()=>{$('#phn').textContent='Link copied.'},()=>{});return 1},
@@ -1270,7 +1403,7 @@ const act={
  open(_,b){const v=lib[b.dataset.id];if(!v?.game)return;peek=null;if(v.game.stage==='over'){past=v.game;S.edit=null;dlg.close();return}keep(S.game);S.game=JSON.parse(JSON.stringify(v.game));S.edit=null;dlg.close()},
  del(_,b){const g=lib[b.dataset.id]?.game;if(!g)return 1;openDlg(`<h2>Delete this game?</h2><p>${esc(g.names.map((_,i)=>nm(i,g)).join(', '))}<br>${esc(gist(g))}</p><p class="note">Its scoresheet can’t be brought back.</p><button class="go" data-a="del2" data-id="${esc(g.id)}">Delete it</button><button class="line" data-a="close">Keep it</button>`);return 1},
  del2(_,b){put(b.dataset.id,{del:true});dlg.close()},
- all(_,b){glKind=b.dataset.x;openDlg(`<h2>${glKind==='done'?'Completed games':'Resume a game'}</h2><div id="gl">${viewGames()}</div><button class="go" data-a="close">Done</button>`);return 1},
+ all(_,b){glKind=b.dataset.x==='every'?'':b.dataset.x;openDlg(`<h2>${glKind==='done'?'Completed games':glKind?'Resume a game':'Your games'}</h2><div id="gl">${viewGames()}</div><button class="go" data-a="close">Done</button>`);return 1},
  bkp(){bkNote='';glKind='files';openDlg(`<h2>Backup</h2><div id="gl">${viewGames()}</div><button class="go" data-a="close">Done</button>`);return 1},
  pick(){S.setup.pick=true},
  unpick(){S.setup.pick=false},
@@ -1358,6 +1491,7 @@ const place=()=>{try{const x=JSON.parse(sessionStorage.getItem(PLACE));return pe
 /* straight back to the table when a hand is going on, or when Spotify's sign-in is returning */
 const midGame=()=>!!S.game&&S.game.stage!=='over'&&Date.now()-S.game.last<3*3600e3;
 function enterApp(back){
+ if(!canHost()||first){film.hidden=true;return} // nobody waits through the opening to be asked who they are
  const p=place();if(typeof Openings==='undefined'||back||S.edit||p==='game'||midGame()){film.hidden=true;return}
  if(p==='menu'){film.hidden=true;inked().then(paintMenu);return seeMenu()}
  openApp();
@@ -1369,11 +1503,12 @@ function boot(d){
  if(d&&d.S&&d.S.at>=S.at)S=old(d.S);
  if(APP)try{sp=JSON.parse(localStorage.getItem(SPKEY))}catch{}
  if(navigator.standalone||matchMedia('(display-mode:standalone)').matches)document.documentElement.classList.add('home');
- bootAt=S.at;settle();render();if(APP){try{bk=JSON.parse(localStorage.getItem(BK))}catch{}bkSoon(1000);spBack();spPoll();const again=()=>{$('#npl').dataset.t='';showTrack()};addEventListener('resize',again);addEventListener('relook',again);matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change',again);document.fonts?.ready.then(again)}
+ if(APP){try{bk=JSON.parse(localStorage.getItem(BK))}catch{}try{host={...host,...JSON.parse(localStorage.getItem(HOSTKEY))}}catch{}if(!/^[a-z2-9]{32}$/.test(host.key||'')){host={state:'none',key:rnd(32)};keepHost()}readInvite()}
+ bootAt=S.at;settle();render();if(APP){bkSoon(1000);hostCheck();spBack();spPoll();const again=()=>{$('#npl').dataset.t='';showTrack()};addEventListener('resize',again);addEventListener('relook',again);matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change',again);document.fonts?.ready.then(again)}
  if(S.edit?.draft)S.edit=null;if(S.edit&&S.game)openDlg(viewEdit());
- enterApp(back);if(typeof WinnerScene!=='undefined')WinnerScene.ready();
+ if(APP)readOwner();enterApp(back);if(typeof WinnerScene!=='undefined')WinnerScene.ready();
  if(window.claude?.use)connect();
- if(APP){let off=false;try{off=localStorage.getItem(PKEY)==='0'}catch{}if(!off)phonesOn()} // on unless it was turned off, so the code on every page always works
+ if(APP&&phonesWanted()&&(canHost()||S.game))phonesOn(); // on unless it was turned off, so the code on every page always works
 }
 const hot=window.claude?.hot;hot?.snapshot(()=>({S}));
 hot?.ready?hot.ready(boot):boot(hot?.data??{});
