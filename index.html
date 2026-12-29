@@ -216,9 +216,13 @@ dialog{border:0;box-shadow:var(--lit);border-radius:.875rem;padding:1.25rem;widt
 /* Keep Score: the neon openings play on #film, over everything; #ks is the menu of games, under the ticker */
 @font-face{font-family:"Bowlby One";src:url(bowlby-one.woff2) format("woff2")}@font-face{font-family:Knewave;src:url(knewave.woff2) format("woff2")}@font-face{font-family:"Tilt Neon";src:url(tilt-neon.woff2) format("woff2")}
 #film{position:fixed;inset:0;width:100%;height:100%;z-index:20;background:#070304;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;outline:0}#film.see{background:none}
+/* Texas Holdem has its own styles, inside #hd. --hh: the height it has to fill under the ticker */
+#hd{display:block;--hh:calc(100dvh - env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);background:#1c040b}#hd[hidden]{display:none}.air #hd{padding-top:0;--hh:calc(100dvh - var(--np) - var(--clock,0px))}.hd #app{display:none}
 #ks{position:fixed;inset:0;z-index:7;overflow:auto;background:#070304;color:#f6eeee;display:flex;flex-direction:column;padding-top:var(--np)}.menu #app{display:none}
 #ks header{position:relative;padding:1.25rem max(1rem,4vw) 0}#ks .qm{position:absolute;top:1rem;right:max(1rem,4vw)}#ks canvas{display:block}#ks h2{font-size:clamp(1.75rem,6vw,2.5rem);margin-top:clamp(1rem,3.5vh,2rem)}
-.games{flex:1;min-height:9rem;padding:1rem max(1rem,4vw) 1.5rem;display:grid}.game{position:relative;padding:0;border-radius:1.125rem;overflow:hidden;box-shadow:0 0 0 2px #ff4f73,0 0 22px #ff1f4b80}.game:active{translate:0 3px}.game canvas{position:absolute;inset:0;width:100%;height:100%}
+.games{flex:1;min-height:9rem;padding:1rem max(1rem,4vw) 1.5rem;display:grid}.game{position:relative;padding:0;border-radius:1.125rem;overflow:hidden;box-shadow:0 0 0 2px #ff4f73,0 0 22px #ff1f4b80}.game:active{translate:0 3px}.game canvas{position:absolute;inset:0;width:100%;height:100%}.games{gap:1.1rem}.games:has(#holdem:not([hidden])){grid-auto-rows:minmax(8.5rem,1fr)}@media(orientation:landscape){.games:has(#holdem:not([hidden])){grid-template-columns:1fr 1fr}}
+.game.hdt{--glow:#0a9dff;--tube:#3fcbff;--core:#e9fbff;box-shadow:0 0 0 2px #3fcbff,0 0 22px #0a9dff80;background:radial-gradient(circle at 50% 45%,#0b3a5c,#04121d 60%,#030a10);display:grid;place-content:center;justify-items:center;gap:.6rem;container-type:size}.game.hdt[hidden]{display:none}
+.hdt svg path,.hdt svg circle+circle{fill:none}.hdt svg{height:min(42cqh,34cqw);overflow:visible}.hdt b{font:400 min(13cqw,20cqh)/1 "Tilt Neon",var(--hand);color:var(--core);text-shadow:0 0 .06em #fff,0 0 .22em var(--tube),0 0 .6em var(--glow);white-space:nowrap}.hdt small{font-size:1rem;font-weight:500;min-height:1.25em}
 @keyframes in{from{opacity:0;transform:translateY(.5rem)}}@keyframes pop{from{opacity:0;transform:scale(.7)}}@keyframes lit{from{border-color:#ffffff38}}
 dialog:has(>.hm)>h2:first-child{min-height:2.75rem;padding-right:3.5rem}dialog>.hm{position:absolute;top:.9rem;right:.9rem;min-height:0;width:3rem;height:2.75rem;padding:.5rem .75rem;margin:0}.top .hm{order:9;padding:.5rem min(.7rem,2.4cqw)}.hm svg{display:block;width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 /* on a phone the house sits up beside the names, where there's room */
@@ -245,8 +249,8 @@ body:has(.tricks)::before{background:#041019}
 #ks{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}.air #ks{padding-top:calc(var(--np) + var(--clock))}.menu body::before{content:none}
 button{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 </style></head><body>
-<canvas id="film" role="button" tabindex="0" aria-label="Tap to start"></canvas><div id="bar"></div><div class="np" id="np" hidden><a id="npl" target="_blank" rel="noopener"></a><button id="pause" data-a="pause"></button><button id="skip" data-a="skip" aria-label="Skip to the next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.2v13.6L15 12ZM16.500 5h2.500v14h-2.500Z"/></svg></button></div><main id="app"></main><section id="ks" aria-label="Keep Score" hidden><header><canvas id="logo" role="img" aria-label="Keep Score"></canvas><h2 tabindex="-1">Choose a game</h2><span id="ksq"></span></header><div class="games"><button class="game" id="ohshit" aria-label="Oh Shit"><canvas id="poster"></canvas></button></div></section><dialog id="dlg" aria-label="Game options"></dialog>
-<script src="openings.js"></script><script src="winner-scene.js"></script>
+<canvas id="film" role="button" tabindex="0" aria-label="Tap to start"></canvas><div id="bar"></div><div class="np" id="np" hidden><a id="npl" target="_blank" rel="noopener"></a><button id="pause" data-a="pause"></button><button id="skip" data-a="skip" aria-label="Skip to the next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.2v13.6L15 12ZM16.500 5h2.500v14h-2.500Z"/></svg></button></div><main id="app"></main><section id="ks" aria-label="Keep Score" hidden><header><canvas id="logo" role="img" aria-label="Keep Score"></canvas><h2 tabindex="-1">Choose a game</h2><span id="ksq"></span></header><div class="games"><button class="game" id="ohshit" aria-label="Oh Shit"><canvas id="poster"></canvas></button><button class="game hdt" id="holdem" hidden><svg viewBox="0 0 170 100" aria-hidden="true" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><g stroke="#ff4f73" transform="rotate(-8 34 52)"><rect x="6" y="10" width="54" height="80" rx="8" fill="#12060a"/><path d="M33 68C20 57 15 50 15 42a9 9 0 0 1 18-4 9 9 0 0 1 18 4c0 8-5 15-18 26Z"/></g><g stroke="#e9fbff" transform="rotate(7 76 50)"><rect x="49" y="10" width="54" height="80" rx="8" fill="#06131c"/><path d="M76 30C64 42 58 48 58 55a8.500 8.500 0 0 0 16 4l-4 12h12l-4-12a8.500 8.500 0 0 0 16-4c0-7-6-13-18-25Z"/></g><g stroke="#ffd24a" transform="translate(88 18) scale(.8)"><circle cx="50" cy="50" r="44" fill="#1d1202"/><circle cx="50" cy="50" r="26"/><path d="M50 6v11" transform="rotate(0 50 50)"/><path d="M50 6v11" transform="rotate(45 50 50)"/><path d="M50 6v11" transform="rotate(90 50 50)"/><path d="M50 6v11" transform="rotate(135 50 50)"/><path d="M50 6v11" transform="rotate(180 50 50)"/><path d="M50 6v11" transform="rotate(225 50 50)"/><path d="M50 6v11" transform="rotate(270 50 50)"/><path d="M50 6v11" transform="rotate(315 50 50)"/></g></svg><b>Texas Holdem</b><small id="hdn"></small></button></div></section><section id="hd" aria-label="Texas Holdem" hidden></section><dialog id="dlg" aria-label="Game options"></dialog>
+<script src="openings.js"></script><script src="winner-scene.js"></script><script src="holdem.js"></script><script src="holdem-ui.js"></script>
 <script>
 {
 /* ---------- House rules: add or change scoring here ---------- */
@@ -671,7 +675,7 @@ function viewMenu(){
 /* the pop-ups opened one from another, so that Back returns to the one before */
 let dtrail=[];const PAGES=['menu','sheet','games','players','plname','stats','stat','online','phones','look','spotify','all','bkp','face','tname','del'],THEN={plsave:'players',plsame:'players',plapart:'players',plmerge:'players'};
 function trailTo(a,ds){if(!dlg.open)dtrail=[];const to=THEN[a]||a;if(!PAGES.includes(to))return;const i=dtrail.findIndex(t=>t.a===to);if(i>=0)dtrail.length=i+(to===a?0:1);if(to===a)dtrail.push({...ds})}
-function openDlg(h){dlg.innerHTML=h+(S.edit?'':'<button class="dbk" data-a="dback"><i aria-hidden="true">‹</i>Back</button>')+(!S.edit&&!draft&&(S.game||past||S.setup.n||S.setup.pick)?homeB:'');if(!dlg.open){dlg.showModal();dlg.scrollTop=0}}
+function openDlg(h){dlg.innerHTML=h+(S.edit?'':'<button class="dbk" data-a="dback"><i aria-hidden="true">‹</i>Back</button>')+(!S.edit&&!draft&&$('#hd').hidden&&(S.game||past||S.setup.n||S.setup.pick)?homeB:'');if(!dlg.open){dlg.showModal();dlg.scrollTop=0}}
 // <shared look>
 /* ---------- font, text size and tap sounds: each device keeps its own ---------- */
 const FONT={clear:['Clear',"system-ui,-apple-system,'Segoe UI',Roboto,sans-serif"],round:['Rounded',"ui-rounded,'SF Pro Rounded','Arial Rounded MT Bold',Nunito,system-ui,sans-serif"],serif:['Classic',"ui-serif,Georgia,'Times New Roman',serif"],hand:['Handwritten',"Caveat,'Bradley Hand',Noteworthy,cursive"]};
@@ -1107,6 +1111,7 @@ class Relay{
  close(){if(!this.done)this.post('end');this.ended()}
 }
 // </shared>
+const HDKEY='ohshit-holdem';let hd=null,hdOn=false;
 const PKEY=KEY+'-phones';let peer=null,peerWant=false,peerNote='',lock=null;const phones=new Map(); // conn -> {seat,seen}
 function code(){let c=null;try{c=localStorage.getItem(PKEY+'-code')}catch{} // 10 letters that find this device, then 16 that seal the second route
  if(!/^[a-z2-9]{26}$/.test(c||'')){c=(/^[a-z2-9]{10}$/.test(c||'')?c:rnd(10))+rnd(16);try{localStorage.setItem(PKEY+'-code',c)}catch{}}
@@ -1117,7 +1122,8 @@ function table(){
  return{names:g.names.map((_,k)=>nm(k)),order:order(),dealer:(g.dealer+g.r)%g.n,r:g.r,of:g.rounds.length,h:r.h,suit:r.suit||null,stage:holding&&g.stage==='over'?'done':g.stage,bid:r.bid,took:r.took,turn:g.stage==='bid'?i:null,ok:g.stage==='bid'?allowed(i).map(x=>x.ok):[],total:g.names.map((_,k)=>total(k)),got:g.names.map((_,k)=>pts(r,k)),
   sheet:shown().map(k=>{const q=g.rounds[k],f=full(q);return{h:q.h,suit:suitOf(k),now:k===g.r&&g.stage!=='over',bid:q.bid,took:q.took,got:g.names.map((_,i)=>f?pts(q,i):null),run:g.names.map((_,i)=>f?total(i,k):null)}})};
 }
-const tell=c=>{if(c.open)c.send({t:'table',g:table()})};
+/* whichever game was opened last is the one the phones see */
+const tell=c=>{if(c.open)c.send(hdOn&&hd?{t:'holdem',v:hd.view()}:{t:'table',g:table()})};
 /* each phone is sent its own player's avatar and winning scene, whenever they differ from what it last heard. A photo is only mentioned, never sent: pic is its fingerprint, so a phone can tell whether it is the one it sent. n: the change this answers */
 /* one switch for every phone: whether players can choose their own winning scene there. Choices already made are kept. setWins is the only way to change it */
 let winsOn=true;try{winsOn=localStorage.getItem(PKEY+'-wins')!=='0'}catch{}
@@ -1125,7 +1131,7 @@ function setWins(on){winsOn=on;try{localStorage.setItem(PKEY+'-wins',on?'1':'0')
 document.addEventListener('change',e=>{if(e.target.id==='wins'){setWins(e.target.checked);play()}});
 const photoOf=f=>f.k==='p'?f:f.ph;
 function tellFace(c,n){
- const me=phones.get(c),g=S.game;if(!me||!c.open||!g||me.seat===null||me.seat>=g.n)return;const name=nm(me.seat);if(unnamed(pkey(name)))return;
+ if(hdOn)return; const me=phones.get(c),g=S.game;if(!me||!c.open||!g||me.seat===null||me.seat>=g.n)return;const name=nm(me.seat);if(unnamed(pkey(name)))return;
  const f=faceOf(name),m={t:'me',seat:me.seat,name,photo:!!photoOf(f),pic:f.k==='p'?hash(f.v):null,win:winsOn,f:{k:f.k,c:f.c,v:f.k==='c'?f.v:'',w:lookOf(f.w)}},key=JSON.stringify(m);
  if(n===undefined&&me.face===key)return;me.face=key;c.send({...m,n});
 }
@@ -1140,6 +1146,11 @@ async function newFace(name,f,by){ // a photo already here is put by, so that it
 const tellAll=()=>{for(const c of phones.keys())tell(c)};
 function heard(c,m){
  const me=phones.get(c);if(!me||!m||typeof m!=='object')return;me.seen=Date.now();
+ if(hdOn&&hd){
+  const seat=Number.isInteger(m.seat)&&m.seat>=0&&m.seat<hd.names().length?m.seat:null;
+  if(m.t==='hi'){if(me.seat!==seat){me.seat=seat;showPhones()}}else if(m.t!=='bet'||seat===null||seat!==me.seat||!hd.bet(seat,m))tell(c);
+  return;
+ }
  const g=S.game,seat=Number.isInteger(m.seat)&&g&&m.seat>=0&&m.seat<g.n?m.seat:null;
  if(m.t==='hi'){if(me.seat!==seat){me.seat=seat;showPhones()}tellFace(c);return}
  if(m.t==='face'){if(seat===null||seat!==me.seat||nm(seat)!==m.name||unnamed(pkey(m.name))||!Number.isInteger(m.n))return tell(c);me.q=(me.q||Promise.resolve()).then(()=>newFace(m.name,m.f,c)).catch(()=>{}).then(()=>tellFace(c,m.n));return} // one at a time, since a photo takes a moment to check
@@ -1175,18 +1186,18 @@ async function phonesOn(){
  p.on('error',e=>{if(e.type==='peer-unavailable')return;peerNote='Can’t link up just now. Trying again…';showPhones();if(p.destroyed||e.type==='unavailable-id'){p.destroy();if(peer===p)peer=null;setTimeout(()=>peerWant&&phonesOn(),4000)}});
 }
 function phonesOff(){lineOff();peerWant=false;peerNote='';try{localStorage.setItem(PKEY,'0')}catch{}const p=peer;peer=null;setTimeout(()=>p?.destroy(),400);phones.clear();lock?.release?.().catch(()=>{});lock=null;drawMini()}
-async function stayAwake(){if(peerWant&&S.game&&!lock?.held&&document.visibilityState==='visible')try{const l=await navigator.wakeLock?.request('screen');if(l){lock=l;l.held=true;l.addEventListener('release',()=>{l.held=false})}}catch{}}
+async function stayAwake(){if(peerWant&&(S.game||hdOn)&&!lock?.held&&document.visibilityState==='visible')try{const l=await navigator.wakeLock?.request('screen');if(l){lock=l;l.held=true;l.addEventListener('release',()=>{l.held=false})}}catch{}}
 /* the little code on every page. Drawn once, then reused each time the page is */
 let small='';
 const mini=()=>APP&&peerWant?`<button class="qm" data-a="phones" aria-label="Join on a phone: make the code bigger">${small}</button>`:'';
 async function drawMini(){
  if(peerWant&&!small)try{await need('qrcode.js');const q=qrcode(0,'L');q.addData(joinUrl());q.make();small=q.createSvgTag({scalable:true,margin:2})}catch{}
- $('#ksq').innerHTML=mini();const e=app.querySelector('.qm'),t=app.querySelector('.top');if(e)peerWant?e.innerHTML=small:e.remove();else t?.insertAdjacentHTML('beforeend',mini());
+ $('#ksq').innerHTML=mini();const e=app.querySelector('.qm'),t=app.querySelector('.top');if(e)peerWant?e.innerHTML=small:e.remove();else t?.insertAdjacentHTML('beforeend',mini());hd?.draw();
 }
-const here=()=>{const seats=new Set([...phones.values()].map(x=>x.seat));return S.game?S.game.names.map((_,i)=>`<li>${esc(nm(i))}<span>${seats.has(i)?'joined':'not yet'}</span></li>`).join(''):''};
+const here=()=>{const seats=new Set([...phones.values()].map(x=>x.seat)),l=hdOn&&hd?hd.names():S.game?S.game.names.map((_,i)=>nm(i)):[];return l.map((x,i)=>`<li>${esc(x)}<span>${seats.has(i)?'joined':'not yet'}</span></li>`).join('')};
 function showPhones(){const e=$('#phl');if(e){e.innerHTML=here();$('#phn').textContent=!line?.open&&peerNote||'Ready. Scan this with each player’s camera.'}}
 async function viewPhones(){
- openDlg(`<h2>Players’ phones</h2><p class="note" id="phn" role="status"></p><div id="qr"></div><button class="go" data-a="share">Send the link instead</button><ul class="phl" id="phl"></ul><div class="row"><label for="wins">Players can choose their winning scene</label><input type="checkbox" id="wins" ${winsOn?'checked':''}></div><p class="note">Each player picks their name, then taps their own call on their turn. You can still enter anyone’s call here. Keep this screen on and the app open while you play.</p><button class="line" data-a="close">Back to the game</button><button class="line" data-a="unlink">Turn off players’ phones</button>`);
+ openDlg(`<h2>Players’ phones</h2><p class="note" id="phn" role="status"></p><div id="qr"></div><button class="go" data-a="share">Send the link instead</button><ul class="phl" id="phl"></ul>${hdOn?'':`<div class="row"><label for="wins">Players can choose their winning scene</label><input type="checkbox" id="wins" ${winsOn?'checked':''}></div>`}<p class="note">${hdOn?'Each player picks their name, then bets on their own turn. You can still bet for anyone here.':'Each player picks their name, then taps their own call on their turn. You can still enter anyone’s call here.'} Keep this screen on and the app open while you play.</p><button class="line" data-a="close">Back to the game</button><button class="line" data-a="unlink">Turn off players’ phones</button>`);
  showPhones();phonesOn();
  try{await need('qrcode.js');const q=qrcode(0,'M');q.addData(joinUrl());q.make();if($('#qr')){$('#qr').innerHTML=q.createSvgTag({scalable:true,margin:2});$('#qr svg').setAttribute('aria-label','QR code to join')}}catch{}
 }
@@ -1334,7 +1345,7 @@ function paintMenu(){
  c.width=(w+EDGE*2)*r;c.height=(h+EDGE*2)*r;c.style.cssText+=`;width:${w+EDGE*2}px;height:${h+EDGE*2}px;margin:-${EDGE}px`;x.scale(r,r);Openings.logo[logo].draw(x,EDGE,h/2+EDGE,h,9);
  const g=$('#poster');if(g.clientWidth&&g.clientHeight)Openings.poster(g,g.clientWidth,g.clientHeight,r);
 }
-function seeMenu(){film.classList.add('see');document.documentElement.classList.add('menu');ks.hidden=false;paintMenu()}
+function seeMenu(){$('#hd').hidden=true;document.documentElement.classList.remove('hd');$('#hdn').textContent=hd?.live()?'Hand '+hd.view().g.hand+' in progress':'';film.classList.add('see');document.documentElement.classList.add('menu');ks.hidden=false;paintMenu()}
 function seeGame(){film.classList.add('see');document.documentElement.classList.remove('menu');ks.hidden=true;dispatchEvent(new Event('relook'));scrollTo(0,0)}
 const nameAt=()=>{const b=$('#logo').getBoundingClientRect(),h=logoSize();return{x:b.left+EDGE,y:b.top+EDGE+h/2,h}};
 const inked=()=>Promise.race([Promise.all(['20px "Tilt Neon"','20px "Bowlby One"','700 20px Caveat'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,1500))]).catch(()=>{});
@@ -1352,13 +1363,26 @@ async function openGame(from){
 $('#ohshit').addEventListener('click',e=>{if(!film.hidden)return;const r=e.currentTarget.getBoundingClientRect();openGame(e.detail?[e.clientX,e.clientY]:[r.x+r.width/2,r.y+r.height/2])});
 film.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();film.click()}});
 addEventListener('resize',paintMenu);
+/* ---------- Texas Holdem: a second game, with its own rules (holdem.js) and screens (holdem-ui.js). Here it only borrows the phones, the names, the avatars and the tap sounds ----------
+   For now it is only there when the app is opened from its own link, ending in #holdem. Without that, hd stays null and the app is Oh Shit alone */
+const byLink=()=>/^#holdem$/i.test(location.hash);addEventListener('hashchange',()=>{if(byLink()&&!hd)location.reload()});
+if(byLink()&&typeof Holdem!=='undefined'&&typeof HoldemUI!=='undefined'){
+ hd=HoldemUI.host($('#hd'),{
+  load:()=>JSON.parse(localStorage.getItem(HDKEY)||'null'),save(s){try{localStorage.setItem(HDKEY,JSON.stringify(s))}catch{}},now:()=>Date.now(),
+  play,home(){seeMenu()},phones(){viewPhones()},qr:()=>APP&&peerWant?small:'',avatar:n=>avatar(n),people:()=>[...players().values()].sort((a,b)=>b.n-a.n).map(p=>p.name),changed(){tellAll()}});
+ $('#holdem').hidden=false;$('#holdem').addEventListener('click',()=>{if(!film.hidden)return;play();seeHoldem()});
+ $('#ohshit').addEventListener('click',()=>{if(film.hidden)setGame(false)},true);
+}
+function setGame(on){if(hdOn===on)return;hdOn=on;try{localStorage.setItem(HDKEY+'-on',on?'1':'0')}catch{}for(const x of phones.values()){x.seat=null;x.face=null}tellAll()}
+function seeHoldem(){setGame(true);const h=document.documentElement;h.classList.remove('menu');h.classList.add('hd');ks.hidden=true;$('#hd').hidden=false;hd.draw();scrollTo(0,0);if(APP)stayAwake()}
 /* a refresh, such as the app updating itself, comes back to the same place */
-const PLACE='ohshit-place';addEventListener('pagehide',()=>{try{sessionStorage.setItem(PLACE,JSON.stringify({at:Date.now(),p:!ks.hidden?'menu':film.hidden?'game':'sign'}))}catch{}});
-const place=()=>{try{const x=JSON.parse(sessionStorage.getItem(PLACE));return performance.getEntriesByType('navigation')[0]?.type==='reload'&&Date.now()-x.at<15000?x.p:''}catch{return''}};
+const PLACE='ohshit-place';addEventListener('pagehide',()=>{try{sessionStorage.setItem(PLACE,JSON.stringify({at:Date.now(),h:!!hd,p:!ks.hidden?'menu':!$('#hd').hidden?'holdem':film.hidden?'game':'sign'}))}catch{}});
+const place=()=>{try{const x=JSON.parse(sessionStorage.getItem(PLACE));return performance.getEntriesByType('navigation')[0]?.type==='reload'&&Date.now()-x.at<15000&&!!x.h===!!hd?x.p:''}catch{return''}};
 /* straight back to the table when a hand is going on, or when Spotify's sign-in is returning */
 const midGame=()=>!!S.game&&S.game.stage!=='over'&&Date.now()-S.game.last<3*3600e3;
 function enterApp(back){
- const p=place();if(typeof Openings==='undefined'||back||S.edit||p==='game'||midGame()){film.hidden=true;return}
+ const p=place();if(hd&&p!=='menu'&&p!=='game'){film.hidden=true;return seeHoldem()}
+ if(typeof Openings==='undefined'||back||S.edit||p==='game'||midGame()){setGame(false);film.hidden=true;return}
  if(p==='menu'){film.hidden=true;inked().then(paintMenu);return seeMenu()}
  openApp();
 }
@@ -1371,6 +1395,7 @@ function boot(d){
  if(navigator.standalone||matchMedia('(display-mode:standalone)').matches)document.documentElement.classList.add('home');
  bootAt=S.at;settle();render();if(APP){try{bk=JSON.parse(localStorage.getItem(BK))}catch{}bkSoon(1000);spBack();spPoll();const again=()=>{$('#npl').dataset.t='';showTrack()};addEventListener('resize',again);addEventListener('relook',again);matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change',again);document.fonts?.ready.then(again)}
  if(S.edit?.draft)S.edit=null;if(S.edit&&S.game)openDlg(viewEdit());
+ try{hdOn=!!hd&&localStorage.getItem(HDKEY+'-on')==='1'}catch{}
  enterApp(back);if(typeof WinnerScene!=='undefined')WinnerScene.ready();
  if(window.claude?.use)connect();
  if(APP){let off=false;try{off=localStorage.getItem(PKEY)==='0'}catch{}if(!off)phonesOn()} // on unless it was turned off, so the code on every page always works
