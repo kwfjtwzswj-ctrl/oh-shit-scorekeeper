@@ -11,6 +11,8 @@ holdem.js is the rules of betting in Texas Holdem and holdem-ui.js its screens, 
 
 winner-scene.js is the winner's cut scene. Players' phones load it only when somebody looks at their own.
 
+score-sounds.js is the right and wrong call sounds on the Score page; the recorded ones are the MP3s in app-parts/.
+
 Needs app-parts/: the Caveat, Bowlby One, Tilt Neon and Knewave fonts, icon-1024.png, peerjs.min.js, paho-mqtt.min.js, qrcode.js and the licences
 """
 import hashlib, json, pathlib, re, shutil
@@ -69,9 +71,10 @@ assert len(shared) == 8 and join.count("/*STYLE*/") == join.count("/*SHARED*/") 
 join = join.replace("/*STYLE*/", re.search(r"<style>(.*?)</style>", html, re.S)[1]).replace("/*SHARED*/", "".join(shared))
 (out / "join.html").write_text(join, encoding="utf-8")
 
-for name in ("openings.js", "winner-scene.js", "holdem.js", "holdem-ui.js"):
+sounds = sorted(p.name for p in parts.glob("*.mp3"))
+for name in ("openings.js", "winner-scene.js", "holdem.js", "holdem-ui.js", "score-sounds.js"):
     shutil.copyfile(here / name, out / name)
-for name in ("bowlby-one.woff2", "tilt-neon.woff2", "knewave.woff2", "caveat-500.woff2", "caveat-700.woff2", "OFL.txt", "OFL-knewave.txt", "peerjs.min.js", "peerjs-LICENSE.txt", "qrcode.js", "paho-mqtt.min.js", "paho-mqtt-LICENSE.txt"):
+for name in ("bowlby-one.woff2", "tilt-neon.woff2", "knewave.woff2", "caveat-500.woff2", "caveat-700.woff2", "OFL.txt", "OFL-knewave.txt", "peerjs.min.js", "peerjs-LICENSE.txt", "qrcode.js", "paho-mqtt.min.js", "paho-mqtt-LICENSE.txt", *sounds):
     shutil.copyfile(parts / name, out / name)
 icon = Image.open(parts / "icon-1024.png").convert("RGB")
 for size in (180, 192, 512):
@@ -84,7 +87,7 @@ for size in (180, 192, 512):
               for s in (192, 512) for p in ("any", "maskable")],
 }, indent=1))
 
-files = ["index.html", "join.html", "openings.js", "winner-scene.js", "holdem.js", "holdem-ui.js", "bowlby-one.woff2", "tilt-neon.woff2", "knewave.woff2", "peerjs.min.js", "paho-mqtt.min.js", "qrcode.js", "manifest.webmanifest", "caveat-500.woff2", "caveat-700.woff2", "icon-180.png", "icon-192.png", "icon-512.png"]
+files = ["index.html", "join.html", "openings.js", "winner-scene.js", "holdem.js", "holdem-ui.js", "bowlby-one.woff2", "tilt-neon.woff2", "knewave.woff2", "peerjs.min.js", "paho-mqtt.min.js", "qrcode.js", "manifest.webmanifest", "caveat-500.woff2", "caveat-700.woff2", "icon-180.png", "icon-192.png", "icon-512.png", "score-sounds.js", *sounds]
 version = hashlib.sha256(b"".join((out / f).read_bytes() for f in files)).hexdigest()[:10]
 (out / "sw.js").write_text("""// Keeps the whole app on the phone so it opens with no signal. Made by build_app.py.
 const CACHE='ohshit-%s',FILES=%s;
