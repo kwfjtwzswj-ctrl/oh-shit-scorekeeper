@@ -407,14 +407,15 @@ const SOUND={
  pop:['Pop',t=>tone(t,'sine',260,900,.07,1)],
  wood:['Wood block',t=>{tone(t,'sine',900,780,.07,1);tone(t,'triangle',2100,1700,.03,.35)}],
  bell:['Bell',t=>{tone(t,'sine',1319,1319,.4,.5);tone(t,'sine',2637,2637,.22,.2)}]};
-function play(){
+function aloud(go){ // runs go once the sound is awake, unless tap sounds are off
  if(!look.on||!look.v)return;
  try{
   if(!ctx||ctx.state==='closed'){ctx=new(window.AudioContext||window.webkitAudioContext)();ctx.out=ctx.createGain();ctx.out.connect(ctx.destination)}
   ctx.out.gain.value=(look.v/100)**2;
-  const go=()=>SOUND[look.s][1](ctx.currentTime+.005);ctx.state==='running'?go():ctx.resume().then(go,()=>{});
+  ctx.state==='running'?go():ctx.resume().then(go,()=>{});
  }catch{}
 }
+function play(){aloud(()=>SOUND[look.s][1](ctx.currentTime+.005))}
 document.addEventListener('change',e=>{
  if(e.target.id==='vol'){look.v=+e.target.value;keepLook();play()}
  if(e.target.id==='snd'){look.on=e.target.checked;keepLook();const y=dlg.scrollTop,d=document.createElement('div');d.innerHTML=viewLook();const end=dlg.querySelector('.go');while(dlg.firstChild!==end)dlg.firstChild.remove();end.before(...d.childNodes);dlg.scrollTop=y;$('#snd').focus();play()}
