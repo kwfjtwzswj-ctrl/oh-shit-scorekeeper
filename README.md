@@ -9,4 +9,6 @@ A scorekeeper for card games. The first one is Oh Shit (also called Oh Hell). Th
 
 `source/openings.js` holds the neon sign, the opening animations and their sounds.
 
+`source/score-sounds.js` is the sounds for a right and a wrong call on the Score page.
+
 The Caveat, Bowlby One and Tilt Neon fonts are under the SIL Open Font License (`OFL.txt`).
